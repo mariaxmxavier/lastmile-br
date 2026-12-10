@@ -6,6 +6,13 @@
   /* Small red text on white: 5.3:1 (red-500 is 4.46:1, below AA 4.5:1). */
   --red-600-text: #d41927;
   --red-50: #fdecee;
+  /* Neon outlier: the one loud surface on Missões (a completed, claimable mission). White text 4.85:1. */
+  --red-neon: #e3072a;
+  /* Glow and ring around red-neon only; never text or a fill behind text (white is 3.8:1). */
+  --red-neon-glow: #ff1f45;
+  --red-neon-press: #c4001f;
+  /* Hover/pressed red for filled actions. */
+  --red-700: #c81724;
   --alert-500: #f84040;
   --money-500: #18a868;
   /* Dark money green for small money text and text on cream: 5.4:1 on white, 4.5:1 on cream. */
@@ -23,6 +30,8 @@
   --mint-300: #90c898;
   --orange-500: #e87028;
   --mustard-400: #f0a838;
+  /* Mustard for text on cream (Ouro tier word): 4.7:1 on cream-100 (mustard-400 is 1.7:1). */
+  --mustard-700: #945a06;
   --pink-300: #e880b0;
 
   /* Type */

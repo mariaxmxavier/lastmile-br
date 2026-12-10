@@ -51,7 +51,10 @@ export function MissionList({ initialMissions, claimMission = api.claimMission }
     <>
       <ul className={styles.missionList} ref={listRef}>
         {missions.map((mission) => (
-          <li key={mission.id}>
+          <li key={mission.id} className={styles.stop}>
+            <span className={styles.checkpoint} aria-hidden="true">
+              {(mission.status === "COMPLETED" || mission.status === "CLAIMED") && <CheckIcon size={14} />}
+            </span>
             <MissionCard
               mission={mission}
               pending={pendingId === mission.id}
@@ -96,7 +99,7 @@ function MissionCard({ mission, pending, failed, onClaim }: MissionCardProps) {
       </div>
 
       <div className={styles.progressRow}>
-        <ProgressBar value={percent} label={`Progresso: ${current} de ${target}`} tone="mint" />
+        <ProgressBar value={percent} label={`Progresso: ${current} de ${target}`} tone="red" />
         <span className={styles.count}>
           {current}/{target}
         </span>
@@ -109,7 +112,14 @@ function MissionCard({ mission, pending, failed, onClaim }: MissionCardProps) {
 
       {mission.status === "COMPLETED" && (
         <div className={styles.claim}>
-          <Button fullWidth onClick={onClaim} disabled={pending} aria-busy={pending}>
+          <Button
+            variant="outline"
+            className={styles.claimButton}
+            fullWidth
+            onClick={onClaim}
+            disabled={pending}
+            aria-busy={pending}
+          >
             {pending ? "Resgatando…" : "Resgatar recompensa"}
           </Button>
           {failed && (

@@ -52,6 +52,42 @@ database; other services use its API rather than querying its tables directly.
 Keep this boundary explicit without adding infrastructure until an actual
 service needs it.
 
+## Run the demo
+
+One command installs what is missing and starts the mock API (`:8000`) and the
+courier app (`:3000`) wired together; Ctrl+C stops both:
+
+```bash
+python main.py                # API + app
+python main.py --no-api       # app only, on contract fixtures
+python main.py --api-only     # API only
+```
+
+## Mock backend
+
+The simulated backend implements the four courier contracts (`users`,
+`delivery`, `assistant`, `gamification`) on SQLite and TinyDB, seeded with five
+records per table or collection. The frontend runs on fixtures without it.
+
+Install once, from the repository root:
+
+```bash
+python -m venv services/.venv
+services/.venv/Scripts/python -m pip install -r services/requirements.txt
+```
+
+Run the API on `http://localhost:8000` (the stores reset on every start; set
+`LASTMILE_KEEP_DATA=1` to keep them):
+
+```bash
+services/.venv/Scripts/python -m uvicorn mock_api.app:app --app-dir services/mock_api/src --port 8000
+```
+
+Run the frontend against it by setting `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`
+(see `frontend/.env.example`). Run the tests with
+`services/.venv/Scripts/python -m pytest services -q`. Details are in
+[`services/mock_api/README.md`](services/mock_api/README.md).
+
 ## Development and licensing
 
 Original project code is licensed under the MIT License in [`LICENSE`](LICENSE).
@@ -61,5 +97,8 @@ dataset and its license, source, and required attribution in
 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). Review license terms before
 including or distributing third-party material.
 
-The service directories are architectural placeholders; no application
-dependencies or runtime commands are defined yet.
+Each service keeps its code under `services/<name>/src/<name>/` (the `domain`,
+`service_layer`, `adapters` and `entrypoints` layers), its contract under
+`services/<name>/contract/` and its store definitions and seeds under
+`services/<name>/database/`. The Python dependencies are pinned in
+`services/requirements.txt`.

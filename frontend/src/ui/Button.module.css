@@ -15,7 +15,7 @@
 }
 
 .button[data-variant="primary"]:hover {
-  background: #c81724;
+  background: var(--red-700);
 }
 
 .button[data-variant="outline"] {

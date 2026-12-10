@@ -1,0 +1,12 @@
+[
+  {"route_id": "rt-2026-1210-0040", "seq": 1, "kind": "STORE", "store_id": 3, "name": "Padaria Pão Quente", "district": "Vila Olímpia"},
+  {"route_id": "rt-2026-1210-0040", "seq": 2, "kind": "CUSTOMER", "store_id": null, "name": "Rua Olimpíadas, 150", "district": "Vila Olímpia"},
+  {"route_id": "rt-2026-1210-0041", "seq": 1, "kind": "STORE", "store_id": 2, "name": "Bendita Vó", "district": "Vila Mariana"},
+  {"route_id": "rt-2026-1210-0041", "seq": 2, "kind": "CUSTOMER", "store_id": null, "name": "Rua Dr. Penaforte Mendes, 35", "district": "Moema"},
+  {"route_id": "rt-2026-1210-0042", "seq": 1, "kind": "STORE", "store_id": 1, "name": "Miró Gastronomia", "district": "Bela Vista"},
+  {"route_id": "rt-2026-1210-0042", "seq": 2, "kind": "CUSTOMER", "store_id": null, "name": "Rua da Glória, 210", "district": "Liberdade"},
+  {"route_id": "rt-2026-1210-0043", "seq": 1, "kind": "STORE", "store_id": 2, "name": "Bendita Vó", "district": "Vila Mariana"},
+  {"route_id": "rt-2026-1210-0043", "seq": 2, "kind": "CUSTOMER", "store_id": null, "name": "Alameda dos Maracatins, 500", "district": "Moema"},
+  {"route_id": "rt-2026-1210-0044", "seq": 1, "kind": "STORE", "store_id": 4, "name": "Açaí do Largo", "district": "Pinheiros"},
+  {"route_id": "rt-2026-1210-0044", "seq": 2, "kind": "CUSTOMER", "store_id": null, "name": "Rua Teodoro Sampaio, 1200", "district": "Pinheiros"}
+]

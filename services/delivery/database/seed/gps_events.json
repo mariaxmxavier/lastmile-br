@@ -1,0 +1,7 @@
+[
+  {"event_id": "gps-0001", "delivery_id": "rt-2026-1210-0040", "driver_id": 133, "status": "ACCEPTED", "stop_seq": 0, "recorded_at": "2026-12-10T11:02:00-03:00"},
+  {"event_id": "gps-0002", "delivery_id": "rt-2026-1210-0040", "driver_id": 133, "status": "ARRIVED_STORE", "stop_seq": 1, "recorded_at": "2026-12-10T11:08:00-03:00"},
+  {"event_id": "gps-0003", "delivery_id": "rt-2026-1210-0040", "driver_id": 133, "status": "DELIVERED", "stop_seq": 2, "recorded_at": "2026-12-10T11:20:00-03:00"},
+  {"event_id": "gps-0004", "delivery_id": "rt-2026-1210-0042", "driver_id": 133, "status": "ACCEPTED", "stop_seq": 0, "recorded_at": "2026-12-10T12:40:00-03:00"},
+  {"event_id": "gps-0005", "delivery_id": "rt-2026-1210-0042", "driver_id": 133, "status": "PICKED_UP", "stop_seq": 1, "recorded_at": "2026-12-10T12:55:00-03:00"}
+]

@@ -11,8 +11,27 @@ export const operationFixtures: Record<string, OperationFixture> = {
     "queryParams": [],
     "hasBody": false,
     "successStatus": 200,
-    "defaultExample": "scoreTwo",
+    "defaultExample": "scoreThree",
     "examples": {
+      "scoreThree": {
+        "id": "cou_8f3a2b",
+        "name": "Rafael Gomes",
+        "vehicle": "MOTO",
+        "city": "São Paulo - SP",
+        "photoUrl": null,
+        "onlineHours28d": 46,
+        "score": {
+          "level": 3,
+          "updatedAt": "2026-12-09T23:59:00-03:00",
+          "indicators": {
+            "delivered": 98,
+            "collected": 97,
+            "ratings": 4.8,
+            "punctuality": 1.2,
+            "attendance": 96.5
+          }
+        }
+      },
       "scoreTwo": {
         "id": "cou_8f3a2b",
         "name": "Rafael Gomes",

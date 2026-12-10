@@ -25,6 +25,13 @@ record the following information here:
 | typescript (frontend dev dependency) | 5.9.3 | npm, direct dev dependency | [npm package](https://www.npmjs.com/package/typescript) | Apache-2.0 (not yet verified from `node_modules`) | Type checker (`typecheck`). |
 | vitest (frontend dev dependency) | 5.1.2 | npm, direct dev dependency | [npm package](https://www.npmjs.com/package/vitest) | MIT (not yet verified from `node_modules`) | Test runner. |
 | yaml (frontend dev dependency) | 2.9.1 | npm, direct dev dependency | [npm package](https://www.npmjs.com/package/yaml) | ISC (not yet verified from `node_modules`) | YAML parsing for contract tooling. |
+| fastapi (services dependency) | 0.124.4 | PyPI, pinned in `services/requirements.txt` | [PyPI package](https://pypi.org/project/fastapi/) | MIT (from installed package metadata) | HTTP framework of the simulated backend; copyright Sebastián Ramírez. |
+| uvicorn (services dependency) | 0.38.0 | PyPI, pinned in `services/requirements.txt` | [PyPI package](https://pypi.org/project/uvicorn/) | BSD-3-Clause (from installed package metadata) | ASGI server that runs the simulated backend; copyright Tom Christie and contributors. |
+| tinydb (services dependency) | 4.8.2 | PyPI, pinned in `services/requirements.txt` | [PyPI package](https://pypi.org/project/tinydb/) | MIT (from installed package metadata) | Document store for assistant conversations and delivery documents; copyright Markus Siemens. |
+| pyyaml (services dependency) | 6.0.3 | PyPI, pinned in `services/requirements.txt` | [PyPI package](https://pypi.org/project/PyYAML/) | MIT (from installed package metadata) | Loads the OpenAPI contracts in the conformance tests; copyright Kirill Simonov and PyYAML contributors. |
+| jsonschema (services dependency) | 4.25.1 | PyPI, pinned in `services/requirements.txt` | [PyPI package](https://pypi.org/project/jsonschema/) | MIT (from installed package metadata) | Validates responses against the contract schemas in the tests; copyright Julian Berman. |
+| httpx (services dependency) | 0.28.1 | PyPI, pinned in `services/requirements.txt` | [PyPI package](https://pypi.org/project/httpx/) | BSD-3-Clause (from installed package metadata) | HTTP client used by the FastAPI test client; copyright Encode OSS Ltd. and Tom Christie. |
+| pytest (services dependency) | 9.0.2 | PyPI, pinned in `services/requirements.txt` | [PyPI package](https://pypi.org/project/pytest/) | MIT (from installed package metadata) | Test runner for the services; copyright Holger Krekel and pytest contributors. |
 
 Include the applicable license text or a link to it when required. For datasets
 and assets, also record any usage, redistribution, or attribution conditions.
@@ -54,3 +61,34 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Magic UI iPhone frame
+
+https://github.com/magicuidesign/magicui/blob/main/LICENSE.md
+
+MIT License
+
+Copyright (c) Magic UI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+## Missions motorcycle photograph
+
+Photograph from [Unsplash](https://images.unsplash.com/photo-1558981806-ec527fa84c39), used under the [Unsplash License](https://unsplash.com/license).

@@ -55,7 +55,7 @@ export function MissionsScreen({ data, claimMission }: { data: MissionsScreenDat
       </Section>
 
       <Section id="ranking" thin="Ranking" heavy="da cidade">
-        {data.ranking.ok ? <RankingSection ranking={data.ranking.data} /> : <LoadError what="o ranking" />}
+        {data.ranking.ok ? <RankingSection ranking={data.ranking.data} courierName={data.courierName} /> : <LoadError what="o ranking" />}
       </Section>
     </div>
   );

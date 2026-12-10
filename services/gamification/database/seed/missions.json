@@ -1,0 +1,67 @@
+[
+  {
+    "mission_id": "mis_7f3a9c01",
+    "driver_id": 133,
+    "title": "Complete 8 entregas",
+    "period": "WEEKLY",
+    "progress_current": 4,
+    "progress_target": 8,
+    "reward_kind": "MONEY",
+    "reward_amount": 25.0,
+    "ends_at": "2026-12-13T23:59:59-03:00",
+    "status": "ACTIVE",
+    "earning_id": null
+  },
+  {
+    "mission_id": "mis_2b8d4e77",
+    "driver_id": 133,
+    "title": "Faça 3 entregas hoje",
+    "period": "DAILY",
+    "progress_current": 3,
+    "progress_target": 3,
+    "reward_kind": "MONEY",
+    "reward_amount": 8.0,
+    "ends_at": "2026-12-10T23:59:59-03:00",
+    "status": "COMPLETED",
+    "earning_id": null
+  },
+  {
+    "mission_id": "mis_c51e0a92",
+    "driver_id": 133,
+    "title": "Acumule 20 entregas no mês",
+    "period": "MONTHLY",
+    "progress_current": 12,
+    "progress_target": 20,
+    "reward_kind": "XP",
+    "reward_amount": 500,
+    "ends_at": "2026-12-31T23:59:59-03:00",
+    "status": "ACTIVE",
+    "earning_id": null
+  },
+  {
+    "mission_id": "mis_a03c6e5b",
+    "driver_id": 201,
+    "title": "Complete 8 entregas",
+    "period": "WEEKLY",
+    "progress_current": 8,
+    "progress_target": 8,
+    "reward_kind": "MONEY",
+    "reward_amount": 25.0,
+    "ends_at": "2026-12-13T23:59:59-03:00",
+    "status": "COMPLETED",
+    "earning_id": null
+  },
+  {
+    "mission_id": "mis_8d5b2e19",
+    "driver_id": 202,
+    "title": "Acumule 20 entregas no mês",
+    "period": "MONTHLY",
+    "progress_current": 20,
+    "progress_target": 20,
+    "reward_kind": "XP",
+    "reward_amount": 500,
+    "ends_at": "2026-12-31T23:59:59-03:00",
+    "status": "CLAIMED",
+    "earning_id": "ern_3c1f8a27"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "conversation_id": "chat-0001",
+    "delivery_id": "rt-2026-1210-0040",
+    "messages": [
+      {"sender": "STORE", "text": "Pedido pronto na bancada.", "sent_at": "2026-12-10T11:07:00-03:00"},
+      {"sender": "COURIER", "text": "Chegando agora.", "sent_at": "2026-12-10T11:08:30-03:00"}
+    ]
+  },
+  {
+    "conversation_id": "chat-0002",
+    "delivery_id": "rt-2026-1210-0041",
+    "messages": [
+      {"sender": "CUSTOMER", "text": "Pode deixar na portaria.", "sent_at": "2026-12-08T20:01:00-03:00"},
+      {"sender": "COURIER", "text": "Combinado.", "sent_at": "2026-12-08T20:02:00-03:00"}
+    ]
+  },
+  {
+    "conversation_id": "chat-0003",
+    "delivery_id": "rt-2026-1210-0042",
+    "messages": [
+      {"sender": "STORE", "text": "Saindo para a entrega.", "sent_at": "2026-12-10T12:55:00-03:00"},
+      {"sender": "COURIER", "text": "Estou a caminho.", "sent_at": "2026-12-10T12:57:00-03:00"},
+      {"sender": "CUSTOMER", "text": "Estou esperando.", "sent_at": "2026-12-10T13:01:00-03:00"}
+    ]
+  },
+  {
+    "conversation_id": "chat-0004",
+    "delivery_id": "rt-2026-1210-0043",
+    "messages": [
+      {"sender": "CUSTOMER", "text": "Tem campainha no portão.", "sent_at": "2026-12-09T18:00:00-03:00"}
+    ]
+  },
+  {
+    "conversation_id": "chat-0005",
+    "delivery_id": "rt-2026-1210-0044",
+    "messages": [
+      {"sender": "STORE", "text": "Pedido em preparo.", "sent_at": "2026-12-10T10:30:00-03:00"},
+      {"sender": "COURIER", "text": "Estarei aí em 20 minutos.", "sent_at": "2026-12-10T10:31:00-03:00"}
+    ]
+  }
+]

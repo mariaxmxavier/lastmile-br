@@ -10,7 +10,7 @@ interface RewardRevealProps {
   onClose: () => void;
 }
 
-/** Full-screen cream sheet shown after a claim: illustration, display words, then the value. */
+/** Full-screen white sheet shown after a claim: illustration, display words, then the value. */
 export function RewardReveal({ mission, onClose }: RewardRevealProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const money = mission.reward.kind === "MONEY";

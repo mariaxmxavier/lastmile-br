@@ -1,0 +1,27 @@
+[
+  {
+    "badge_id": "bdg_first_delivery",
+    "name": "Primeira entrega",
+    "unlock_hint": "Complete sua primeira entrega."
+  },
+  {
+    "badge_id": "bdg_streak_7",
+    "name": "Sequência de 7 dias",
+    "unlock_hint": "Entregue em 7 dias seguidos."
+  },
+  {
+    "badge_id": "bdg_score_3_month",
+    "name": "Score 3 no mês",
+    "unlock_hint": "Mantenha Score 3 durante um mês inteiro."
+  },
+  {
+    "badge_id": "bdg_fifty_routes",
+    "name": "50 rotas em um mês",
+    "unlock_hint": "Complete 50 rotas em um único mês."
+  },
+  {
+    "badge_id": "bdg_diamante",
+    "name": "Diamante",
+    "unlock_hint": "Alcance o nível Diamante no Fidelidade."
+  }
+]

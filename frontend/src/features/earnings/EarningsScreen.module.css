@@ -143,7 +143,7 @@
 
 .barPart[data-group="REWARDS"],
 .splitDot[data-group="REWARDS"] {
-  background: var(--mustard-400);
+  background: var(--red-500);
 }
 
 .split {
@@ -385,20 +385,20 @@
   background: var(--money-500);
 }
 
-/* Rewards: small campaign accent, cream field with forest ink */
+/* Rewards: iFood red-50 field with ink text; the small dot keeps the reward's campaign colour. */
 .tag[data-source="LOYALTY"],
 .tag[data-source="MISSION"],
 .tag[data-source="RANKING"] {
-  background: var(--cream-100);
-  border-color: var(--cream-100);
-  color: var(--forest-900);
+  background: var(--red-50);
+  border-color: var(--red-50);
+  color: var(--ink-900);
 }
 
 .tag[data-source="LOYALTY"] .tagDot {
   width: 8px;
   height: 8px;
   background: var(--mint-300);
-  box-shadow: inset 0 0 0 1.5px var(--forest-900);
+  box-shadow: inset 0 0 0 1.5px var(--ink-900);
 }
 
 .tag[data-source="MISSION"] .tagDot {

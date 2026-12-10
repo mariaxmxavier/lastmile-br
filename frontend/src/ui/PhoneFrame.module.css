@@ -39,7 +39,7 @@
     position: absolute;
     inset: 2.18254% 5.13857% 2.18254% 4.90762%;
     border-radius: 14.31% / 6.61%;
-    overflow: hidden;
+    overflow: clip;
     padding-block: 13cqw 5cqw;
     transform: translateZ(0);
     --phone-height: calc(194.8cqw - 18cqw);

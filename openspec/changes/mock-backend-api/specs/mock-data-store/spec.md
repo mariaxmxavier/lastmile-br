@@ -36,11 +36,11 @@ Assistant conversations, GPS events, and delivery chats SHALL be TinyDB document
 - **THEN** the conversation document contains the full ordered `messages` list
 
 ### Requirement: Five-record seed
-Seeding SHALL load exactly 5 records into every table and collection from the versioned seed files. Driver `133` (tier Ouro, São Paulo) is the demo courier.
+Seeding SHALL load exactly 5 records into every entity table and collection from the versioned seed files. Child tables (`route_stops`, `score_weeks`, `driver_badges`) SHALL hold only the rows their 5 parents need. Driver `133` (tier Ouro, São Paulo) is the demo courier.
 
 #### Scenario: Fresh seed
 - **WHEN** the seed command runs on an empty `data/mock/`
-- **THEN** every table and collection holds 5 records, and the command prints the counts
+- **THEN** every entity table and collection holds 5 records, and the command prints the counts per table
 
 ### Requirement: Reset
 A reset command SHALL delete and re-seed all stores, so every demo starts from the same state.

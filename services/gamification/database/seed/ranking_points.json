@@ -1,0 +1,57 @@
+[
+  {
+    "city": "São Paulo",
+    "month": "2026-12",
+    "driver_id": 1101,
+    "display_name": "Rafael S.",
+    "deliveries": 830,
+    "score_level": 3,
+    "points": 1245.5,
+    "rivals_ahead": 0,
+    "cutoff_points": null
+  },
+  {
+    "city": "São Paulo",
+    "month": "2026-12",
+    "driver_id": 1102,
+    "display_name": "Camila O.",
+    "deliveries": 800,
+    "score_level": 3,
+    "points": 1190.0,
+    "rivals_ahead": 0,
+    "cutoff_points": null
+  },
+  {
+    "city": "São Paulo",
+    "month": "2026-12",
+    "driver_id": 1103,
+    "display_name": "Bruno T.",
+    "deliveries": 735,
+    "score_level": 3,
+    "points": 1102.5,
+    "rivals_ahead": 0,
+    "cutoff_points": null
+  },
+  {
+    "city": "São Paulo",
+    "month": "2026-12",
+    "driver_id": 1104,
+    "display_name": "Juliana M.",
+    "deliveries": 700,
+    "score_level": 3,
+    "points": 1050.0,
+    "rivals_ahead": 0,
+    "cutoff_points": null
+  },
+  {
+    "city": "São Paulo",
+    "month": "2026-12",
+    "driver_id": 133,
+    "display_name": "Lucas P.",
+    "deliveries": 507,
+    "score_level": 3,
+    "points": 760.0,
+    "rivals_ahead": 7,
+    "cutoff_points": 800.0
+  }
+]

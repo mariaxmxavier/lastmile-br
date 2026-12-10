@@ -123,3 +123,10 @@ export function sortMissions(missions: Mission[]): Mission[] {
     (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || progressPercent(b) - progressPercent(a),
   );
 }
+
+/** Ranking display name, as the contract shows other couriers: first name and last initial ("Rafael Gomes" -> "Rafael G."). */
+export function rankingName(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length < 2) return parts[0] ?? "";
+  return `${parts[0]} ${parts[parts.length - 1].charAt(0).toUpperCase()}.`;
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "conversation_id": "conv_7f3a9c21",
+    "driver_id": 133,
+    "created_at": "2026-12-09T18:40:00-03:00",
+    "messages": [
+      {
+        "role": "courier",
+        "text": "Cliente não atende",
+        "at": "2026-12-09T18:40:00-03:00"
+      },
+      {
+        "role": "assistant",
+        "text": "Toque em Cheguei e aguarde 5 minutos antes de tentar contato de novo. Se o cliente continuar sem responder, siga o procedimento de entrega.",
+        "at": "2026-12-09T18:40:01-03:00",
+        "quickReplies": ["Já toquei em Cheguei", "Falar com suporte"]
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_3b81d0e4",
+    "driver_id": 133,
+    "created_at": "2026-12-08T13:05:00-03:00",
+    "messages": [
+      {
+        "role": "courier",
+        "text": "Endereço não encontrado",
+        "at": "2026-12-08T13:05:00-03:00"
+      },
+      {
+        "role": "assistant",
+        "text": "Confira o complemento e o ponto de referência no app. Se ainda não achar o endereço, ligue para o cliente pelo app antes de pedir ajuda ao suporte.",
+        "at": "2026-12-08T13:05:01-03:00",
+        "quickReplies": ["Ligar para o cliente", "Falar com suporte"]
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_a52c7f09",
+    "driver_id": 133,
+    "created_at": "2026-12-07T20:15:00-03:00",
+    "messages": [
+      {
+        "role": "courier",
+        "text": "Loja atrasada",
+        "at": "2026-12-07T20:15:00-03:00"
+      },
+      {
+        "role": "assistant",
+        "text": "Aguarde o pedido ficar pronto na loja. Se passar do horário previsto sem novidade, avise o suporte pelo chat para registrar o atraso.",
+        "at": "2026-12-07T20:15:01-03:00",
+        "quickReplies": ["Falar com suporte"]
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_e90d14b7",
+    "driver_id": 133,
+    "created_at": "2026-12-06T11:30:00-03:00",
+    "messages": [
+      {
+        "role": "courier",
+        "text": "Quando cai o pagamento dos ganhos?",
+        "at": "2026-12-06T11:30:00-03:00"
+      },
+      {
+        "role": "assistant",
+        "text": "Seus ganhos aparecem na tela Ganhos, separados por período e por origem. Os pagamentos seguem o calendário de repasse da sua conta.",
+        "at": "2026-12-06T11:30:01-03:00",
+        "quickReplies": ["Ver ganhos", "Falar com suporte"]
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_5c2e8a11",
+    "driver_id": 133,
+    "created_at": "2026-12-05T09:50:00-03:00",
+    "messages": [
+      {
+        "role": "courier",
+        "text": "Como sobe meu Score?",
+        "at": "2026-12-05T09:50:00-03:00"
+      },
+      {
+        "role": "assistant",
+        "text": "O Score mostra sua avaliação recente como entregador. A Fidelidade depende do tempo com Score 3 e do número de entregas nos últimos 3 meses.",
+        "at": "2026-12-05T09:50:01-03:00",
+        "quickReplies": ["Ver Score", "Falar com suporte"]
+      }
+    ]
+  }
+]

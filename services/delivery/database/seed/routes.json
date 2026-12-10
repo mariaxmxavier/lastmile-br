@@ -1,0 +1,7 @@
+[
+  {"route_id": "rt-2026-1210-0040", "driver_id": 133, "status": "DELIVERED", "value": 12.30, "distance_km": 3, "eta_min": 12, "promo": null, "loyalty_add_on": 1.00},
+  {"route_id": "rt-2026-1210-0041", "driver_id": 133, "status": "DELIVERED", "value": 18.00, "distance_km": 6, "eta_min": 22, "promo": null, "loyalty_add_on": 1.00},
+  {"route_id": "rt-2026-1210-0042", "driver_id": 133, "status": "PICKED_UP", "value": 10.50, "distance_km": 4, "eta_min": 15, "promo": 4.00, "loyalty_add_on": 1.00},
+  {"route_id": "rt-2026-1210-0043", "driver_id": null, "status": "AVAILABLE", "value": 18.00, "distance_km": 8, "eta_min": 25, "promo": null, "loyalty_add_on": null},
+  {"route_id": "rt-2026-1210-0044", "driver_id": null, "status": "AVAILABLE", "value": 9.80, "distance_km": 5, "eta_min": 20, "promo": 4.00, "loyalty_add_on": null}
+]

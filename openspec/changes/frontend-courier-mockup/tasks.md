@@ -32,7 +32,7 @@ Execution (see design.md §8): groups 1, 2, and 4 run as a Workflow of Claude Ha
 
 ## 4. Integration
 
-- [ ] 4.1 [Integration and finish review](tasks/12-integration/task.md): full checks green, `/impeccable` finish review verdict recorded, DESIGN.md refreshed, licenses and architecture baseline updated
+- [x] 4.1 [Integration and finish review](tasks/12-integration/task.md): full checks green, `/impeccable` finish review verdict recorded, DESIGN.md refreshed, licenses and architecture baseline updated
 
 ## Workflow follow-up
 

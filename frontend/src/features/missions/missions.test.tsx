@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { operationFixtures } from "../../api/fixtures.generated";
 import { BadgeGrid } from "./BadgeGrid";
-import { currentMonth, formatExpiry, formatReward, nextTierText } from "./format";
+import { currentMonth, formatExpiry, formatReward, nextTierText, rankingName } from "./format";
 import { loadMissionsScreen } from "./load";
 import { MissionList } from "./MissionList";
 import { MissionsScreen } from "./MissionsScreen";
@@ -97,15 +97,51 @@ describe("missions: city ranking", () => {
     expect(screen.getByText("#12")).toBeTruthy();
     expect(screen.getByText("faltam 40 pontos para R$ 1.000,00")).toBeTruthy();
     expect(screen.getByText("simulado")).toBeTruthy();
-    expect(screen.getAllByRole("listitem").filter((li) => li.closest("ol"))).toHaveLength(10);
-    expect(screen.getByText("Rafael S.")).toBeTruthy();
+    const top = screen.getByRole("list", { name: "Top 10" });
+    expect(within(top).getAllByRole("listitem")).toHaveLength(10);
+    expect(within(top).getByText("Rafael S.")).toBeTruthy();
+  });
+
+  it("shows the courier's own row after an ellipsis when they are below the Top 10", () => {
+    render(<RankingSection ranking={ranking} courierName="Rafael Gomes" />);
+
+    expect(screen.getByText("posições omitidas")).toBeTruthy();
+    const mine = screen.getByRole("list", { name: "Sua posição no ranking" });
+    const row = within(mine).getByRole("listitem");
+    expect(row.getAttribute("data-me")).toBe("true");
+    expect(within(row).getByText("12")).toBeTruthy();
+    expect(within(row).getByText("Rafael G.")).toBeTruthy();
+    expect(within(row).getByText("você")).toBeTruthy();
+    expect(within(row).getByText("760 pts")).toBeTruthy();
+    // The courier is not inside the Top 10 list.
+    expect(within(screen.getByRole("list", { name: "Top 10" })).queryByText("Rafael G.")).toBeNull();
+  });
+
+  it("highlights the courier inside the Top 10 with no ellipsis row when they are in it", () => {
+    const inTop: Ranking = { ...ranking, me: { position: 4, points: 1050, prize: "CASH_1000" } };
+    render(<RankingSection ranking={inTop} courierName="Juliana Mendes" />);
+
+    expect(screen.queryByText("posições omitidas")).toBeNull();
+    expect(screen.queryByRole("list", { name: "Sua posição no ranking" })).toBeNull();
+    const top = screen.getByRole("list", { name: "Top 10" });
+    const mine = within(top)
+      .getAllByRole("listitem")
+      .filter((li) => li.getAttribute("data-me") === "true");
+    expect(mine).toHaveLength(1);
+    expect(within(mine[0]).getByText("Juliana M.")).toBeTruthy();
+  });
+
+  it("shortens the courier name like the other ranking names", () => {
+    expect(rankingName("Rafael Gomes")).toBe("Rafael G.");
+    expect(rankingName("  Ana Maria de souza ")).toBe("Ana S.");
+    expect(rankingName("Rafael")).toBe("Rafael");
   });
 });
 
 describe("missions: screen loading", () => {
   it("queries the ranking with the courier's city and the current month", async () => {
     const client = {
-      getMe: vi.fn().mockResolvedValue({ city: "São Paulo - SP" }),
+      getMe: vi.fn().mockResolvedValue({ city: "São Paulo - SP", name: "Rafael Gomes" }),
       listMissions: vi.fn().mockResolvedValue({ missions }),
       listBadges: vi.fn().mockResolvedValue({ badges }),
       getRanking: vi.fn().mockResolvedValue(ranking),
@@ -116,6 +152,8 @@ describe("missions: screen loading", () => {
 
     expect(client.getRanking).toHaveBeenCalledWith({ city: "São Paulo - SP", month: "2026-12" });
     expect(data.ranking.ok && data.missions.ok && data.badges.ok).toBe(true);
+    expect(data.courierName).toBe("Rafael Gomes");
+    expect(client.getMe).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the other sections when one contract fails", async () => {

@@ -1,8 +1,8 @@
 /* Assistente: App register. Neutrals, red only for actions, alert only for an unsent message. */
 
 .chat {
-  /* Bottom nav height: 48px link + 1px top border (ui/BottomNav.module.css). */
-  --nav-height: 49px;
+  /* Bottom nav height: 56px link + 1px top border (ui/BottomNav.module.css). */
+  --nav-height: 57px;
 
   display: flex;
   flex-direction: column;
@@ -33,12 +33,18 @@
   color: var(--ink-600);
 }
 
+/* Mock disclosure: the replies come from fixtures, never presented as real support. */
+.simulated {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
 .thread {
   flex: 1;
   display: flex;
   flex-direction: column;
-  /* Anchor the conversation to the composer: replies and chips stay in thumb reach. */
-  justify-content: flex-end;
+  /* The log reads top-down: greeting first, new messages flow below it. */
+  justify-content: flex-start;
   gap: var(--space-3);
   padding: var(--space-5) var(--space-5) var(--space-4);
 }
@@ -241,7 +247,7 @@
 }
 
 .send:hover {
-  background: #c81724;
+  background: var(--red-700);
 }
 
 .send:disabled {

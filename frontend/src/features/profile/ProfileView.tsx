@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatBRL } from "../../ui/formatMoney";
 import { ProgressBar } from "../../ui/ProgressBar";
+import { SimulatedLabel } from "../../ui/SimulatedLabel";
 import {
   SCORE_MIN_HOURS,
   TIER_LABEL,
@@ -95,7 +96,10 @@ function ScoreCard({ courier }: { courier: Courier }) {
       </div>
       <p className={styles.caption}>
         {level === null ? null : <span>Define sua prioridade no Planejamento</span>}
-        {updated ? <span>Atualizado em {updated}</span> : null}
+        <span className={styles.captionLine}>
+          {updated ? <span>Atualizado em {updated}</span> : null}
+          <SimulatedLabel />
+        </span>
       </p>
 
       <dl className={styles.indicators}>
@@ -119,10 +123,13 @@ function LoyaltyCard({ loyalty }: { loyalty: Loyalty }) {
   return (
     <section className={styles.loyalty} data-tier={tier} aria-labelledby="loyalty-title">
       <div className={styles.loyaltyHead}>
-        <h2 id="loyalty-title" className={styles.display}>
-          <span className={styles.displayThin}>Fidelidade</span>{" "}
-          <span className={styles.displayHeavy}>{TIER_LABEL[tier]}</span>
-        </h2>
+        <div className={styles.loyaltyTitle}>
+          <h2 id="loyalty-title" className={styles.display}>
+            <span className={styles.displayThin}>Fidelidade</span>{" "}
+            <span className={styles.displayHeavy}>{TIER_LABEL[tier]}</span>
+          </h2>
+          <SimulatedLabel />
+        </div>
         <TierMark tier={tier} />
       </div>
 
@@ -146,7 +153,6 @@ function LoyaltyCard({ loyalty }: { loyalty: Loyalty }) {
           <ProgressBar
             value={(loyalty.deliveries3m / next.deliveriesTarget) * 100}
             label={`${loyalty.deliveries3m} de ${next.deliveriesTarget} entregas para ${TIER_LABEL[next.tier]}`}
-            tone="mint"
           />
         </div>
       ) : (

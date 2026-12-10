@@ -1,0 +1,7 @@
+[
+  {"store_id": 1, "name": "Miró Gastronomia", "district": "Bela Vista", "city": "São Paulo"},
+  {"store_id": 2, "name": "Bendita Vó", "district": "Vila Mariana", "city": "São Paulo"},
+  {"store_id": 3, "name": "Padaria Pão Quente", "district": "Vila Olímpia", "city": "São Paulo"},
+  {"store_id": 4, "name": "Açaí do Largo", "district": "Pinheiros", "city": "São Paulo"},
+  {"store_id": 5, "name": "Tempero da Mooca", "district": "Mooca", "city": "São Paulo"}
+]

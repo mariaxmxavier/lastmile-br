@@ -1,0 +1,7 @@
+[
+  {"promotion_id": "promo-0001", "driver_id": 133, "kind": "EXCLUSIVE", "title": "Bônus Bela Vista nas próximas 5 rotas", "max_amount": 30.00, "progress_current": 3, "progress_target": 5, "ends_at": "2026-12-13T23:59:59-03:00", "zone_code": null, "zone_name": null},
+  {"promotion_id": "promo-0002", "driver_id": 133, "kind": "ZONE", "title": "Meta da zona Vila Mariana, 8 entregas", "max_amount": 40.00, "progress_current": 5, "progress_target": 8, "ends_at": "2026-12-20T23:59:59-03:00", "zone_code": "SP-VILA-MARIANA", "zone_name": "Vila Mariana"},
+  {"promotion_id": "promo-0003", "driver_id": 133, "kind": "ROUTE", "title": "Promo de R$ 4,00 em rotas acima de 4 km", "max_amount": 4.00, "progress_current": 0, "progress_target": 1, "ends_at": "2026-12-10T22:00:00-03:00", "zone_code": null, "zone_name": null},
+  {"promotion_id": "promo-0004", "driver_id": 133, "kind": "EXCLUSIVE", "title": "Bônus Pinheiros de novembro", "max_amount": 20.00, "progress_current": 5, "progress_target": 5, "ends_at": "2026-11-30T23:59:59-03:00", "zone_code": null, "zone_name": null},
+  {"promotion_id": "promo-0005", "driver_id": 133, "kind": "ZONE", "title": "Meta da zona Mooca, 6 entregas", "max_amount": 25.00, "progress_current": 2, "progress_target": 6, "ends_at": "2026-11-15T23:59:59-03:00", "zone_code": "SP-MOOCA", "zone_name": "Mooca"}
+]

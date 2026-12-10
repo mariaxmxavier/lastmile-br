@@ -107,7 +107,9 @@ export function AssistantChat({ sendMessage = defaultSendMessage }: { sendMessag
     <div className={styles.chat}>
       <header className={styles.header}>
         <h1 className={styles.title}>Assistente</h1>
-        <p className={styles.subtitle}>Tire dúvidas da sua entrega</p>
+        <p className={styles.subtitle}>
+          Tire dúvidas da sua entrega · <span className={styles.simulated}>respostas simuladas</span>
+        </p>
       </header>
 
       <div className={styles.thread}>

@@ -13,3 +13,5 @@ description: AI courier assistance project with a Brazilian delivery synthetic-d
 * [PRODUCT.md](PRODUCT.md) - Product truth for the courier mockup.
 * [DESIGN.md](DESIGN.md) - iFood brand design system for the mockup.
 * [docs](docs/index.md) - Research and project documentation.
+* [services](services/index.md) - Simulated backend services and contracts.
+* [frontend](frontend/index.md) - Next.js courier mockup.

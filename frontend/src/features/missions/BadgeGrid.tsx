@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { formatDate } from "./format";
-import { LockIcon, StarIcon } from "./icons";
+import badgeStyles from "./BadgeGrid.module.css";
+import { BadgeEmblem } from "./icons";
 import styles from "./missions.module.css";
 import type { Badge } from "./types";
 
@@ -31,9 +32,12 @@ export function BadgeGrid({ badges }: { badges: Badge[] }) {
               aria-controls="badge-detail"
               onClick={() => setSelectedId((current) => (current === badge.id ? null : badge.id))}
             >
-              <span className={styles.medal} aria-hidden="true">
-                {badge.earned ? <StarIcon size={28} /> : <LockIcon size={24} />}
-              </span>
+              <BadgeEmblem
+                className={badgeStyles.emblem}
+                id={badge.id}
+                name={badge.name}
+                locked={!badge.earned}
+              />
               <span className={styles.badgeName}>{badge.name}</span>
               <span className={styles.visuallyHidden}>{badge.earned ? ", conquistado" : ", bloqueado"}</span>
             </button>

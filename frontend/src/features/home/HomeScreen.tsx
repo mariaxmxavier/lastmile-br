@@ -261,7 +261,7 @@ function MissionsSection({ state, onRetry }: { state: Section<Mission[]>; onRetr
             {state.data.map((mission) => {
               const done = mission.status === "COMPLETED";
               return (
-                <li key={mission.id} className={styles.mission}>
+                <li key={mission.id} className={styles.mission} data-done={done}>
                   <div className={styles.missionHead}>
                     <span className={styles.missionTitle}>{mission.title}</span>
                     <MissionReward reward={mission.reward} />

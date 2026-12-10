@@ -1,0 +1,9 @@
+[
+  {"earning_id": "earn-1001", "driver_id": 133, "route_id": null, "source": "DELIVERY", "label": "Entrega Miró Gastronomia para Liberdade", "amount": 10.50, "occurred_at": "2026-12-07T19:40:00-03:00"},
+  {"earning_id": "earn-1002", "driver_id": 133, "route_id": null, "source": "PROMO", "label": "Promo da rota Bela Vista", "amount": 4.00, "occurred_at": "2026-12-08T12:15:00-03:00"},
+  {"earning_id": "earn-1003", "driver_id": 133, "route_id": "rt-2026-1210-0041", "source": "DELIVERY", "label": "Entrega Bendita Vó para Moema", "amount": 18.00, "occurred_at": "2026-12-08T20:05:00-03:00"},
+  {"earning_id": "earn-1004", "driver_id": 133, "route_id": null, "source": "LOYALTY", "label": "Fidelidade Ouro", "amount": 1.00, "occurred_at": "2026-12-09T08:00:00-03:00"},
+  {"earning_id": "earn-1005", "driver_id": 133, "route_id": null, "source": "MISSION", "label": "Missão 5 entregas no dia", "amount": 15.00, "occurred_at": "2026-12-09T21:30:00-03:00"},
+  {"earning_id": "earn-1006", "driver_id": 133, "route_id": "rt-2026-1210-0040", "source": "DELIVERY", "label": "Entrega Padaria Pão Quente para Vila Olímpia", "amount": 12.30, "occurred_at": "2026-12-10T11:20:00-03:00"},
+  {"earning_id": "earn-1007", "driver_id": 133, "route_id": null, "source": "RANKING", "label": "Prêmio ranking São Paulo, semana 50", "amount": 50.00, "occurred_at": "2026-12-10T09:00:00-03:00"}
+]

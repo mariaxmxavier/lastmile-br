@@ -1,0 +1,17 @@
+[
+  {
+    "driver_id": 133,
+    "badge_id": "bdg_first_delivery",
+    "earned_at": "2026-03-14T19:22:10-03:00"
+  },
+  {
+    "driver_id": 133,
+    "badge_id": "bdg_streak_7",
+    "earned_at": "2026-05-02T08:47:31-03:00"
+  },
+  {
+    "driver_id": 133,
+    "badge_id": "bdg_score_3_month",
+    "earned_at": "2026-09-30T23:58:12-03:00"
+  }
+]
