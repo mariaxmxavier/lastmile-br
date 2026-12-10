@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant U as User
+    participant C as Console
+    participant R as Runner
+    participant A as API client
+    participant B as Event bus
+    participant P as Dataflow panel
+    U->>C: Select scenario
+    C->>R: select(id)
+    R->>A: apply preset overrides
+    U->>C: Next
+    C->>R: next()
+    R->>C: navigate(step.screen)
+    R->>A: step.run(api)
+    A->>B: request.started
+    B->>P: pending entry
+    A->>B: request.finished
+    B->>P: status, duration, label
+    R->>C: ready or complete

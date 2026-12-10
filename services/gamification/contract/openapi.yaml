@@ -174,9 +174,21 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+              examples:
+                notClaimable:
+                  summary: Mission is ACTIVE or already CLAIMED.
+                  value:
+                    code: NOT_CLAIMABLE
+                    message: Esta missão não está disponível para resgate.
+        "503":
+          description: Claim was durably accepted but Delivery could not confirm the earning.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
               example:
-                code: NOT_CLAIMABLE
-                message: Esta missão não está disponível para resgate.
+                code: CLAIM_RETRYABLE
+                message: O resgate foi aceito e será concluído após a recuperação do serviço.
 
   /gamification/v1.0/badges:
     get:

@@ -328,7 +328,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description The route was already taken by another courier. */
+            /** @description Accept conflict. ROUTE_TAKEN: the route was already taken by another courier. ROUTE_IN_PROGRESS: the courier already has a route in progress. */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -22,6 +22,99 @@ tags:
   - name: assistant
     description: Courier help chat.
 paths:
+  /assistant/v1.0/routes/{routeId}/briefing:
+    post:
+      operationId: startRouteAssistantBriefing
+      summary: Start or replay the briefing for an active courier route.
+      tags:
+        - assistant
+      parameters:
+        - name: routeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Grounded briefing, newly created or replayed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteBriefingResponse'
+              examples:
+                briefed:
+                  summary: Briefing for the Miró route, answered from route data
+                  value:
+                    conversationId: conv_7f3a9c21
+                    status: answered
+                    message: Retire o pedido na Miró Gastronomia e siga para a Rua da Glória, 210.
+                    replayed: false
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Route is unsupported, inactive, or belongs to another courier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /assistant/v1.0/routes/{routeId}/questions:
+    post:
+      operationId: askRouteAssistantQuestion
+      summary: Ask a grounded follow-up about an active courier route.
+      tags:
+        - assistant
+      parameters:
+        - name: routeId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RouteQuestionRequest'
+      responses:
+        '200':
+          description: Grounded answer or safe fallback.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteAssistantResponse'
+              examples:
+                clienteNaoAtende:
+                  summary: Customer does not answer the door
+                  value:
+                    conversationId: conv_7f3a9c21
+                    status: answered
+                    message: Toque em Cheguei e aguarde 5 minutos antes de tentar contato de novo. Se o cliente continuar sem responder, siga o procedimento de entrega.
+                followUp:
+                  summary: Still no answer after waiting five minutes
+                  value:
+                    conversationId: conv_7f3a9c21
+                    status: answered
+                    message: Ótimo. Aguarde mais alguns minutos na porta. Se o cliente não aparecer até o fim da espera, fale com o suporte para registrar a ocorrência.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Route is unsupported, inactive, or belongs to another courier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: A valid route briefing is required before questions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: The request body is invalid or the question exceeds its bounds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /assistant/v1.0/messages:
     post:
       operationId: sendAssistantMessage
@@ -148,6 +241,44 @@ components:
           description: Free-text message from the courier.
           examples:
             - Cliente não atende
+    RouteQuestionRequest:
+      type: object
+      required:
+        - conversationId
+        - question
+      additionalProperties: false
+      properties:
+        conversationId:
+          type: string
+          description: Conversation id returned by the route briefing operation.
+        question:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: Free-text route question; private data is redacted before use.
+    RouteAssistantResponse:
+      type: object
+      required:
+        - conversationId
+        - status
+        - message
+      properties:
+        conversationId:
+          type: string
+        status:
+          type: string
+          enum: [answered, unknown, route_not_started, unsafe_question]
+        message:
+          type: string
+    RouteBriefingResponse:
+      allOf:
+        - $ref: '#/components/schemas/RouteAssistantResponse'
+        - type: object
+          required:
+            - replayed
+          properties:
+            replayed:
+              type: boolean
     SendMessageResponse:
       type: object
       required:

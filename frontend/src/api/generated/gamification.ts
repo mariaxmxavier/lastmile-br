@@ -325,10 +325,19 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Claim was durably accepted but Delivery could not confirm the earning. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     /**
                      * @example {
-                     *       "code": "NOT_CLAIMABLE",
-                     *       "message": "Esta missão não está disponível para resgate."
+                     *       "code": "CLAIM_RETRYABLE",
+                     *       "message": "O resgate foi aceito e será concluído após a recuperação do serviço."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];

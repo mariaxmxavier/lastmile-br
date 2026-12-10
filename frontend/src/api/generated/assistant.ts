@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/assistant/v1.0/routes/{routeId}/briefing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start or replay the briefing for an active courier route. */
+        post: operations["startRouteAssistantBriefing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/v1.0/routes/{routeId}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask a grounded follow-up about an active courier route. */
+        post: operations["askRouteAssistantQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assistant/v1.0/messages": {
         parameters: {
             query?: never;
@@ -50,6 +84,21 @@ export interface components {
              */
             text: string;
         };
+        RouteQuestionRequest: {
+            /** @description Conversation id returned by the route briefing operation. */
+            conversationId: string;
+            /** @description Free-text route question; private data is redacted before use. */
+            question: string;
+        };
+        RouteAssistantResponse: {
+            conversationId: string;
+            /** @enum {string} */
+            status: "answered" | "unknown" | "route_not_started" | "unsafe_question";
+            message: string;
+        };
+        RouteBriefingResponse: components["schemas"]["RouteAssistantResponse"] & {
+            replayed: boolean;
+        };
         SendMessageResponse: {
             /**
              * @description Conversation id to send with every later message.
@@ -94,6 +143,92 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    startRouteAssistantBriefing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Grounded briefing, newly created or replayed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouteBriefingResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Route is unsupported, inactive, or belongs to another courier. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    askRouteAssistantQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RouteQuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description Grounded answer or safe fallback. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouteAssistantResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Route is unsupported, inactive, or belongs to another courier. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A valid route briefing is required before questions. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The request body is invalid or the question exceeds its bounds. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     sendAssistantMessage: {
         parameters: {
             query?: never;

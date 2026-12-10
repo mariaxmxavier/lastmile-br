@@ -160,7 +160,9 @@ paths:
                     code: ROUTE_NOT_FOUND
                     message: Rota não encontrada.
         '409':
-          description: The route was already taken by another courier.
+          description: >-
+            Accept conflict. ROUTE_TAKEN: the route was already taken by another courier.
+            ROUTE_IN_PROGRESS: the courier already has a route in progress.
           content:
             application/json:
               schema:
@@ -170,6 +172,10 @@ paths:
                   value:
                     code: ROUTE_TAKEN
                     message: Essa rota já foi pega.
+                routeInProgress:
+                  value:
+                    code: ROUTE_IN_PROGRESS
+                    message: Você já tem uma rota em andamento.
 
   /logistics/v1.0/routes/current:
     get:

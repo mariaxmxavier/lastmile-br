@@ -1,0 +1,11 @@
+flowchart LR
+    SP[Scenario panel] --> RUN[Scenario runner]
+    RUN -->|steps and overrides| API[API client]
+    SCR[Courier screens] --> API
+    API -->|fixture| FX[Contract examples]
+    API -->|live| HTTP[Mock API]
+    HTTP --> RST[Demo reset]
+    API -->|request events| BUS[Event bus]
+    BUS --> DF[Dataflow panel]
+    MT[Mode toggle] --> API
+    MT -->|reset| RST

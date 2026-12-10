@@ -14,6 +14,8 @@ export interface OperationFixture {
   defaultExample: string | null;
   /** Named success examples keyed by example name. */
   examples: Record<string, unknown>;
+  /** Named error examples (non-2xx responses) keyed by example name, with their contract status and body. */
+  errorExamples: Record<string, { status: number; body: unknown }>;
 }
 
 export interface ExampleCase {

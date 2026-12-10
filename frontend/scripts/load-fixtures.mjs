@@ -46,6 +46,7 @@ for (const service of SERVICES) {
       const successCode = Object.keys(op.responses ?? {}).find((code) => /^2\d\d$/.test(code));
       let defaultExample = null;
       let examples = {};
+      let errorExamples = {};
 
       for (const [code, rawResponse] of Object.entries(op.responses ?? {})) {
         const response = resolveRef(doc, rawResponse);
@@ -64,7 +65,18 @@ for (const service of SERVICES) {
           if (code === successCode) {
             if (defaultExample === null) defaultExample = name;
             examples[name] = example.value;
+          } else if (/^[45]\d\d$/.test(code)) {
+            if (name in errorExamples) {
+              throw new Error(`${operationId} has more than one error example named ${name}`);
+            }
+            errorExamples[name] = { status: Number(code), body: example.value };
           }
+        }
+      }
+
+      for (const name of Object.keys(errorExamples)) {
+        if (name in examples) {
+          throw new Error(`${operationId} uses example name ${name} for both a success and an error response`);
         }
       }
 
@@ -79,6 +91,7 @@ for (const service of SERVICES) {
         successStatus: successCode ? Number(successCode) : 204,
         defaultExample,
         examples,
+        errorExamples,
       };
     }
   }

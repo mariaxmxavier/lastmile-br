@@ -696,6 +696,69 @@ export const contractComponents: Record<string, Record<string, unknown>> = {
           }
         }
       },
+      "RouteQuestionRequest": {
+        "type": "object",
+        "required": [
+          "conversationId",
+          "question"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "description": "Conversation id returned by the route briefing operation."
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "Free-text route question; private data is redacted before use."
+          }
+        }
+      },
+      "RouteAssistantResponse": {
+        "type": "object",
+        "required": [
+          "conversationId",
+          "status",
+          "message"
+        ],
+        "properties": {
+          "conversationId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "answered",
+              "unknown",
+              "route_not_started",
+              "unsafe_question"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "RouteBriefingResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RouteAssistantResponse"
+          },
+          {
+            "type": "object",
+            "required": [
+              "replayed"
+            ],
+            "properties": {
+              "replayed": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
       "SendMessageResponse": {
         "type": "object",
         "required": [
@@ -1416,6 +1479,17 @@ export const exampleCases: ExampleCase[] = [
     }
   },
   {
+    "id": "delivery.acceptRoute.409.routeInProgress",
+    "service": "delivery",
+    "schema": {
+      "$ref": "#/components/schemas/Error"
+    },
+    "value": {
+      "code": "ROUTE_IN_PROGRESS",
+      "message": "Você já tem uma rota em andamento."
+    }
+  },
+  {
     "id": "delivery.getCurrentRoute.200.pickedUp",
     "service": "delivery",
     "schema": {
@@ -1667,6 +1741,65 @@ export const exampleCases: ExampleCase[] = [
     }
   },
   {
+    "id": "assistant.startRouteAssistantBriefing.200.briefed",
+    "service": "assistant",
+    "schema": {
+      "$ref": "#/components/schemas/RouteBriefingResponse"
+    },
+    "value": {
+      "conversationId": "conv_7f3a9c21",
+      "status": "answered",
+      "message": "Retire o pedido na Miró Gastronomia e siga para a Rua da Glória, 210.",
+      "replayed": false
+    }
+  },
+  {
+    "id": "assistant.startRouteAssistantBriefing.401.missingToken",
+    "service": "assistant",
+    "schema": {
+      "$ref": "#/components/schemas/Error"
+    },
+    "value": {
+      "code": "UNAUTHORIZED",
+      "message": "Token de acesso ausente."
+    }
+  },
+  {
+    "id": "assistant.askRouteAssistantQuestion.200.clienteNaoAtende",
+    "service": "assistant",
+    "schema": {
+      "$ref": "#/components/schemas/RouteAssistantResponse"
+    },
+    "value": {
+      "conversationId": "conv_7f3a9c21",
+      "status": "answered",
+      "message": "Toque em Cheguei e aguarde 5 minutos antes de tentar contato de novo. Se o cliente continuar sem responder, siga o procedimento de entrega."
+    }
+  },
+  {
+    "id": "assistant.askRouteAssistantQuestion.200.followUp",
+    "service": "assistant",
+    "schema": {
+      "$ref": "#/components/schemas/RouteAssistantResponse"
+    },
+    "value": {
+      "conversationId": "conv_7f3a9c21",
+      "status": "answered",
+      "message": "Ótimo. Aguarde mais alguns minutos na porta. Se o cliente não aparecer até o fim da espera, fale com o suporte para registrar a ocorrência."
+    }
+  },
+  {
+    "id": "assistant.askRouteAssistantQuestion.401.missingToken",
+    "service": "assistant",
+    "schema": {
+      "$ref": "#/components/schemas/Error"
+    },
+    "value": {
+      "code": "UNAUTHORIZED",
+      "message": "Token de acesso ausente."
+    }
+  },
+  {
     "id": "assistant.sendAssistantMessage.200.clienteNaoAtende",
     "service": "assistant",
     "schema": {
@@ -1802,6 +1935,17 @@ export const exampleCases: ExampleCase[] = [
         "status": "CLAIMED"
       },
       "earningId": "ern_9d02f6ab"
+    }
+  },
+  {
+    "id": "gamification.claimMission.409.notClaimable",
+    "service": "gamification",
+    "schema": {
+      "$ref": "#/components/schemas/Error"
+    },
+    "value": {
+      "code": "NOT_CLAIMABLE",
+      "message": "Esta missão não está disponível para resgate."
     }
   },
   {

@@ -70,6 +70,15 @@ export const operationFixtures: Record<string, OperationFixture> = {
           }
         }
       }
+    },
+    "errorExamples": {
+      "missingToken": {
+        "status": 401,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": "Authorization header with a bearer token is required."
+        }
+      }
     }
   },
   "setAvailability": {
@@ -88,6 +97,15 @@ export const operationFixtures: Record<string, OperationFixture> = {
       },
       "offline": {
         "available": false
+      }
+    },
+    "errorExamples": {
+      "missingToken": {
+        "status": 401,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": "Token ausente ou inválido."
+        }
       }
     }
   },
@@ -146,6 +164,15 @@ export const operationFixtures: Record<string, OperationFixture> = {
           }
         ]
       }
+    },
+    "errorExamples": {
+      "missingToken": {
+        "status": 401,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": "Token ausente ou inválido."
+        }
+      }
     }
   },
   "acceptRoute": {
@@ -180,6 +207,36 @@ export const operationFixtures: Record<string, OperationFixture> = {
           }
         ]
       }
+    },
+    "errorExamples": {
+      "missingToken": {
+        "status": 401,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": "Token ausente ou inválido."
+        }
+      },
+      "routeNotFound": {
+        "status": 404,
+        "body": {
+          "code": "ROUTE_NOT_FOUND",
+          "message": "Rota não encontrada."
+        }
+      },
+      "routeTaken": {
+        "status": 409,
+        "body": {
+          "code": "ROUTE_TAKEN",
+          "message": "Essa rota já foi pega."
+        }
+      },
+      "routeInProgress": {
+        "status": 409,
+        "body": {
+          "code": "ROUTE_IN_PROGRESS",
+          "message": "Você já tem uma rota em andamento."
+        }
+      }
     }
   },
   "getCurrentRoute": {
@@ -211,6 +268,15 @@ export const operationFixtures: Record<string, OperationFixture> = {
             "district": "Liberdade"
           }
         ]
+      }
+    },
+    "errorExamples": {
+      "missingToken": {
+        "status": 401,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": "Token ausente ou inválido."
+        }
       }
     }
   },
@@ -267,6 +333,15 @@ export const operationFixtures: Record<string, OperationFixture> = {
           "promo": 4,
           "loyalty": 1,
           "total": 15.5
+        }
+      }
+    },
+    "errorExamples": {
+      "missingToken": {
+        "status": 401,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": "Token ausente ou inválido."
         }
       }
     }
@@ -339,6 +414,22 @@ export const operationFixtures: Record<string, OperationFixture> = {
           }
         ]
       }
+    },
+    "errorExamples": {
+      "invalidPeriod": {
+        "status": 400,
+        "body": {
+          "code": "INVALID_PERIOD",
+          "message": "Período inválido. Use DAY, WEEK ou MONTH."
+        }
+      },
+      "missingToken": {
+        "status": 401,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": "Token ausente ou inválido."
+        }
+      }
     }
   },
   "listPromotions": {
@@ -395,6 +486,79 @@ export const operationFixtures: Record<string, OperationFixture> = {
           }
         ]
       }
+    },
+    "errorExamples": {
+      "missingToken": {
+        "status": 401,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": "Token ausente ou inválido."
+        }
+      }
+    }
+  },
+  "startRouteAssistantBriefing": {
+    "operationId": "startRouteAssistantBriefing",
+    "service": "assistant",
+    "method": "POST",
+    "path": "/assistant/v1.0/routes/{routeId}/briefing",
+    "pathParams": [
+      "routeId"
+    ],
+    "queryParams": [],
+    "hasBody": false,
+    "successStatus": 200,
+    "defaultExample": "briefed",
+    "examples": {
+      "briefed": {
+        "conversationId": "conv_7f3a9c21",
+        "status": "answered",
+        "message": "Retire o pedido na Miró Gastronomia e siga para a Rua da Glória, 210.",
+        "replayed": false
+      }
+    },
+    "errorExamples": {
+      "missingToken": {
+        "status": 401,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": "Token de acesso ausente."
+        }
+      }
+    }
+  },
+  "askRouteAssistantQuestion": {
+    "operationId": "askRouteAssistantQuestion",
+    "service": "assistant",
+    "method": "POST",
+    "path": "/assistant/v1.0/routes/{routeId}/questions",
+    "pathParams": [
+      "routeId"
+    ],
+    "queryParams": [],
+    "hasBody": true,
+    "successStatus": 200,
+    "defaultExample": "clienteNaoAtende",
+    "examples": {
+      "clienteNaoAtende": {
+        "conversationId": "conv_7f3a9c21",
+        "status": "answered",
+        "message": "Toque em Cheguei e aguarde 5 minutos antes de tentar contato de novo. Se o cliente continuar sem responder, siga o procedimento de entrega."
+      },
+      "followUp": {
+        "conversationId": "conv_7f3a9c21",
+        "status": "answered",
+        "message": "Ótimo. Aguarde mais alguns minutos na porta. Se o cliente não aparecer até o fim da espera, fale com o suporte para registrar a ocorrência."
+      }
+    },
+    "errorExamples": {
+      "missingToken": {
+        "status": 401,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": "Token de acesso ausente."
+        }
+      }
     }
   },
   "sendAssistantMessage": {
@@ -427,6 +591,22 @@ export const operationFixtures: Record<string, OperationFixture> = {
           "quickReplies": [
             "Falar com suporte"
           ]
+        }
+      }
+    },
+    "errorExamples": {
+      "missingToken": {
+        "status": 401,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": "Token de acesso ausente."
+        }
+      },
+      "invalidMessage": {
+        "status": 422,
+        "body": {
+          "code": "INVALID_MESSAGE",
+          "message": "O texto da mensagem deve ter entre 1 e 1000 caracteres."
         }
       }
     }
@@ -491,7 +671,8 @@ export const operationFixtures: Record<string, OperationFixture> = {
           }
         ]
       }
-    }
+    },
+    "errorExamples": {}
   },
   "claimMission": {
     "operationId": "claimMission",
@@ -523,6 +704,15 @@ export const operationFixtures: Record<string, OperationFixture> = {
           "status": "CLAIMED"
         },
         "earningId": "ern_9d02f6ab"
+      }
+    },
+    "errorExamples": {
+      "notClaimable": {
+        "status": 409,
+        "body": {
+          "code": "NOT_CLAIMABLE",
+          "message": "Esta missão não está disponível para resgate."
+        }
       }
     }
   },
@@ -576,7 +766,8 @@ export const operationFixtures: Record<string, OperationFixture> = {
           }
         ]
       }
-    }
+    },
+    "errorExamples": {}
   },
   "getLoyalty": {
     "operationId": "getLoyalty",
@@ -601,7 +792,8 @@ export const operationFixtures: Record<string, OperationFixture> = {
           "weeksTarget": 8
         }
       }
-    }
+    },
+    "errorExamples": {}
   },
   "getRanking": {
     "operationId": "getRanking",
@@ -693,6 +885,7 @@ export const operationFixtures: Record<string, OperationFixture> = {
           }
         ]
       }
-    }
+    },
+    "errorExamples": {}
   }
 };

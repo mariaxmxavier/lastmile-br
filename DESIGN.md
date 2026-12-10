@@ -77,6 +77,11 @@ typography:
     fontWeight: 600
     lineHeight: "16px"
     letterSpacing: "0.04em"
+  mono:
+    fontFamily: "ui-monospace, Cascadia Mono, Consolas, Liberation Mono, monospace"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: "18px"
 rounded:
   button: "12px"
   card: "16px"
@@ -297,7 +302,7 @@ A single phone column, max 430px. On narrow viewports it fills the screen at 100
 Flat by default: depth comes from tonal layering (paper cards on the gray field) and 1px hairlines. Shadow appears only on elements floating over the map and as light around the neon outlier.
 
 ### Shadow Vocabulary
-- **Float** (`box-shadow: 0 2px 8px rgb(0 0 0 / 0.12)`): balance pill and money zone pill over the Início map.
+- **Float** (`box-shadow: 0 2px 8px rgb(0 0 0 / 0.12)`): balance pill and money zone pill over the Início map, and the simulation console's "About the modes" popover.
 - **Neon glow** (Missões: `0 12px 28px -10px` red-neon-glow at 75% plus `0 4px 10px -4px` red-neon at 60%; Início: 2px red-neon-glow ring plus `0 6px 20px` glow at 45%): only on a red-neon card; it reads as emitted light, not lift. Ignites over 640ms on the ease-out curve; static under reduced motion.
 - **Stop halo** (`box-shadow: 0 0 0 3px var(--red-50)`): ring around the active stop in the route timeline. A ring, not a lift.
 
@@ -359,6 +364,38 @@ Map image fills the top; the balance pill (white capsule, red brand mark, money 
 
 ### Assistant
 Chat bubbles in the App register; a three-dot typing indicator pulses on a 1.2s loop and stops under reduced motion. Unsent messages show an Alert Red marker and a retry.
+
+## Simulation Console
+
+A presenter tool around the phone frame, not a courier screen. It sits outside both registers: its mode is **Operate** (scanability and familiar controls first, brand in small details), and it borrows only the tokens in `frontend/src/ui/tokens.css`. The Reward-Only rule still holds: no display type and no red-neon anywhere in the console.
+
+**Layout.** Three columns side by side at every width: the scenario column (min 240px), the phone column (434px at most, shrinking with viewport height), and the request column (min 280px, 1.3fr). Side columns are flat white with 1px hairline dividers and scroll on their own. The page scrolls horizontally only when the viewport is narrower than the three minimum widths together. The phone mounts only when the ready gate is open.
+
+**Mode toggle.** A segmented control on the field fill with a hairline border. The active option is an ink pill (`pill-ink`) and the only loud state in the console. "About the modes" opens an explainer popover: complexity (low for fixture, medium for live), pros and cons for each mode, and one line on why both exist. The popover is the one shadowed surface, using Float.
+
+**Scenario list.** Flat hairline rows, 48px minimum. The selected row takes an ink border on a field fill; a disabled row dims to graphite and names its reason in ink weight 600 (for example "live only"). The guided controls (step count, caption, Next, Reset, Clear) sit above the list so the primary action never scrolls out of view.
+
+**Buttons.** Next is the primary button (red-500, white label). Reset is the outline button. Both reuse `frontend/src/ui/Button`. Reset is disabled while demo data reseeds.
+
+**Ready gate and alerts.** While demo data reseeds, the phone column shows a single graphite status line in place of the frame. A failed reset shows the error in legible red-600-text. The unreachable-API notice and the failed-step notice use an alert-500 band with ink text, matching the app's status banner.
+
+**Request entry.** One summary row per request, in start order. Time, `UI --> Service`, method, path, and status are set in mono (`--font-mono`, 13px/18px) with tabular numerals. The method is an ink pill. A hairline pill tags the source as `step` or `screen`. The outcome label closes the row. Expanding the row shows the request headers (Authorization redacted), the request and response JSON formatted at two spaces, and X-Request-ID when the server reports one.
+
+| Outcome | Label | Fill | Text |
+| --- | --- | --- | --- |
+| success | Success | money-50 | money-700 |
+| client error | Client error · {code} | mustard-400 | ink-900 |
+| server error | Server error | alert-500 | ink-900 |
+| network error | Network error | alert-500 | ink-900 |
+| pending | Pending | surface-0 with line-200 border | ink-600 |
+
+The fill carries the colour. The text stays ink on mustard-400 and alert-500, which keeps it legible where red or amber text would not be. Outcome pills use the 4px 12px pill shape at 14px weight 600.
+
+**Mono rule.** Monospace is only for data: timestamps, paths, methods, status codes, headers, and JSON. Everything else in the console uses the system stack.
+
+**Motion.** State changes run on `--motion-fast` (200ms) with `--ease-out`. Reduced motion sets them to zero.
+
+**Console don'ts.** No display type, no red-neon, no card shadows (the popover is the exception), no eyebrow labels above headings.
 
 ## Do's and Don'ts
 
