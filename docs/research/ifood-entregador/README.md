@@ -1,3 +1,11 @@
+---
+type: Research
+title: iFood Entregador app UI research
+description: Courier app screens, features and loyalty formulas researched.
+resource: /docs/research/ifood-entregador/README.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # iFood Entregador app — UI research
 
 Reference screenshots of the current iFood courier app. They are the visual base for

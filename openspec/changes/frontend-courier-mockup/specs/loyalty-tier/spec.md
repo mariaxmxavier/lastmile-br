@@ -1,3 +1,11 @@
+---
+type: OpenSpec Spec Delta
+title: loyalty-tier spec
+description: Fidelidade tier eligibility and per-delivery add-on.
+resource: /openspec/changes/frontend-courier-mockup/specs/loyalty-tier/spec.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # Spec Delta
 
 ## Purpose

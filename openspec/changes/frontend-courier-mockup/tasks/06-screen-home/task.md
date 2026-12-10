@@ -1,3 +1,11 @@
+---
+type: OpenSpec Task
+title: Task 06-screen-home
+description: Inicio screen.
+resource: /openspec/changes/frontend-courier-mockup/tasks/06-screen-home/task.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # 06 — Início
 
 - **Objective**: Build the Início screen (spec: courier-shell: balance, availability, summaries) in the App register.

@@ -1,3 +1,11 @@
+---
+type: OpenSpec Spec Delta
+title: courier-earnings spec
+description: Ganhos screen with earnings by source.
+resource: /openspec/changes/frontend-courier-mockup/specs/courier-earnings/spec.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # Spec Delta
 
 ## Purpose

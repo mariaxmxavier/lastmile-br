@@ -1,3 +1,11 @@
+---
+type: OpenSpec Spec Delta
+title: courier-assistant spec
+description: AI assistant chat.
+resource: /openspec/changes/frontend-courier-mockup/specs/courier-assistant/spec.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # Spec Delta
 
 ## Purpose

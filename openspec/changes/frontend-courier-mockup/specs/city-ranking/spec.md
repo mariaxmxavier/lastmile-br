@@ -1,3 +1,11 @@
+---
+type: OpenSpec Spec Delta
+title: city-ranking spec
+description: Monthly per-city ranking, points rule and prize tiers.
+resource: /openspec/changes/frontend-courier-mockup/specs/city-ranking/spec.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # Spec Delta
 
 ## Purpose

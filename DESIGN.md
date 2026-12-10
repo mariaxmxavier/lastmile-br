@@ -1,7 +1,12 @@
 ---
+type: Design System
+title: LastMile BR Design (iFood brand)
+description: iFood brand guidelines for the mockup: app and campaign registers.
+resource: /DESIGN.md
 status: seed
 seededFrom: iFood Entregador app screenshots + iFood × WGSN Foodservice report (2026-09-15)
 note: Brand guidelines set before the first build at the user's request. The impeccable documenter refreshes this file from the built world at finish.
+timestamp: 2026-12-10T00:00:00Z
 ---
 
 # Design — LastMile BR courier mockup (iFood brand)

@@ -1,3 +1,11 @@
+---
+type: OpenSpec Spec Delta
+title: courier-shell spec
+description: Mobile frame, bottom nav and Inicio home screen.
+resource: /openspec/changes/frontend-courier-mockup/specs/courier-shell/spec.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # Spec Delta
 
 ## Purpose

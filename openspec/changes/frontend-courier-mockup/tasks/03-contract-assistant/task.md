@@ -1,3 +1,11 @@
+---
+type: OpenSpec Task
+title: Task 03-contract-assistant
+description: Assistant OpenAPI contract.
+resource: /openspec/changes/frontend-courier-mockup/tasks/03-contract-assistant/task.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # 03 — Assistant contract
 
 - **Objective**: Write the assistant OpenAPI contract (specs: api-contracts, courier-assistant).

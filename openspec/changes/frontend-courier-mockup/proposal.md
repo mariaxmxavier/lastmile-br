@@ -1,3 +1,11 @@
+---
+type: OpenSpec Proposal
+title: Frontend courier mockup proposal
+description: Why and what of the courier mockup change.
+resource: /openspec/changes/frontend-courier-mockup/proposal.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # Proposal
 
 ## Why

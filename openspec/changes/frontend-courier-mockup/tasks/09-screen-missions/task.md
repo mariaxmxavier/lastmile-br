@@ -1,3 +1,11 @@
+---
+type: OpenSpec Task
+title: Task 09-screen-missions
+description: Missoes and Ranking screen.
+resource: /openspec/changes/frontend-courier-mockup/tasks/09-screen-missions/task.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # 09 — Missões and Ranking
 
 - **Objective**: Build the Missões screen with missions, badges, and the monthly city ranking (specs: missions, city-ranking). Campaign register. Flow: [feature.mmd](feature.mmd).

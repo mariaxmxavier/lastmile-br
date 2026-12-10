@@ -1,3 +1,11 @@
+---
+type: OpenSpec Task
+title: Task 05-frontend-foundation
+description: Next.js scaffold, tokens, nav and typed API client.
+resource: /openspec/changes/frontend-courier-mockup/tasks/05-frontend-foundation/task.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # 05 — Frontend foundation
 
 - **Objective**: Scaffold the Next.js app with tokens, shell, and the typed API client with fixture fallback (specs: api-contracts, courier-shell frame and nav).

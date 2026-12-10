@@ -1,3 +1,11 @@
+---
+type: OpenSpec Tasks
+title: Frontend courier mockup tasks
+description: Canonical task list linking per-task files.
+resource: /openspec/changes/frontend-courier-mockup/tasks.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # Tasks
 
 Execution (see design.md §8): groups 1, 2, and 4 run as a Workflow of Claude Haiku agents at medium effort. Group 3 runs one Workflow per page, with a Claude Opus agent at medium effort doing the `/impeccable` build, while the dev server runs for live viewing. One owner per task file; Claude Opus at low effort orchestrates and reviews. Details per task: `tasks/<slug>/task.md`.

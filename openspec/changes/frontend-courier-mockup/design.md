@@ -1,3 +1,11 @@
+---
+type: OpenSpec Design
+title: Frontend courier mockup design
+description: Technical decisions for contracts, client and screens.
+resource: /openspec/changes/frontend-courier-mockup/design.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # Design
 
 ## Context

@@ -1,3 +1,11 @@
+---
+type: OpenSpec Task
+title: Task 08-screen-earnings
+description: Ganhos screen.
+resource: /openspec/changes/frontend-courier-mockup/tasks/08-screen-earnings/task.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # 08 — Ganhos
 
 - **Objective**: Build the Ganhos screen (spec: courier-earnings). App register; reward entries carry small campaign accents.

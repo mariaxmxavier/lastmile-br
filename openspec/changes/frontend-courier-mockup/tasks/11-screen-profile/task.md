@@ -1,3 +1,11 @@
+---
+type: OpenSpec Task
+title: Task 11-screen-profile
+description: Perfil screen.
+resource: /openspec/changes/frontend-courier-mockup/tasks/11-screen-profile/task.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # 11 — Perfil
 
 - **Objective**: Build the Perfil screen (specs: courier-profile, loyalty-tier display). App register; the tier card uses campaign tier colors.

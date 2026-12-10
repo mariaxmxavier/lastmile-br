@@ -1,3 +1,11 @@
+---
+type: OpenSpec Task
+title: Task 07-screen-routes
+description: Rotas disponiveis and Rota em andamento screens.
+resource: /openspec/changes/frontend-courier-mockup/tasks/07-screen-routes/task.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # 07 — Rotas disponíveis and Rota em andamento
 
 - **Objective**: Build route selection and the 3-step route in progress (spec: delivery-routes). App register only. Flow: [feature.mmd](feature.mmd).

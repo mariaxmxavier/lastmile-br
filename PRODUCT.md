@@ -1,3 +1,11 @@
+---
+type: Product Context
+title: LastMile BR Product
+description: Product truth for the courier mockup: users, purpose, positioning, rules.
+resource: /PRODUCT.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # Product
 
 <!-- impeccable:product-schema 1 -->

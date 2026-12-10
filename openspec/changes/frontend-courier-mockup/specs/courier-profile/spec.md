@@ -1,3 +1,11 @@
+---
+type: OpenSpec Spec Delta
+title: courier-profile spec
+description: Perfil with Score, indicators, tier and badges.
+resource: /openspec/changes/frontend-courier-mockup/specs/courier-profile/spec.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # Spec Delta
 
 ## Purpose

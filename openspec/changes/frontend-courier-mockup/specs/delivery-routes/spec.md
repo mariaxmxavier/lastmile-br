@@ -1,3 +1,11 @@
+---
+type: OpenSpec Spec Delta
+title: delivery-routes spec
+description: Available routes, accepting a route and the 3-step route in progress.
+resource: /openspec/changes/frontend-courier-mockup/specs/delivery-routes/spec.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # Spec Delta
 
 ## Purpose

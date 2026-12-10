@@ -1,3 +1,11 @@
+---
+type: OpenSpec Task
+title: Task 01-contract-users
+description: Users OpenAPI contract.
+resource: /openspec/changes/frontend-courier-mockup/tasks/01-contract-users/task.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # 01 — Users contract
 
 - **Objective**: Write the users OpenAPI contract (specs: api-contracts, courier-profile).

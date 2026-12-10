@@ -1,3 +1,11 @@
+---
+type: OpenSpec Spec Delta
+title: api-contracts spec
+description: Per-service OpenAPI contracts, conventions and fixture fallback.
+resource: /openspec/changes/frontend-courier-mockup/specs/api-contracts/spec.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # Spec Delta
 
 ## Purpose

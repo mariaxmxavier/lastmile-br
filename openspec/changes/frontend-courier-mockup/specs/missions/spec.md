@@ -1,3 +1,11 @@
+---
+type: OpenSpec Spec Delta
+title: missions spec
+description: Missions with progress, reward claiming and badges.
+resource: /openspec/changes/frontend-courier-mockup/specs/missions/spec.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # Spec Delta
 
 ## Purpose

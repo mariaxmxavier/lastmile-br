@@ -1,3 +1,11 @@
+---
+type: OpenSpec Task
+title: Task 12-integration
+description: Integration checks and impeccable finish review.
+resource: /openspec/changes/frontend-courier-mockup/tasks/12-integration/task.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # 12 — Integration and finish review
 
 - **Objective**: Prove the whole mockup works together and close the `/impeccable` finish.

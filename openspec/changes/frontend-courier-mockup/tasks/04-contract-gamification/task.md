@@ -1,3 +1,11 @@
+---
+type: OpenSpec Task
+title: Task 04-contract-gamification
+description: Gamification OpenAPI contract.
+resource: /openspec/changes/frontend-courier-mockup/tasks/04-contract-gamification/task.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # 04 — Gamification contract
 
 - **Objective**: Write the gamification OpenAPI contract (specs: api-contracts, missions, loyalty-tier, city-ranking).

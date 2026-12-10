@@ -1,3 +1,11 @@
+---
+type: OpenSpec Task
+title: Task 02-contract-delivery
+description: Delivery (logistics + financial) OpenAPI contract.
+resource: /openspec/changes/frontend-courier-mockup/tasks/02-contract-delivery/task.md
+timestamp: 2026-12-10T00:00:00Z
+---
+
 # 02 — Delivery contract (logistics + financial)
 
 - **Objective**: Write the delivery OpenAPI contract (specs: api-contracts, courier-shell, delivery-routes, courier-earnings, loyalty-tier).
