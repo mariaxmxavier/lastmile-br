@@ -77,6 +77,7 @@ FEATURE_EXPORT_COLS = [
     "delivery_id",
     "driver_modal",
     "category",
+    "modal_source",
     "duration_min",
     "duration_source",
     "start_ts",
@@ -450,9 +451,7 @@ def _text_records(
         if did not in det.index:
             continue
         chat_rows = chats[chats["delivery_id"] == did]
-        chat_list = (
-            json.loads(chat_rows.iloc[0]["messages"]) if len(chat_rows) else []
-        )
+        chat_list = json.loads(chat_rows.iloc[0]["messages"]) if len(chat_rows) else []
         records.append(
             _rec(
                 "08_details_chats",
@@ -865,7 +864,9 @@ def main(argv=None) -> int:
             (f"scenario {s}", int(scenario_counts.get(s, 0))) for s in SCENARIOS
         ]
         summary_rows += [(f"modal {m}", int(n)) for m, n in modal_counts.items()]
-        prog.console.print(_table("Integrity summary", ["Metric", "Value"], summary_rows))
+        prog.console.print(
+            _table("Integrity summary", ["Metric", "Value"], summary_rows)
+        )
         catalog_dir = REPO_ROOT / "docs" / "dataset" / "tables"
         catalog_files = catalog.build_catalog(processed, out, catalog_dir)
         prog.console.print(f"data catalog: {len(catalog_files)} files -> {catalog_dir}")

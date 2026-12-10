@@ -13,8 +13,8 @@ Per-delivery analysis features: courier category, start time, duration, distance
 - Primary key: `delivery_id` (unique: yes)
 - Foreign keys:
   - `delivery_id` -> `deliveries.delivery_id`
-- Note: driver_modal and category hold the same value. For deliveries with empty driver_id the value is sampled from the store's modal mix (IMPUTED). The modal_source flag is not exported to this file; see drivers.modal_source.
-- Note: anomaly_flag precedence: IMPLAUSIBLE_SPEED is checked before LONG_DURATION in the code. Anomaly flags apply only to rows with original duration and distance.
+- Note: driver_modal and category hold the same value. For deliveries with empty driver_id the value is sampled from the store's modal mix (IMPUTED). modal_source gives the rule behind driver_modal: ORIGINAL, DERIVED_SPEED or IMPUTED.
+- Note: anomaly_flag precedence: IMPLAUSIBLE_SPEED is checked before LONG_DURATION. A row gets IMPLAUSIBLE_SPEED when its speed is above the category P99 speed, otherwise LONG_DURATION when its duration is above the category P95 duration. Thresholds and flags use only rows with original duration and distance.
 - Note: scenario precedence: FAILED, then ANOMALOUS, then AMBIGUOUS, then SUCCESS. AMBIGUOUS is a SUCCESS row whose gps_offset_m is above the category P75.
 
 ## Columns
@@ -26,6 +26,7 @@ Provenance labels: ORIGINAL, DERIVED, IMPUTED, SYNTHETIC (defined in [index.md](
 | `delivery_id` | int64 | DERIVED |  | 0 | 378,843 | 2,174,658 | 3,144,739 | `2,174,658`, `2,174,660`, `2,174,661` | Delivery identifier from deliveries. Unique in this table. |
 | `driver_modal` | str | DERIVED|IMPUTED |  | 0 | 3 |  |  | `motoboy` (278,004), `bike` (81,401), `electric_bike` (19,438) | Courier category (motoboy, bike, electric_bike). IMPUTED when driver_id is empty. |
 | `category` | str | DERIVED |  | 0 | 3 |  |  | `motoboy` (278,004), `bike` (81,401), `electric_bike` (19,438) | Same value as driver_modal. Category key used by the profiles. |
+| `modal_source` | str | DERIVED|IMPUTED |  | 0 | 3 |  |  | `ORIGINAL` (344,414), `DERIVED_SPEED` (18,543), `IMPUTED` (15,886) | Rule that produced driver_modal: ORIGINAL (direct mapping), DERIVED_SPEED (electric_bike speed rule), or IMPUTED (driver_id empty; sampled from the store's modal mix). |
 | `duration_min` | float64 | ORIGINAL|IMPUTED | minutes | 0 | 12,562 | 0.02 | 154,261.1 | `49.78`, `6.73`, `9.52` | order_metric_transit_time (ORIGINAL), or a value sampled from the category when missing or <= 0 (IMPUTED). See duration_source. |
 | `duration_source` | str | DERIVED |  | 0 | 2 |  |  | `ORIGINAL` (360,921), `IMPUTED` (17,922) | ORIGINAL when duration_min came from the source, IMPUTED otherwise. |
 | `start_ts` | datetime | ORIGINAL|IMPUTED | datetime (local, ISO 8601) | 0 | 342,792 | 2021-01-01T02:19:54 | 2021-05-05T16:20:59 | `2021-01-01T14:42:08`, `2021-01-01T14:43:36`, `2021-01-01T14:48:05` | order_moment_delivering (ORIGINAL), or order_moment_created plus the category median lag (IMPUTED). See start_ts_source. |

@@ -14,6 +14,7 @@ Simulated courier and customer chat for each delivery, in pt_BR from templates. 
 - Foreign keys:
   - `delivery_id` -> `deliveries.delivery_id`
 - Note: The chat outcome matches the original delivery_status. No chat claims a delivery for a delivery that was not DELIVERED.
+- Note: Each conversation has 2 to 4 messages (n_messages), set by the dialogue templates in text_gen.py.
 
 ## Columns
 

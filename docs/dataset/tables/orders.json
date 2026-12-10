@@ -14,7 +14,7 @@
     "channel_id": "channels.channel_id"
   },
   "notes": [
-    "The order_metric_* definitions are not documented in this repository. Units are assumed to be minutes. The pipeline uses order_metric_transit_time as duration_min, so it is treated as minutes there.",
+    "The order_metric_* columns are in minutes. This was verified against the order_moment_* timestamps: each metric equals the difference of one timestamp pair, with a median absolute difference of 0.0033 min (about 0.2 s). The matching pair is given in each column description. The pipeline uses order_metric_transit_time as duration_min.",
     "Timestamp columns are text in M/D/YYYY h:mm:ss AM/PM format. The catalog parses them for min and max.",
     "Currency is not stated in the repository; amounts are assumed to be BRL."
   ],
@@ -432,8 +432,8 @@
     "order_metric_collected_time": {
       "dtype": "float64",
       "provenance": "ORIGINAL",
-      "unit": "minutes (assumed)",
-      "description": "Source stage metric for collection time. Definition not in this repository.",
+      "unit": "minutes",
+      "description": "Verified: order_moment_collected minus order_moment_ready (median abs diff 0.0033 min; 100% of 317,507 rows within 0.5 min).",
       "null_count": 51492,
       "distinct_count": 2590,
       "is_unique": false,
@@ -449,8 +449,8 @@
     "order_metric_paused_time": {
       "dtype": "float64",
       "provenance": "ORIGINAL",
-      "unit": "minutes (assumed)",
-      "description": "Source stage metric for paused time. Definition not in this repository.",
+      "unit": "minutes",
+      "description": "Verified: order_moment_delivering minus order_moment_in_expedition (median abs diff 0.0033 min; 100% of 297,594 rows within 0.5 min).",
       "null_count": 71405,
       "distinct_count": 7653,
       "is_unique": false,
@@ -466,8 +466,8 @@
     "order_metric_production_time": {
       "dtype": "float64",
       "provenance": "ORIGINAL",
-      "unit": "minutes (assumed)",
-      "description": "Source stage metric for production time. Definition not in this repository.",
+      "unit": "minutes",
+      "description": "Verified: order_moment_ready minus order_moment_created (median abs diff 0.0033 min; 100% of 343,892 rows within 0.5 min).",
       "null_count": 25107,
       "distinct_count": 14918,
       "is_unique": false,
@@ -483,8 +483,8 @@
     "order_metric_walking_time": {
       "dtype": "float64",
       "provenance": "ORIGINAL",
-      "unit": "minutes (assumed)",
-      "description": "Source stage metric for walking time. Definition not in this repository.",
+      "unit": "minutes",
+      "description": "Verified: order_moment_in_expedition minus order_moment_ready (median abs diff 0.0033 min; 100% of 294,943 rows within 0.5 min).",
       "null_count": 74056,
       "distinct_count": 3107,
       "is_unique": false,
@@ -500,8 +500,8 @@
     "order_metric_expediton_speed_time": {
       "dtype": "float64",
       "provenance": "ORIGINAL",
-      "unit": "minutes (assumed)",
-      "description": "Source stage metric for expedition speed time (spelling as in the source). Definition not in this repository.",
+      "unit": "minutes",
+      "description": "Verified: order_moment_delivering minus order_moment_ready (median abs diff 0.0033 min; 100% of 334,417 rows within 0.5 min). Column name spelled as in the source.",
       "null_count": 34582,
       "distinct_count": 13259,
       "is_unique": false,
@@ -517,8 +517,8 @@
     "order_metric_transit_time": {
       "dtype": "float64",
       "provenance": "ORIGINAL",
-      "unit": "minutes (assumed)",
-      "description": "Source transit metric. The pipeline uses it as duration_min for each delivery.",
+      "unit": "minutes",
+      "description": "Verified: order_moment_delivered minus order_moment_delivering when delivered is present (100% of 18,684 rows); otherwise order_moment_finished minus order_moment_delivering (100% of 324,458 rows). The pipeline uses it as duration_min.",
       "null_count": 25857,
       "distinct_count": 12594,
       "is_unique": false,
@@ -534,8 +534,8 @@
     "order_metric_cycle_time": {
       "dtype": "float64",
       "provenance": "ORIGINAL",
-      "unit": "minutes (assumed)",
-      "description": "Source metric for the full order cycle. Definition not in this repository.",
+      "unit": "minutes",
+      "description": "Verified: order_moment_delivered minus order_moment_created when delivered is present (100% of 19,601 rows); otherwise order_moment_finished minus order_moment_created (100% of 333,779 rows).",
       "null_count": 15619,
       "distinct_count": 27544,
       "is_unique": false,

@@ -13,8 +13,8 @@
     "delivery_id": "deliveries.delivery_id"
   },
   "notes": [
-    "driver_modal and category hold the same value. For deliveries with empty driver_id the value is sampled from the store's modal mix (IMPUTED). The modal_source flag is not exported to this file; see drivers.modal_source.",
-    "anomaly_flag precedence: IMPLAUSIBLE_SPEED is checked before LONG_DURATION in the code. Anomaly flags apply only to rows with original duration and distance.",
+    "driver_modal and category hold the same value. For deliveries with empty driver_id the value is sampled from the store's modal mix (IMPUTED). modal_source gives the rule behind driver_modal: ORIGINAL, DERIVED_SPEED or IMPUTED.",
+    "anomaly_flag precedence: IMPLAUSIBLE_SPEED is checked before LONG_DURATION. A row gets IMPLAUSIBLE_SPEED when its speed is above the category P99 speed, otherwise LONG_DURATION when its duration is above the category P95 duration. Thresholds and flags use only rows with original duration and distance.",
     "scenario precedence: FAILED, then ANOMALOUS, then AMBIGUOUS, then SUCCESS. AMBIGUOUS is a SUCCESS row whose gps_offset_m is above the category P75."
   ],
   "columns": {
@@ -93,6 +93,36 @@
         "motoboy",
         "bike",
         "electric_bike"
+      ]
+    },
+    "modal_source": {
+      "dtype": "str",
+      "provenance": "DERIVED|IMPUTED",
+      "unit": null,
+      "description": "Rule that produced driver_modal: ORIGINAL (direct mapping), DERIVED_SPEED (electric_bike speed rule), or IMPUTED (driver_id empty; sampled from the store's modal mix).",
+      "null_count": 0,
+      "distinct_count": 3,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "ORIGINAL",
+          "count": 344414
+        },
+        {
+          "value": "DERIVED_SPEED",
+          "count": 18543
+        },
+        {
+          "value": "IMPUTED",
+          "count": 15886
+        }
+      ],
+      "examples": [
+        "ORIGINAL",
+        "DERIVED_SPEED",
+        "IMPUTED"
       ]
     },
     "duration_min": {

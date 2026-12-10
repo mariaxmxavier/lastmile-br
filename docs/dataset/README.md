@@ -53,8 +53,11 @@ The run instructions are at the end of this file.
    category they hold: volume; duration P25, P50, P75 and P95; the top three peak hours; and speed P50 and
    P99 (`speed_kmh = distance / duration`). They also hold distance percentiles per `driver_modal` and the
    status distribution. Profiles are written to `profiles.json`.
-6. **Anomalies and scenarios.** `LONG_DURATION` means duration > category P95. `IMPLAUSIBLE_SPEED` means
-   speed > category P99. Otherwise the flag is `NONE`. Precedence is FAILED, then ANOMALOUS, then
+6. **Anomalies and scenarios.** `anomaly_flag` is set only on rows with original duration and distance.
+   Thresholds are computed per category on those same rows. `IMPLAUSIBLE_SPEED` means speed > category P99
+   speed (`speed_kmh = distance / duration`). `LONG_DURATION` means duration > category P95 duration.
+   Precedence is `IMPLAUSIBLE_SPEED` over `LONG_DURATION`: a row that meets both rules is flagged
+   `IMPLAUSIBLE_SPEED`. Otherwise the flag is `NONE`. Scenario precedence is FAILED, then ANOMALOUS, then
    AMBIGUOUS, then SUCCESS. FAILED means `delivery_status != DELIVERED` or `order_status = CANCELED`.
    ANOMALOUS means an anomaly flag is set. AMBIGUOUS is a SUCCESS row whose simulated arrival offset is
    above the category P75.
@@ -70,10 +73,10 @@ The run instructions are at the end of this file.
 9. **Chats.** Each delivery has one conversation. Its messages are stored as a nested JSON list in
    `messages`. Each message has `message_id` (1 to n within the conversation), `timestamp`, `sender_role`
    and `message_text`. Messages use Portuguese (pt_BR) templates from `Faker("pt_BR")`. A conversation has 2
-   to 5 messages, and its outcome matches `delivery_status`. No language model is used.
+   to 4 messages, and its outcome matches `delivery_status`. No language model is used.
 10. **Delivery details and features.** `delivery_details` has one row per delivery, with the simulated
     address and access type. `delivery_features` has one row per delivery, with the derived features
-    (category, start, duration, the three `*_source` labels and scenario).
+    (category, start, duration, distance, the four `*_source` labels and scenario).
 11. **Verification tools.** Seven plain functions run on each row: `identify_entrance`, `get_access_code`,
     `check_restrictions`, `get_delivery_history`, `verify_location`, `verify_timing` and `confirm_delivery`.
     `run_tools` runs all seven. They are used in `notebooks/dataset_examples.ipynb`. Their outputs are not
@@ -146,8 +149,9 @@ No `hubs.csv` is published. The hub columns are folded into `stores.csv`.
 |---|---|---|
 | delivery_id | DERIVED | key from `deliveries.csv` |
 | category | DERIVED | `driver_modal` |
+| modal_source | DERIVED or IMPUTED | rule behind `driver_modal`: ORIGINAL, DERIVED_SPEED, or IMPUTED when `driver_id` is empty |
 | start_ts, start_ts_source | DERIVED or IMPUTED | `order_moment_delivering`, or created plus category median lag |
-| duration_min, duration_source | DERIVED or IMPUTED | `order_metric_transit_time`, or sampled from category |
+| duration_min, duration_source | DERIVED or IMPUTED | `order_metric_transit_time` (minutes; `order_moment_delivered` or `finished` minus `order_moment_delivering`), or sampled from category |
 | distance_source | DERIVED or IMPUTED | `delivery_distance_meters`, or sampled from category |
 | scenario | DERIVED | rule in Method step 6; AMBIGUOUS from the simulated arrival offset |
 

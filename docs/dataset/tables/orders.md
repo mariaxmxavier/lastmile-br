@@ -17,7 +17,7 @@ Marketplace orders with amounts, creation time, stage timestamps and stage metri
 - Referenced by:
   - `deliveries.delivery_order_id` (many-to-one)
   - `payments.payment_order_id` (many-to-one)
-- Note: The order_metric_* definitions are not documented in this repository. Units are assumed to be minutes. The pipeline uses order_metric_transit_time as duration_min, so it is treated as minutes there.
+- Note: The order_metric_* columns are in minutes. This was verified against the order_moment_* timestamps: each metric equals the difference of one timestamp pair, with a median absolute difference of 0.0033 min (about 0.2 s). The matching pair is given in each column description. The pipeline uses order_metric_transit_time as duration_min.
 - Note: Timestamp columns are text in M/D/YYYY h:mm:ss AM/PM format. The catalog parses them for min and max.
 - Note: Currency is not stated in the repository; amounts are assumed to be BRL.
 
@@ -49,13 +49,13 @@ Provenance labels: ORIGINAL, DERIVED, IMPUTED, SYNTHETIC (defined in [index.md](
 | `order_moment_delivering` | datetime | ORIGINAL | datetime | 25,316 | 328,727 | 2021-01-01T14:42:08 | 2021-05-05T16:20:59 | `2021-01-02T18:35:49`, `2021-01-01T14:49:18`, `2021-01-01T14:42:08` | Time the delivery started. Used as start_ts in delivery_features when present. |
 | `order_moment_delivered` | datetime | ORIGINAL | datetime | 349,398 | 19,523 | 2021-01-01T15:56:45 | 2021-05-07T23:03:05 | `2021-01-01T16:22:19`, `2021-01-01T15:56:45`, `2021-01-01T18:01:30` | Time the order was delivered. |
 | `order_moment_finished` | datetime | ORIGINAL | datetime | 15,599 | 336,815 | 2021-01-01T14:50:20 | 2021-05-07T23:10:17 | `2021-01-02T18:57:34`, `2021-01-01T16:12:36`, `2021-01-01T15:31:54` | Time the order was finished in the system. |
-| `order_metric_collected_time` | float64 | ORIGINAL | minutes (assumed) | 51,492 | 2,590 | -1.47 | 2,050.4 | `6.63`, `0.27`, `7.03` | Source stage metric for collection time. Definition not in this repository. |
-| `order_metric_paused_time` | float64 | ORIGINAL | minutes (assumed) | 71,405 | 7,653 | -2,728.35 | 11,712.28 | `4.55`, `10.22`, `3.1` | Source stage metric for paused time. Definition not in this repository. |
-| `order_metric_production_time` | float64 | ORIGINAL | minutes (assumed) | 25,107 | 14,918 | 0 | 85,662.03 | `2,391.25`, `26.07`, `14.62` | Source stage metric for production time. Definition not in this repository. |
-| `order_metric_walking_time` | float64 | ORIGINAL | minutes (assumed) | 74,056 | 3,107 | -1.42 | 2,735.52 | `7.17`, `0.83`, `9.57` | Source stage metric for walking time. Definition not in this repository. |
-| `order_metric_expediton_speed_time` | float64 | ORIGINAL | minutes (assumed) | 34,582 | 13,259 | -0.82 | 11,718.2 | `11.72`, `11.05`, `12.67` | Source stage metric for expedition speed time (spelling as in the source). Definition not in this repository. |
-| `order_metric_transit_time` | float64 | ORIGINAL | minutes (assumed) | 25,857 | 12,594 | -4.1 | 154,261.1 | `21.75`, `83.3`, `49.78` | Source transit metric. The pipeline uses it as duration_min for each delivery. |
-| `order_metric_cycle_time` | float64 | ORIGINAL | minutes (assumed) | 15,619 | 27,544 | 0.33 | 154,277.32 | `2,424.72`, `120.42`, `77.05` | Source metric for the full order cycle. Definition not in this repository. |
+| `order_metric_collected_time` | float64 | ORIGINAL | minutes | 51,492 | 2,590 | -1.47 | 2,050.4 | `6.63`, `0.27`, `7.03` | Verified: order_moment_collected minus order_moment_ready (median abs diff 0.0033 min; 100% of 317,507 rows within 0.5 min). |
+| `order_metric_paused_time` | float64 | ORIGINAL | minutes | 71,405 | 7,653 | -2,728.35 | 11,712.28 | `4.55`, `10.22`, `3.1` | Verified: order_moment_delivering minus order_moment_in_expedition (median abs diff 0.0033 min; 100% of 297,594 rows within 0.5 min). |
+| `order_metric_production_time` | float64 | ORIGINAL | minutes | 25,107 | 14,918 | 0 | 85,662.03 | `2,391.25`, `26.07`, `14.62` | Verified: order_moment_ready minus order_moment_created (median abs diff 0.0033 min; 100% of 343,892 rows within 0.5 min). |
+| `order_metric_walking_time` | float64 | ORIGINAL | minutes | 74,056 | 3,107 | -1.42 | 2,735.52 | `7.17`, `0.83`, `9.57` | Verified: order_moment_in_expedition minus order_moment_ready (median abs diff 0.0033 min; 100% of 294,943 rows within 0.5 min). |
+| `order_metric_expediton_speed_time` | float64 | ORIGINAL | minutes | 34,582 | 13,259 | -0.82 | 11,718.2 | `11.72`, `11.05`, `12.67` | Verified: order_moment_delivering minus order_moment_ready (median abs diff 0.0033 min; 100% of 334,417 rows within 0.5 min). Column name spelled as in the source. |
+| `order_metric_transit_time` | float64 | ORIGINAL | minutes | 25,857 | 12,594 | -4.1 | 154,261.1 | `21.75`, `83.3`, `49.78` | Verified: order_moment_delivered minus order_moment_delivering when delivered is present (100% of 18,684 rows); otherwise order_moment_finished minus order_moment_delivering (100% of 324,458 rows). The pipeline uses it as duration_min. |
+| `order_metric_cycle_time` | float64 | ORIGINAL | minutes | 15,619 | 27,544 | 0.33 | 154,277.32 | `2,424.72`, `120.42`, `77.05` | Verified: order_moment_delivered minus order_moment_created when delivered is present (100% of 19,601 rows); otherwise order_moment_finished minus order_moment_created (100% of 333,779 rows). |
 
 ## Join examples
 
