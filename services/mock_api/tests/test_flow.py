@@ -276,6 +276,49 @@ def test_assistant_two_turns_store_four_messages(
     assert len(record["messages"]) == 4
 
 
+def test_route_briefing_replays_and_stores_sanitized_question(
+    client: TestClient, tmp_path: Path
+) -> None:
+    """Route guidance reuses one briefing and persists only its safe question.
+
+    Args:
+        client: Test client of a fresh app.
+        tmp_path: Data folder of the app, where the Assistant TinyDB lives.
+    """
+    route_id = "rt-2026-1210-0042"
+    first = client.post(f"/assistant/v1.0/routes/{route_id}/briefing", headers=AUTH)
+    assert first.status_code == 200, first.text
+    first_body = first.json()
+    assert first_body["replayed"] is False
+
+    replay = client.post(f"/assistant/v1.0/routes/{route_id}/briefing", headers=AUTH)
+    assert replay.status_code == 200, replay.text
+    assert replay.json()["replayed"] is True
+    assert replay.json()["conversationId"] == first_body["conversationId"]
+    assert replay.json()["message"] == first_body["message"]
+
+    phone = "11987654321"
+    answer = client.post(
+        f"/assistant/v1.0/routes/{route_id}/questions",
+        json={
+            "conversationId": first_body["conversationId"],
+            "question": f"Qual a cor do portão? Meu telefone é {phone}.",
+        },
+        headers=AUTH,
+    )
+    assert answer.status_code == 200, answer.text
+    assert "azul" in answer.json()["message"].casefold()
+
+    docs = open_docs(tmp_path / "assistant_docs.json")
+    record = docs.table("route_conversations").get(
+        Query().conversation_id == first_body["conversationId"]
+    )
+    assert record is not None
+    assert len(record["turns"]) == 1
+    assert phone not in record["turns"][0]["question"]
+    assert "11987654321" not in str(record)
+
+
 def test_unknown_conversation_returns_404(client: TestClient) -> None:
     """A follow-up with an unknown conversation id returns CONVERSATION_NOT_FOUND.
 

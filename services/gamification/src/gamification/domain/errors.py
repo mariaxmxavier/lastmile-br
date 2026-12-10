@@ -27,6 +27,12 @@ class NotClaimable(GamificationError):
     code = "NOT_CLAIMABLE"
 
 
+class ClaimRetryable(GamificationError):
+    """An accepted claim is pending because Delivery is temporarily unavailable."""
+
+    code = "CLAIM_RETRYABLE"
+
+
 class InvalidMonth(GamificationError):
     """The month is not in YYYY-MM format."""
 

@@ -1,0 +1,134 @@
+version: 1
+architecture: modular_monolith
+runtime:
+  name: courier_api
+  deployables:
+    - name: courier_api
+      technology: FastAPI
+      source: services/mock_api/src/mock_api/app.py
+      composition_root: true
+
+components:
+  users:
+    package_names: [users, services.users]
+    source_roots: [services/users/src/users]
+    source_packages:
+      - {path: services/users/src/users, package: users}
+      - {path: services/users, package: services.users}
+    outbound_dependencies: [shared]
+  delivery:
+    package_names: [delivery, services.delivery]
+    source_roots: [services/delivery/src/delivery]
+    source_packages:
+      - {path: services/delivery/src/delivery, package: delivery}
+      - {path: services/delivery, package: services.delivery}
+    outbound_dependencies: [shared]
+  gamification:
+    package_names: [gamification, services.gamification]
+    source_roots: [services/gamification/src/gamification]
+    source_packages:
+      - {path: services/gamification/src/gamification, package: gamification}
+      - {path: services/gamification, package: services.gamification}
+    outbound_dependencies: [shared]
+  assistant:
+    package_names: [assistant, services.assistant]
+    source_roots:
+      - services/assistant/src/assistant
+      - services/assistant/adapters
+      - services/assistant/domain
+      - services/assistant/entrypoints
+      - services/assistant/service_layer
+    source_packages:
+      - {path: services/assistant/src/assistant, package: assistant}
+      - {path: services/assistant/adapters, package: services.assistant.adapters}
+      - {path: services/assistant/domain, package: services.assistant.domain}
+      - {path: services/assistant/entrypoints, package: services.assistant.entrypoints}
+      - {path: services/assistant/service_layer, package: services.assistant.service_layer}
+    outbound_dependencies: [shared]
+  shared:
+    package_names: [lastmile_shared]
+    source_roots: [services/shared/src/lastmile_shared]
+    source_packages:
+      - {path: services/shared/src/lastmile_shared, package: lastmile_shared}
+    kind: shared_library
+    outbound_dependencies: []
+  mock_api:
+    package_names: [mock_api]
+    source_roots: [services/mock_api/src/mock_api]
+    source_packages:
+      - {path: services/mock_api/src/mock_api, package: mock_api}
+    kind: composition_root
+    outbound_dependencies: [users, delivery, gamification, assistant, shared]
+
+exceptions:
+  - rule: shared_library
+    component: shared
+    description: >-
+      lastmile_shared provides generic HTTP and store connection helpers. It
+      contains no service-owned business rules or service-specific store names.
+  - rule: composition_root
+    component: mock_api
+    description: >-
+      mock_api may import and wire every service implementation and bind their
+      ports in process; service modules must not depend on one another directly.
+  - rule: assistant_package_alias
+    component: assistant
+    description: >-
+      The guarded route-assistant implementation is retained under
+      services.assistant while its runtime adapter and entrypoint are under the
+      assistant package; both roots belong to the Assistant component.
+
+stores:
+  - name: users_sqlite
+    owner: users
+    kind: sqlite
+    filename: users.db
+    schema: services/users/database/schema.sql
+  - name: delivery_sqlite
+    owner: delivery
+    kind: sqlite
+    filename: delivery.db
+    schema: services/delivery/database/schema.sql
+  - name: delivery_documents
+    owner: delivery
+    kind: tinydb
+    filename: delivery_docs.json
+    collections: [gps_events, delivery_chats]
+  - name: gamification_sqlite
+    owner: gamification
+    kind: sqlite
+    filename: gamification.db
+    schema: services/gamification/database/schema.sql
+  - name: assistant_documents
+    owner: assistant
+    kind: tinydb
+    filename: assistant_docs.json
+    collections: [conversations, route_conversations]
+
+http_contracts:
+  users:
+    path: services/users/contract/openapi.yaml
+    routers: [services/users/src/users/entrypoints/http.py]
+  delivery:
+    path: services/delivery/contract/openapi.yaml
+    routers: [services/delivery/src/delivery/entrypoints/http.py]
+  gamification:
+    path: services/gamification/contract/openapi.yaml
+    routers: [services/gamification/src/gamification/entrypoints/http.py]
+  assistant:
+    path: services/assistant/contract/openapi.yaml
+    routers:
+      - services/assistant/src/assistant/entrypoints/http.py
+      - services/assistant/src/assistant/entrypoints/route_http.py
+
+composition_root:
+  source: services/mock_api/src/mock_api/app.py
+  mounted_routers:
+    - users_http
+    - delivery_http
+    - assistant_http
+    - route_assistant_http
+    - gamification_http
+  health:
+    method: GET
+    path: /health

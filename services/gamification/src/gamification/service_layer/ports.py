@@ -54,7 +54,12 @@ class EarningsPort(Protocol):
     """Earnings ledger owned by the delivery service."""
 
     def book_earning(
-        self, driver_id: int, amount: float, source: str, label: str
+        self,
+        driver_id: int,
+        amount: float,
+        source: str,
+        label: str,
+        operation_ref: str | None = None,
     ) -> str:
         """Record an earning and return its id.
 
@@ -102,6 +107,22 @@ class MissionRepository(Protocol):
         Args:
             mission: Mission to persist.
         """
+        ...
+
+    def get_claim(self, driver_id: int, mission_id: str) -> dict | None:
+        """Return a durable in-progress claim, if one exists."""
+        ...
+
+    def create_claim(self, claim: dict) -> None:
+        """Persist the first accepted amount and stable operation reference."""
+        ...
+
+    def pending_claims(self, limit: int) -> list[dict]:
+        """List a bounded batch of claims awaiting finalization."""
+        ...
+
+    def delete_claim(self, operation_ref: str) -> None:
+        """Remove a claim after its mission is finalized."""
         ...
 
 

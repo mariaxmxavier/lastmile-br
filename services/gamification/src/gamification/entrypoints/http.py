@@ -19,6 +19,7 @@ from gamification.service_layer.service import (
 _ERROR_STATUS: dict[str, int] = {
     "MISSION_NOT_FOUND": 404,
     "NOT_CLAIMABLE": 409,
+    "CLAIM_RETRYABLE": 503,
     "INVALID_MONTH": 400,
     "INVALID_CITY": 400,
 }

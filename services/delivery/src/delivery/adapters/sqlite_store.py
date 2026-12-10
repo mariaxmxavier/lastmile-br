@@ -151,15 +151,16 @@ class SqliteEarningRepository:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self._conn = conn
 
-    def add(self, earning: Earning) -> None:
+    def add(self, earning: Earning, operation_ref: str | None = None) -> None:
         """Store an earning.
 
         Args:
             earning: Earning to store.
+            operation_ref: Optional idempotency key for cross-service operations.
         """
         self._conn.execute(
             "INSERT INTO earnings (earning_id, driver_id, route_id, source, label, "
-            "amount, occurred_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "amount, occurred_at, operation_ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 earning.earning_id,
                 earning.driver_id,
@@ -168,8 +169,23 @@ class SqliteEarningRepository:
                 earning.label,
                 earning.amount,
                 earning.occurred_at.isoformat(),
+                operation_ref,
             ),
         )
+
+    def by_operation_ref(self, operation_ref: str) -> str | None:
+        """Find an earning previously written for an operation reference.
+
+        Args:
+            operation_ref: Stable idempotency key.
+
+        Returns:
+            The existing earning id, if any.
+        """
+        row = self._conn.execute(
+            "SELECT earning_id FROM earnings WHERE operation_ref = ?", (operation_ref,)
+        ).fetchone()
+        return str(row[0]) if row else None
 
     def list_between(self, driver_id: int, start: date, end: date) -> list[Earning]:
         """Return earnings whose local date is in the window.
@@ -199,6 +215,59 @@ class SqliteEarningRepository:
             )
             for row in rows
         ]
+
+
+class SqliteGpsOutboxRepository:
+    """Committed route status events awaiting document-store application."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self._conn = conn
+
+    def add(self, event: dict) -> None:
+        """Add a committed route event to the pending outbox.
+
+        Args:
+            event: Stable route event document.
+        """
+        self._conn.execute(
+            "INSERT INTO gps_outbox (event_id, delivery_id, driver_id, status, "
+            "stop_seq, recorded_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                event["event_id"],
+                event["delivery_id"],
+                event["driver_id"],
+                event["status"],
+                event["stop_seq"],
+                event["recorded_at"],
+            ),
+        )
+
+    def pending(self, limit: int) -> list[dict]:
+        """Read a bounded batch of events not yet applied to TinyDB.
+
+        Args:
+            limit: Maximum number of outbox entries to return.
+
+        Returns:
+            Pending event records in insertion order.
+        """
+        rows = self._conn.execute(
+            "SELECT event_id, delivery_id, driver_id, status, stop_seq, recorded_at "
+            "FROM gps_outbox WHERE delivered_at IS NULL ORDER BY rowid LIMIT ?",
+            (limit,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def mark_delivered(self, event_id: str) -> None:
+        """Mark an event acknowledged by TinyDB.
+
+        Args:
+            event_id: Stable event primary key.
+        """
+        self._conn.execute(
+            "UPDATE gps_outbox SET delivered_at = CURRENT_TIMESTAMP WHERE event_id = ?",
+            (event_id,),
+        )
 
 
 class SqlitePromotionRepository:
@@ -319,6 +388,7 @@ class SqliteUnitOfWork:
         self.earnings = SqliteEarningRepository(conn)
         self.promotions = SqlitePromotionRepository(conn)
         self.couriers = SqliteCourierRepository(conn)
+        self.outbox = SqliteGpsOutboxRepository(conn)
         return self
 
     def __exit__(

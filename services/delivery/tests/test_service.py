@@ -1,5 +1,6 @@
 """Use-case tests on a seeded SQLite store with fake ports."""
 
+import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -289,12 +290,198 @@ def test_book_earning_from_another_service(service: DeliveryService) -> None:
     assert report.total == pytest.approx(62.30 + 15.0)
 
 
+def test_book_earning_reuses_operation_reference(service: DeliveryService) -> None:
+    """Retries with the same operation reference return one ledger row."""
+    operation_ref = "claim-133-mis-2b8d4e77"
+    first = service.book_earning(
+        133, 8.0, "MISSION", "Faça 3 entregas hoje", operation_ref=operation_ref
+    )
+    second = service.book_earning(
+        133, 8.0, "MISSION", "Faça 3 entregas hoje", operation_ref=operation_ref
+    )
+    assert first == second
+    assert (
+        sum(
+            entry.earning_id == first
+            for entry in service.get_earnings(133, "MONTH").entries
+        )
+        == 1
+    )
+
+
 def test_book_earning_validates_input(service: DeliveryService) -> None:
     """Negative amounts and unknown sources are rejected."""
     with pytest.raises(ValueError):
         service.book_earning(133, -1.0, "MISSION", "x")
     with pytest.raises(ValueError):
         service.book_earning(133, 1.0, "BONUS", "x")
+
+
+def test_tinydb_failure_keeps_committed_route_event_for_recovery(
+    tmp_path: Path,
+    clock: FixedClock,
+    loyalty: FakeLoyalty,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A document outage cannot undo completion and replay writes one event."""
+    from delivery.adapters.tinydb_store import TinyDbGpsStore
+    from lastmile_shared.stores import open_docs
+
+    seed(tmp_path)
+    store = TinyDbGpsStore(tmp_path / "delivery_docs.json")
+    service = DeliveryService(
+        uow_factory=lambda: SqliteUnitOfWork(tmp_path / "delivery.db"),
+        gps_store=store,
+        loyalty=loyalty,
+        clock=clock,
+    )
+    before_earnings = service.get_earnings(133, "DAY")
+    real_open_docs = open_docs
+
+    def fail_docs(path: Path):
+        raise OSError("document store unavailable")
+
+    monkeypatch.setattr("delivery.adapters.tinydb_store.open_docs", fail_docs)
+    route, _ = service.advance_route(133, RouteStatus.DELIVERED)
+    assert route.status is RouteStatus.DELIVERED
+    failed_attempts: list[tuple[str, str]] = []
+    assert (
+        service.reconcile_pending_events(
+            on_reconciled=lambda event_id, outcome: failed_attempts.append(
+                (event_id, outcome)
+            )
+        )
+        == 0
+    )
+    assert len(failed_attempts) == 1
+    assert failed_attempts[0][1] == "failed"
+    assert "Delivery event reconciliation failed for event_id=" in caplog.text
+    after_earnings = service.get_earnings(133, "DAY")
+    assert len(after_earnings.entries) == len(before_earnings.entries) + 3
+    assert after_earnings.total == pytest.approx(before_earnings.total + 15.5)
+
+    monkeypatch.setattr("delivery.adapters.tinydb_store.open_docs", real_open_docs)
+    successful_attempts: list[tuple[str, str]] = []
+    assert (
+        service.reconcile_pending_events(
+            on_reconciled=lambda event_id, outcome: successful_attempts.append(
+                (event_id, outcome)
+            )
+        )
+        == 1
+    )
+    assert successful_attempts == [(failed_attempts[0][0], "success")]
+    assert service.reconcile_pending_events() == 0
+    docs = real_open_docs(tmp_path / "delivery_docs.json")
+    try:
+        events = docs.table("gps_events").search(
+            lambda event: event.get("delivery_id") == MIRO
+            and event.get("status") == "DELIVERED"
+        )
+    finally:
+        docs.close()
+    assert len(events) == 1
+
+
+def test_replay_after_tinydb_upsert_before_ack_does_not_duplicate(
+    tmp_path: Path, clock: FixedClock, loyalty: FakeLoyalty
+) -> None:
+    """A crash after document upsert is safe because replay uses event_id."""
+    from delivery.adapters.tinydb_store import TinyDbGpsStore
+    from lastmile_shared.stores import open_docs
+
+    seed(tmp_path)
+
+    class AckLostStore(TinyDbGpsStore):
+        fail = True
+
+        def append(self, event: dict[str, Any]) -> None:
+            super().append(event)
+            if self.fail:
+                self.fail = False
+                raise OSError("ack lost")
+
+    store = AckLostStore(tmp_path / "delivery_docs.json")
+    service = DeliveryService(
+        uow_factory=lambda: SqliteUnitOfWork(tmp_path / "delivery.db"),
+        gps_store=store,
+        loyalty=loyalty,
+        clock=clock,
+    )
+    service.advance_route(133, RouteStatus.DELIVERED)
+    restarted = DeliveryService(
+        uow_factory=lambda: SqliteUnitOfWork(tmp_path / "delivery.db"),
+        gps_store=TinyDbGpsStore(tmp_path / "delivery_docs.json"),
+        loyalty=loyalty,
+        clock=clock,
+    )
+    assert restarted.reconcile_pending_events() == 1
+    docs = open_docs(tmp_path / "delivery_docs.json")
+    try:
+        events = docs.table("gps_events").search(
+            lambda event: event.get("delivery_id") == MIRO
+            and event.get("status") == "DELIVERED"
+        )
+    finally:
+        docs.close()
+    assert len(events) == 1
+
+
+def test_existing_delivery_files_migrate_without_losing_earnings_or_events(
+    tmp_path: Path,
+) -> None:
+    """Keep-data migration adds outbox and operation refs without resetting seeds."""
+    counts = seed(tmp_path)
+    conn = sqlite3.connect(tmp_path / "delivery.db")
+    old_earnings = conn.execute(
+        "SELECT earning_id, amount FROM earnings ORDER BY earning_id"
+    ).fetchall()
+    conn.execute("DROP TABLE gps_outbox")
+    conn.execute(
+        "CREATE TABLE earnings_legacy (earning_id TEXT PRIMARY KEY, driver_id INTEGER NOT NULL, "
+        "route_id TEXT, source TEXT NOT NULL, label TEXT NOT NULL, amount REAL NOT NULL, "
+        "occurred_at TEXT NOT NULL)"
+    )
+    conn.execute(
+        "INSERT INTO earnings_legacy SELECT earning_id, driver_id, route_id, source, label, "
+        "amount, occurred_at FROM earnings"
+    )
+    conn.execute("DROP TABLE earnings")
+    conn.execute("ALTER TABLE earnings_legacy RENAME TO earnings")
+    conn.execute(
+        "CREATE INDEX earnings_driver_date ON earnings(driver_id, occurred_at)"
+    )
+    conn.commit()
+    conn.close()
+
+    from lastmile_shared.stores import open_docs
+
+    docs = open_docs(tmp_path / "delivery_docs.json")
+    try:
+        before_events = len(docs.table("gps_events"))
+    finally:
+        docs.close()
+    assert seed(tmp_path) == counts
+    conn = sqlite3.connect(tmp_path / "delivery.db")
+    try:
+        assert (
+            conn.execute(
+                "SELECT earning_id, amount FROM earnings ORDER BY earning_id"
+            ).fetchall()
+            == old_earnings
+        )
+        assert "operation_ref" in {
+            row[1] for row in conn.execute("PRAGMA table_info(earnings)")
+        }
+        assert conn.execute("SELECT COUNT(*) FROM gps_outbox").fetchone()[0] == 0
+    finally:
+        conn.close()
+    docs = open_docs(tmp_path / "delivery_docs.json")
+    try:
+        assert len(docs.table("gps_events")) == before_events
+    finally:
+        docs.close()
 
 
 def test_promotions_drop_expired_ones(

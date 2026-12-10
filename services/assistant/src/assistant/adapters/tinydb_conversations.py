@@ -6,6 +6,7 @@ from tinydb import Query, TinyDB
 from tinydb.table import Table
 
 from assistant.domain.conversation import Conversation, Message
+from assistant.adapters.tinydb_lock import DOCUMENT_STORE_LOCK
 
 COLLECTION = "conversations"
 
@@ -101,9 +102,11 @@ class TinyDbConversationRepository:
             The conversation, or None when no matching document exists.
         """
         query = Query()
-        document = self._table.get(
-            (query.conversation_id == conversation_id) & (query.driver_id == driver_id)
-        )
+        with DOCUMENT_STORE_LOCK:
+            document = self._table.get(
+                (query.conversation_id == conversation_id)
+                & (query.driver_id == driver_id)
+            )
         if document is None:
             return None
         return from_document(dict(document))
@@ -114,7 +117,8 @@ class TinyDbConversationRepository:
         Args:
             conversation: Conversation with its full ordered message list.
         """
-        self._table.upsert(
-            to_document(conversation),
-            Query().conversation_id == conversation.conversation_id,
-        )
+        with DOCUMENT_STORE_LOCK:
+            self._table.upsert(
+                to_document(conversation),
+                Query().conversation_id == conversation.conversation_id,
+            )

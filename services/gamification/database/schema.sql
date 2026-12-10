@@ -26,6 +26,17 @@ CREATE TABLE missions (
 );
 CREATE INDEX ix_missions_driver ON missions (driver_id, status);
 
+CREATE TABLE mission_claims (
+    operation_ref TEXT PRIMARY KEY,
+    driver_id INTEGER NOT NULL,
+    mission_id TEXT NOT NULL,
+    amount REAL NOT NULL CHECK (amount >= 0),
+    label TEXT NOT NULL,
+    earning_id TEXT
+);
+CREATE INDEX ix_mission_claims_pending ON mission_claims (operation_ref)
+    WHERE earning_id IS NULL;
+
 CREATE TABLE badges (
     badge_id     TEXT PRIMARY KEY,
     name         TEXT NOT NULL,

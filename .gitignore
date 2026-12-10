@@ -249,3 +249,10 @@ data/mock/
 
 # Local Claude Code session worktrees
 .claude/worktrees/
+
+# Launcher session output (local observability only)
+src/output/
+
+# Local test and smoke-run leftovers
+.pytest_architecture_*/
+data/mock-runtime-smoke*/

@@ -13,33 +13,41 @@ import { clearCurrentRoute, readCurrentRoute, saveCurrentRoute } from "./handoff
 import { TOTAL_STEPS, applyStatus, breakdownOf, stepFor, stepsDone, type CurrentRoute } from "./model";
 import styles from "./routes.module.css";
 
-type LoadState = { kind: "loading" } | { kind: "none" } | { kind: "ready"; route: CurrentRoute };
+type LoadState = { kind: "loading" } | { kind: "none" } | { kind: "error" } | { kind: "ready"; route: CurrentRoute };
+
+function connectedMode(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_API_BASE_URL?.trim());
+}
 
 export function RouteInProgress() {
   const router = useRouter();
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let alive = true;
-    const handed = readCurrentRoute();
-    if (handed) {
-      setState({ kind: "ready", route: handed });
-      return;
+    if (!connectedMode()) {
+      const handed = readCurrentRoute();
+      if (handed) {
+        setState({ kind: "ready", route: handed });
+        return;
+      }
     }
+    setState({ kind: "loading" });
     api
       .getCurrentRoute()
       .then((route) => {
         if (alive) setState(route ? { kind: "ready", route } : { kind: "none" });
       })
       .catch(() => {
-        if (alive) setState({ kind: "none" });
+        if (alive) setState({ kind: "error" });
       });
     return () => {
       alive = false;
     };
-  }, []);
+  }, [reload]);
 
   if (state.kind === "loading") {
     return (
@@ -59,6 +67,21 @@ export function RouteInProgress() {
           <p className={styles.emptyDetail}>Escolha uma rota disponível para começar seu corre.</p>
           <Button fullWidth onClick={() => router.push("/rotas")}>
             Ver rotas disponíveis
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (state.kind === "error") {
+    return (
+      <div className={styles.page}>
+        <ScreenHeader title="Rota em andamento" backHref="/" />
+        <div className={styles.empty}>
+          <p className={styles.emptyTitle}>Não deu para carregar sua rota</p>
+          <p className={styles.emptyDetail} role="alert">Confira sua conexão e tente de novo.</p>
+          <Button variant="outline" fullWidth onClick={() => setReload((current) => current + 1)}>
+            Tentar de novo
           </Button>
         </div>
       </div>
@@ -160,6 +183,13 @@ export function RouteInProgress() {
         ) : null}
         <Button fullWidth onClick={() => void advance()} disabled={sending} aria-busy={sending}>
           {step.action}
+        </Button>
+        <Button
+          variant="outline"
+          fullWidth
+          onClick={() => router.push(`/assistente?routeId=${encodeURIComponent(route.id)}`)}
+        >
+          Perguntar sobre esta rota
         </Button>
       </div>
     </div>

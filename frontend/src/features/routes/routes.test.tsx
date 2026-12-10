@@ -28,6 +28,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  delete process.env.NEXT_PUBLIC_API_BASE_URL;
   vi.restoreAllMocks();
 });
 
@@ -89,6 +90,37 @@ describe("Rotas disponíveis", () => {
 });
 
 describe("Rota em andamento step machine", () => {
+  it("reloads the active route from HTTP in connected mode instead of using a stale handoff", async () => {
+    process.env.NEXT_PUBLIC_API_BASE_URL = "http://api.test";
+    saveCurrentRoute({ ...clone(accepted), status: "ACCEPTED" });
+    const serverRoute = { ...clone(accepted), status: "ARRIVED_STORE" as const };
+    const load = vi.spyOn(api, "getCurrentRoute").mockResolvedValue(serverRoute);
+    render(<RouteInProgress />);
+
+    expect(await screen.findByText("Passo 2 de 3")).toBeTruthy();
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("surfaces a connected route reload failure without showing the cached route", async () => {
+    process.env.NEXT_PUBLIC_API_BASE_URL = "http://api.test";
+    saveCurrentRoute(clone(accepted));
+    vi.spyOn(api, "getCurrentRoute").mockRejectedValue(new Error("offline"));
+    render(<RouteInProgress />);
+
+    expect(await screen.findByText("Não deu para carregar sua rota")).toBeTruthy();
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(screen.queryByText("Passo 1 de 3")).toBeNull();
+  });
+
+  it("opens route guidance with the active route id", async () => {
+    saveCurrentRoute(clone(accepted));
+    render(<RouteInProgress />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Perguntar sobre esta rota" }));
+
+    expect(push).toHaveBeenCalledWith(`/assistente?routeId=${encodeURIComponent(accepted.id)}`);
+  });
+
   it("sends statuses in order, relabels the button, and ends on the earnings breakdown", async () => {
     saveCurrentRoute(clone(accepted));
     // Fixture mode answers every status call with the same canned example.

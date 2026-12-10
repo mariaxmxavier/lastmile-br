@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from gamification.domain import rules
 from gamification.domain.errors import (
+    ClaimRetryable,
     InvalidCity,
     InvalidMonth,
     MissionNotFound,
@@ -28,6 +31,7 @@ from gamification.service_layer.ports import (
 
 SAO_PAULO = timezone(timedelta(hours=-3))
 TOP_LIMIT = 10
+_LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -137,11 +141,10 @@ class GamificationService:
     def claim_mission(self, driver_id: int, mission_id: str) -> tuple[Mission, str]:
         """Claim a COMPLETED mission and book its MISSION earning.
 
-        The mission status update and the claim check run in one write
-        transaction, so a second concurrent claim sees CLAIMED and fails.
-        The earning is booked through the delivery port before the commit.
-        MONEY rewards book their BRL amount; XP rewards book 0.00 with the
-        XP amount in the label, because earnings are BRL only.
+        A pending operation with a frozen amount commits before calling the
+        Delivery port. The port uses the stable operation reference, and a
+        second transaction marks the mission claimed after earning creation.
+        MONEY rewards book BRL; XP rewards book 0.00 with XP in the label.
 
         Args:
             driver_id: Courier id.
@@ -153,25 +156,129 @@ class GamificationService:
         Raises:
             MissionNotFound: If the mission does not belong to the courier.
             NotClaimable: If the mission is ACTIVE or already CLAIMED.
+            ClaimRetryable: If the operation is saved but Delivery/finalization
+                is temporarily unavailable.
         """
+        operation_ref = f"mission-claim:{driver_id}:{mission_id}"
+        with self._uow as uow:
+            mission = uow.missions.get_for_driver(driver_id, mission_id)
+            if mission is None:
+                raise MissionNotFound("Missão não encontrada.")
+            pending = uow.missions.get_claim(driver_id, mission_id)
+            if pending is None:
+                if not mission.is_claimable:
+                    raise NotClaimable("Esta missão não está disponível para resgate.")
+                if mission.reward_kind is RewardKind.MONEY:
+                    amount, label = mission.reward_amount, mission.title
+                else:
+                    amount = 0.0
+                    label = f"{mission.title} ({int(mission.reward_amount)} XP)"
+                pending = {
+                    "operation_ref": operation_ref,
+                    "driver_id": driver_id,
+                    "mission_id": mission_id,
+                    "amount": amount,
+                    "label": label,
+                }
+                uow.missions.create_claim(pending)
+            uow.commit()
+        try:
+            earning_id = self._earnings.book_earning(
+                driver_id,
+                pending["amount"],
+                "MISSION",
+                pending["label"],
+                operation_ref=pending["operation_ref"],
+            )
+        except Exception as exc:
+            raise ClaimRetryable(
+                "O resgate foi aceito e será concluído após a recuperação do serviço."
+            ) from exc
+        try:
+            return self._finalize_claim(
+                driver_id, mission_id, earning_id, operation_ref
+            )
+        except NotClaimable:
+            raise
+        except Exception as exc:
+            raise ClaimRetryable(
+                "O resgate foi aceito e será concluído após a recuperação do serviço."
+            ) from exc
+
+    def _finalize_claim(
+        self, driver_id: int, mission_id: str, earning_id: str, operation_ref: str
+    ) -> tuple[Mission, str]:
         with self._uow as uow:
             mission = uow.missions.get_for_driver(driver_id, mission_id)
             if mission is None:
                 raise MissionNotFound("Missão não encontrada.")
             if not mission.is_claimable:
                 raise NotClaimable("Esta missão não está disponível para resgate.")
-            if mission.reward_kind is RewardKind.MONEY:
-                amount, label = mission.reward_amount, mission.title
-            else:
-                amount = 0.0
-                label = f"{mission.title} ({int(mission.reward_amount)} XP)"
-            earning_id = self._earnings.book_earning(
-                driver_id, amount, "MISSION", label
-            )
             claimed = mission.claimed(earning_id)
             uow.missions.save(claimed)
+            uow.missions.delete_claim(operation_ref)
             uow.commit()
         return claimed, earning_id
+
+    def reconcile_pending_claims(
+        self,
+        limit: int = 100,
+        *,
+        on_reconciled: Callable[[str, str], None] | None = None,
+    ) -> int:
+        """Finalize a bounded batch of durable claims using Delivery references.
+
+        Args:
+            limit: Maximum pending claims to inspect.
+            on_reconciled: Optional callback receiving each operation reference
+                and its ``success`` or ``failed`` outcome.
+
+        Returns:
+            Number of claims finalized.
+
+        Raises:
+            ValueError: If ``limit`` is less than one.
+        """
+        if limit < 1:
+            raise ValueError("limit must be positive")
+        with self._uow as uow:
+            pending = uow.missions.pending_claims(limit)
+        completed = 0
+        for claim in pending:
+            outcome = "success"
+            try:
+                earning_id = self._earnings.book_earning(
+                    claim["driver_id"],
+                    claim["amount"],
+                    "MISSION",
+                    claim["label"],
+                    operation_ref=claim["operation_ref"],
+                )
+                self._finalize_claim(
+                    claim["driver_id"],
+                    claim["mission_id"],
+                    earning_id,
+                    claim["operation_ref"],
+                )
+            except Exception:
+                outcome = "failed"
+                _LOGGER.warning(
+                    "Gamification claim reconciliation failed for operation_ref=%s",
+                    claim["operation_ref"],
+                    exc_info=True,
+                )
+            else:
+                completed += 1
+            if on_reconciled is not None:
+                try:
+                    on_reconciled(claim["operation_ref"], outcome)
+                except Exception:
+                    _LOGGER.warning(
+                        "Gamification reconciliation callback failed for operation_ref=%s",
+                        claim["operation_ref"],
+                        exc_info=True,
+                    )
+        return completed
 
     def list_badges(self, driver_id: int) -> list[BadgeStatus]:
         """Return every catalog badge with the courier's earned state.

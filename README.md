@@ -61,7 +61,20 @@ courier app (`:3000`) wired together; Ctrl+C stops both:
 python main.py                # API + app
 python main.py --no-api       # app only, on contract fixtures
 python main.py --api-only     # API only
+python main.py --api-port 8100 --app-port 3100  # choose loopback ports
 ```
+
+Quick tunnels require `cloudflared` on PATH or in its standard Windows MSI
+installation directory. The launcher prints the public HTTPS
+URL after it responds, and the frontend routes demo API calls through the same URL.
+Cloudflare provisioning 429s are retried twice, after 5 and 15 seconds. If the
+tunnel remains unavailable, the launcher keeps the local demo running.
+
+Each launcher run writes a gitignored session folder to `src/output/<session-id>/`.
+`events.jsonl` contains allowlisted lifecycle, recovery, and request metadata;
+each API request also gets a standalone report under
+`requests/<request-id>/request.html`. These files contain no request bodies,
+credentials, query strings, or conversation text.
 
 ## Mock backend
 

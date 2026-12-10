@@ -88,7 +88,12 @@ class EarningsAdapter:
         self._delivery = delivery
 
     def book_earning(
-        self, driver_id: int, amount: float, source: str, label: str
+        self,
+        driver_id: int,
+        amount: float,
+        source: str,
+        label: str,
+        operation_ref: str | None = None,
     ) -> str:
         """Record an earning in the delivery ledger.
 
@@ -104,7 +109,9 @@ class EarningsAdapter:
         Raises:
             ValueError: Negative amount or unknown source.
         """
-        return self._delivery.book_earning(driver_id, amount, source, label)
+        return self._delivery.book_earning(
+            driver_id, amount, source, label, operation_ref=operation_ref
+        )
 
 
 class LoyaltyBridge:

@@ -13,11 +13,11 @@ Use the [design](design.md) and [specs](specs/index.md) as the implementation co
 
 ## 1. Persistence and assistance
 
-- [ ] 1.1 [p] [Recover cross-store writes](tasks/01-write-recovery/task.md) and pass failure, restart, and concurrency tests.
-- [ ] 1.2 [p] [Connect the guarded route assistant](tasks/02-route-assistant/task.md) and pass API and privacy tests with the model disabled.
+- [x] 1.1 [p] [Recover cross-store writes](tasks/01-write-recovery/task.md) and pass failure, restart, and concurrency tests.
+- [x] 1.2 [p] [Connect the guarded route assistant](tasks/02-route-assistant/task.md) and pass API and privacy tests with the model disabled.
 
 ## 2. Runtime and verification
 
-- [ ] 2.1 [Compose the runtime and session logging](tasks/03-runtime-and-logging/task.md) and pass startup, request correlation, parallel-request isolation, formatting, and log privacy tests.
-- [ ] 2.2 [Verify the browser-to-store flow](tasks/04-integration/task.md) using the connected launcher, frontend checks, and HTTP persistence tests.
-- [ ] 2.3 [Enforce architecture with fitness functions](tasks/05-architecture-governance/task.md) and prove the checks reject forbidden dependencies and store access.
+- [x] 2.1 [Compose the runtime and session logging](tasks/03-runtime-and-logging/task.md) and pass startup, request correlation, parallel-request isolation, formatting, and log privacy tests.
+- [x] 2.2 [Verify the browser-to-store flow](tasks/04-integration/task.md) using the connected launcher, frontend checks, and HTTP persistence tests.
+- [x] 2.3 [Enforce architecture with fitness functions](tasks/05-architecture-governance/task.md) and prove the checks reject forbidden dependencies and store access.

@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+import logging
 from uuid import uuid4
 
 from delivery.domain.models import (
@@ -42,6 +43,7 @@ _STOP_SEQ: dict[RouteStatus, int] = {
     RouteStatus.PICKED_UP: 1,
     RouteStatus.DELIVERED: 2,
 }
+_LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -182,8 +184,8 @@ class DeliveryService:
     ) -> tuple[Route, Breakdown | None]:
         """Move the current route to its next status.
 
-        Delivering the route books DELIVERY, PROMO (if any) and LOYALTY
-        earnings in the same transaction. A GPS event is appended after commit.
+        Delivering the route books its earnings and a GPS outbox event in one
+        transaction. The document write is best-effort after that commit.
 
         Args:
             driver_id: Courier identifier.
@@ -197,6 +199,7 @@ class DeliveryService:
             InvalidTransition: If ``requested`` is not the next step.
         """
         now = self._clock.now()
+        event: dict[str, object]
         with self._uow_factory() as uow:
             route = uow.routes.open_for(driver_id)
             if route is None:
@@ -222,8 +225,7 @@ class DeliveryService:
                 breakdown = build_breakdown(
                     route.value, route.promo, route.loyalty_add_on
                 )
-        self._gps.append(
-            {
+            event = {
                 "event_id": _new_id("gps"),
                 "delivery_id": route.route_id,
                 "driver_id": driver_id,
@@ -231,8 +233,62 @@ class DeliveryService:
                 "stop_seq": _STOP_SEQ[requested],
                 "recorded_at": now.isoformat(),
             }
-        )
+            uow.outbox.add(event)
+        self.reconcile_pending_events(limit=1)
         return updated, breakdown
+
+    def reconcile_pending_events(
+        self,
+        limit: int = 100,
+        *,
+        on_reconciled: Callable[[str, str], None] | None = None,
+    ) -> int:
+        """Apply up to ``limit`` committed route events to TinyDB.
+
+        Args:
+            limit: Maximum committed events to inspect.
+            on_reconciled: Optional callback receiving each event id and its
+                ``success`` or ``failed`` outcome.
+
+        Returns:
+            Number acknowledged by the document store. A failed write remains
+            in the SQLite outbox for the next startup or periodic pass.
+
+        Raises:
+            ValueError: If ``limit`` is less than one.
+        """
+        if limit < 1:
+            raise ValueError("limit must be positive")
+        with self._uow_factory() as uow:
+            pending = uow.outbox.pending(limit)
+        applied = 0
+        for event in pending:
+            outcome = "success"
+            try:
+                self._gps.append(event)
+                with self._uow_factory() as uow:
+                    uow.outbox.mark_delivered(event["event_id"])
+            except Exception:
+                # Either store can fail after the other has accepted the event;
+                # the stable ID makes the next pass safe.
+                _LOGGER.warning(
+                    "Delivery event reconciliation failed for event_id=%s",
+                    event["event_id"],
+                    exc_info=True,
+                )
+                outcome = "failed"
+            else:
+                applied += 1
+            if on_reconciled is not None:
+                try:
+                    on_reconciled(event["event_id"], outcome)
+                except Exception:
+                    _LOGGER.warning(
+                        "Delivery reconciliation callback failed for event_id=%s",
+                        event["event_id"],
+                        exc_info=True,
+                    )
+        return applied
 
     def get_earnings(self, driver_id: int, period: str) -> EarningsReport:
         """Summarize the courier's earnings for a period.
@@ -294,7 +350,12 @@ class DeliveryService:
             return delivered_total(baseline, uow.routes.count_delivered(driver_id))
 
     def book_earning(
-        self, driver_id: int, amount: float, source: str, label: str
+        self,
+        driver_id: int,
+        amount: float,
+        source: str,
+        label: str,
+        operation_ref: str | None = None,
     ) -> str:
         """Record an earning from another service, for example a mission reward.
 
@@ -304,6 +365,8 @@ class DeliveryService:
             source: Earning source name, one of DELIVERY, PROMO, LOYALTY,
                 MISSION or RANKING.
             label: Human-readable label in pt-BR.
+            operation_ref: Stable cross-service operation identifier. Reusing
+                it returns the earning already created for that operation.
 
         Returns:
             The new earning identifier.
@@ -317,6 +380,10 @@ class DeliveryService:
         earning_id = _new_id("earn")
         now = self._clock.now()
         with self._uow_factory() as uow:
+            if operation_ref is not None:
+                existing = uow.earnings.by_operation_ref(operation_ref)
+                if existing is not None:
+                    return existing
             uow.earnings.add(
                 Earning(
                     earning_id=earning_id,
@@ -325,6 +392,7 @@ class DeliveryService:
                     label=label,
                     amount=money(amount),
                     occurred_at=now,
-                )
+                ),
+                operation_ref=operation_ref,
             )
         return earning_id

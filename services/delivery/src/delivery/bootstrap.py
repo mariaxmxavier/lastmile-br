@@ -131,7 +131,31 @@ def seed(data_dir: Path, reset: bool = False) -> dict[str, int]:
         _create_sqlite(db_path)
     if not docs_path.exists():
         _create_docs(docs_path)
+    _migrate_sqlite(db_path)
     return _count(db_path, docs_path)
+
+
+def _migrate_sqlite(path: Path) -> None:
+    """Add recovery structures to an existing Delivery database in place."""
+    conn = connect_sqlite(path)
+    try:
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(earnings)")}
+        if "operation_ref" not in columns:
+            conn.execute("ALTER TABLE earnings ADD COLUMN operation_ref TEXT")
+        conn.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS earnings_operation_ref "
+            "ON earnings(operation_ref) WHERE operation_ref IS NOT NULL"
+        )
+        conn.executescript(
+            "CREATE TABLE IF NOT EXISTS gps_outbox ("
+            "event_id TEXT PRIMARY KEY, delivery_id TEXT NOT NULL, "
+            "driver_id INTEGER NOT NULL, status TEXT NOT NULL, "
+            "stop_seq INTEGER NOT NULL, recorded_at TEXT NOT NULL, delivered_at TEXT);"
+            "CREATE INDEX IF NOT EXISTS gps_outbox_pending ON gps_outbox(event_id) "
+            "WHERE delivered_at IS NULL;"
+        )
+    finally:
+        conn.close()
 
 
 def build_service(

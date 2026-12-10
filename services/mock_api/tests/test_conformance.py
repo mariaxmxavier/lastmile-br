@@ -9,9 +9,11 @@ contract's own components section.
 from __future__ import annotations
 
 import sqlite3
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -438,6 +440,44 @@ def send_empty_message(client: TestClient, headers: Headers) -> httpx.Response:
     )
 
 
+def start_route_briefing(client: TestClient, headers: Headers) -> httpx.Response:
+    """Call startRouteAssistantBriefing for the seeded active route.
+
+    Args:
+        client: Test client for the composed API.
+        headers: Headers for the request.
+
+    Returns:
+        The assistant briefing response.
+    """
+    return client.post(
+        "/assistant/v1.0/routes/rt-2026-1210-0042/briefing", headers=_h(headers)
+    )
+
+
+def ask_route_question(client: TestClient, headers: Headers) -> httpx.Response:
+    """Call askRouteAssistantQuestion after creating a briefing.
+
+    Args:
+        client: Test client for the composed API.
+        headers: Headers for the final request.
+
+    Returns:
+        The route question response.
+    """
+    briefing = client.post(
+        "/assistant/v1.0/routes/rt-2026-1210-0042/briefing", headers=AUTH
+    )
+    return client.post(
+        "/assistant/v1.0/routes/rt-2026-1210-0042/questions",
+        json={
+            "conversationId": briefing.json()["conversationId"],
+            "question": "Qual a cor do portão?",
+        },
+        headers=_h(headers),
+    )
+
+
 # Gamification --------------------------------------------------------------
 
 
@@ -595,6 +635,8 @@ CASES: list[Case] = [
     Case("delivery", "listPromotions", 200, list_promotions),
     Case("assistant", "sendAssistantMessage", 200, send_message),
     Case("assistant", "sendAssistantMessage", 422, send_empty_message),
+    Case("assistant", "startRouteAssistantBriefing", 200, start_route_briefing),
+    Case("assistant", "askRouteAssistantQuestion", 200, ask_route_question),
     Case("gamification", "listMissions", 200, list_missions),
     Case("gamification", "claimMission", 200, claim_completed),
     Case("gamification", "claimMission", 404, claim_unknown),
@@ -752,3 +794,262 @@ def test_missing_token_returns_401(case: Case, client: TestClient) -> None:
     response = case.scenario(client, None)
     assert response.status_code == 401, response.text
     _assert_matches_contract(case.operation_id, 401, response)
+
+
+def test_route_assistant_is_mounted_and_exposes_correlated_request_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The route API exposes IDs and CORS for a selected frontend origin.
+
+    Args:
+        tmp_path: Isolated service store directory.
+        monkeypatch: Environment override fixture.
+    """
+    origin = "http://localhost:3456"
+    monkeypatch.setenv("LASTMILE_FRONTEND_ORIGIN", origin)
+    with TestClient(create_app(tmp_path)) as client:
+        route_id = "rt-2026-1210-0042"
+        browser_headers = {**AUTH, "Origin": origin}
+        response = client.post(
+            f"/assistant/v1.0/routes/{route_id}/briefing", headers=browser_headers
+        )
+        assert response.status_code == 200, response.text
+        request_id = response.headers["X-Request-ID"]
+        assert request_id.startswith("req_")
+        assert response.json()["replayed"] is False
+
+        replay = client.post(
+            f"/assistant/v1.0/routes/{route_id}/briefing", headers=browser_headers
+        )
+        assert replay.headers["X-Request-ID"] != request_id
+        assert replay.json()["replayed"] is True
+
+        preflight = client.options(
+            "/assistant/v1.0/routes/rt-2026-1210-0042/briefing",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "authorization",
+            },
+        )
+        assert preflight.status_code == 200
+        assert preflight.headers["X-Request-ID"].startswith("req_")
+        assert preflight.headers["access-control-allow-origin"] == origin
+        assert (
+            "x-request-id" in response.headers["access-control-expose-headers"].lower()
+        )
+
+
+def test_unhandled_api_error_is_logged_as_sanitized_server_outcome(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Return and record a safe 500 response when a handler raises.
+
+    Args:
+        tmp_path: Isolated service store directory.
+        capsys: Captured API stdout containing launcher event records.
+    """
+    app = create_app(tmp_path)
+
+    @app.get("/__test_failure")
+    def fail() -> None:
+        """Raise a synthetic unhandled error for middleware coverage.
+
+        Raises:
+            RuntimeError: Always, to exercise safe server-error handling.
+        """
+        raise RuntimeError("private-server-error-sentinel")
+
+    with TestClient(app) as client:
+        response = client.get(
+            "/__test_failure", headers={"Origin": "http://localhost:3000"}
+        )
+
+    assert response.status_code == 500
+    assert response.headers["X-Request-ID"].startswith("req_")
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+    output = capsys.readouterr().out
+    assert '"status":500' in output
+    assert "private-server-error-sentinel" not in output
+
+
+def test_startup_recovery_emits_stable_operation_outcomes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Pass recovery outcomes through the launcher event stream.
+
+    Args:
+        tmp_path: Isolated service store directory.
+        monkeypatch: Replaces recovery ports with deterministic callbacks.
+        capsys: Captured output containing launcher event records.
+    """
+    from delivery.service_layer.service import DeliveryService
+    from gamification.service_layer.service import GamificationService
+
+    def delivery_recovery(
+        service: DeliveryService,
+        limit: int = 100,
+        *,
+        on_reconciled: Callable[[str, str], None] | None = None,
+    ) -> int:
+        """Emit one synthetic stable Delivery event outcome.
+
+        Args:
+            service: Delivery service being composed.
+            limit: Batch limit provided by the composition root.
+            on_reconciled: Event sink supplied by the composition root.
+
+        Returns:
+            One completed sample event.
+        """
+        if on_reconciled is not None:
+            on_reconciled("gps-event-stable", "success")
+        return 1
+
+    def gamification_recovery(
+        service: GamificationService,
+        limit: int = 100,
+        *,
+        on_reconciled: Callable[[str, str], None] | None = None,
+    ) -> int:
+        """Emit one synthetic stable Gamification claim outcome.
+
+        Args:
+            service: Gamification service being composed.
+            limit: Batch limit provided by the composition root.
+            on_reconciled: Event sink supplied by the composition root.
+
+        Returns:
+            No successfully completed sample claims.
+        """
+        if on_reconciled is not None:
+            on_reconciled("mission-claim:133:mis_example", "failed")
+        return 0
+
+    monkeypatch.setattr(DeliveryService, "reconcile_pending_events", delivery_recovery)
+    monkeypatch.setattr(
+        GamificationService, "reconcile_pending_claims", gamification_recovery
+    )
+
+    create_app(tmp_path)
+    events = [
+        json.loads(line.removeprefix("LASTMILE_SESSION_EVENT "))
+        for line in capsys.readouterr().out.splitlines()
+        if line.startswith("LASTMILE_SESSION_EVENT ")
+    ]
+
+    recovery = [event for event in events if event["event"] == "storage.recovery"]
+    assert [(event["operation_id"], event["outcome"]) for event in recovery] == [
+        ("gps-event-stable", "success"),
+        ("mission-claim:133:mis_example", "failed"),
+    ]
+
+
+def test_pending_claim_retries_in_process_and_logs_recovery(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Retry a persisted mission claim after one startup recovery failure.
+
+    Args:
+        tmp_path: Isolated directory shared by the simulated restarts.
+        monkeypatch: Controls persistence mode and the transient earning failure.
+        capsys: Captured launcher event records.
+    """
+    import time
+
+    from delivery.service_layer.service import DeliveryService
+    from gamification.domain.errors import ClaimRetryable
+
+    monkeypatch.delenv("LASTMILE_KEEP_DATA", raising=False)
+    first_app = create_app(tmp_path)
+    first_gamification = first_app.state.services.gamification
+
+    class BrokenEarnings:
+        """Port that leaves a durable claim pending."""
+
+        def book_earning(self, *args: Any, **kwargs: Any) -> str:
+            """Fail the initial cross-store earning attempt.
+
+            Args:
+                *args: Earning request parameters.
+                **kwargs: Earning operation reference.
+
+            Raises:
+                RuntimeError: Delivery is simulated as temporarily unavailable.
+            """
+            raise RuntimeError("delivery temporarily unavailable")
+
+    first_gamification._earnings = BrokenEarnings()
+    with pytest.raises(ClaimRetryable):
+        first_gamification.claim_mission(133, "mis_2b8d4e77")
+
+    monkeypatch.setenv("LASTMILE_KEEP_DATA", "1")
+    original_book_earning = DeliveryService.book_earning
+    attempts = 0
+
+    def fail_once(
+        service: DeliveryService,
+        driver_id: int,
+        amount: float,
+        source: str,
+        label: str,
+        operation_ref: str | None = None,
+    ) -> str:
+        """Fail startup recovery once, then use the real Delivery port.
+
+        Args:
+            service: Delivery service being recovered.
+            driver_id: Courier identifier.
+            amount: Frozen mission earning.
+            source: Earning source.
+            label: Earning description.
+            operation_ref: Stable mission claim operation reference.
+
+        Returns:
+            The ID of the committed Delivery earning after the transient failure.
+
+        Raises:
+            RuntimeError: On the first recovery attempt.
+        """
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise RuntimeError("transient startup failure")
+        return original_book_earning(
+            service, driver_id, amount, source, label, operation_ref
+        )
+
+    monkeypatch.setattr(DeliveryService, "book_earning", fail_once)
+    app = create_app(tmp_path, recovery_interval_seconds=0.05)
+    with TestClient(app) as client:
+        deadline = time.monotonic() + 2
+        while time.monotonic() < deadline:
+            missions = client.app.state.services.gamification.list_missions(133)
+            mission = next(
+                item for item in missions if item.mission_id == "mis_2b8d4e77"
+            )
+            if mission.status.value == "CLAIMED":
+                break
+            time.sleep(0.02)
+        assert mission.status.value == "CLAIMED"
+
+    output = capsys.readouterr().out
+    recovery = [
+        json.loads(line.removeprefix("LASTMILE_SESSION_EVENT "))
+        for line in output.splitlines()
+        if line.startswith("LASTMILE_SESSION_EVENT ")
+    ]
+    operations = [
+        (event["operation_id"], event["outcome"])
+        for event in recovery
+        if event["event"] == "storage.recovery"
+        and event["operation_id"] == "mission-claim:133:mis_2b8d4e77"
+    ]
+    assert operations == [
+        ("mission-claim:133:mis_2b8d4e77", "failed"),
+        ("mission-claim:133:mis_2b8d4e77", "success"),
+    ]

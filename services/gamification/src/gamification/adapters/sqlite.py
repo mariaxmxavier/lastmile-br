@@ -126,6 +126,40 @@ class SqliteMissionRepository:
             ),
         )
 
+    def get_claim(self, driver_id: int, mission_id: str) -> dict | None:
+        row = self._conn.execute(
+            "SELECT operation_ref, driver_id, mission_id, amount, label, earning_id "
+            "FROM mission_claims WHERE driver_id = ? AND mission_id = ?",
+            (driver_id, mission_id),
+        ).fetchone()
+        return dict(row) if row else None
+
+    def create_claim(self, claim: dict) -> None:
+        self._conn.execute(
+            "INSERT INTO mission_claims(operation_ref, driver_id, mission_id, amount, label) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (
+                claim["operation_ref"],
+                claim["driver_id"],
+                claim["mission_id"],
+                claim["amount"],
+                claim["label"],
+            ),
+        )
+
+    def pending_claims(self, limit: int) -> list[dict]:
+        rows = self._conn.execute(
+            "SELECT operation_ref, driver_id, mission_id, amount, label, earning_id "
+            "FROM mission_claims ORDER BY rowid LIMIT ?",
+            (limit,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def delete_claim(self, operation_ref: str) -> None:
+        self._conn.execute(
+            "DELETE FROM mission_claims WHERE operation_ref = ?", (operation_ref,)
+        )
+
 
 class SqliteBadgeRepository:
     """Badge catalog and earned badges on one open connection.

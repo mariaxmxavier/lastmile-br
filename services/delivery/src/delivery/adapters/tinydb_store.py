@@ -18,7 +18,7 @@ class TinyDbGpsStore:
 
     def __init__(self, path: Path) -> None:
         self._path = path
-        self._lock = threading.Lock()
+        self._lock = _TINYDB_LOCK
 
     def append(self, event: dict[str, Any]) -> None:
         """Append one GPS event document.
@@ -29,6 +29,16 @@ class TinyDbGpsStore:
         with self._lock:
             db = open_docs(self._path)
             try:
-                db.table(self.COLLECTION).insert(dict(event))
+                table = db.table(self.COLLECTION)
+                existing = table.search(
+                    lambda doc: doc.get("event_id") == event["event_id"]
+                )
+                if existing:
+                    table.update(dict(event), doc_ids=[doc.doc_id for doc in existing])
+                else:
+                    table.insert(dict(event))
             finally:
                 db.close()
+
+
+_TINYDB_LOCK = threading.Lock()

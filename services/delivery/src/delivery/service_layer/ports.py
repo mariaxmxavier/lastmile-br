@@ -83,11 +83,23 @@ class RouteRepository(Protocol):
 class EarningRepository(Protocol):
     """Courier earnings."""
 
-    def add(self, earning: Earning) -> None:
+    def add(self, earning: Earning, operation_ref: str | None = None) -> None:
         """Store an earning.
 
         Args:
             earning: Earning to store.
+            operation_ref: Optional stable cross-service idempotency key.
+        """
+        ...
+
+    def by_operation_ref(self, operation_ref: str) -> str | None:
+        """Return the earning id already created for an operation reference.
+
+        Args:
+            operation_ref: Stable idempotency key.
+
+        Returns:
+            The existing earning id, if any.
         """
         ...
 
@@ -116,6 +128,34 @@ class PromotionRepository(Protocol):
 
         Returns:
             Promotions ordered by id.
+        """
+        ...
+
+
+class GpsOutboxRepository(Protocol):
+    """Delivery events persisted until TinyDB acknowledges them."""
+
+    def add(self, event: dict[str, Any]) -> None:
+        """Add a committed event in the current SQL transaction.
+
+        Args:
+            event: Event document with a stable event_id.
+        """
+        ...
+
+    def pending(self, limit: int) -> list[dict[str, Any]]:
+        """Return a bounded batch of unacknowledged events.
+
+        Args:
+            limit: Maximum number of pending events.
+        """
+        ...
+
+    def mark_delivered(self, event_id: str) -> None:
+        """Mark a document-store acknowledgement in the current transaction.
+
+        Args:
+            event_id: Event primary key.
         """
         ...
 
@@ -151,6 +191,7 @@ class UnitOfWork(Protocol):
     earnings: EarningRepository
     promotions: PromotionRepository
     couriers: CourierRepository
+    outbox: GpsOutboxRepository
 
     def __enter__(self) -> "UnitOfWork":
         """Open the transaction.

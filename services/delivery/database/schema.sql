@@ -51,10 +51,22 @@ CREATE TABLE earnings (
     source TEXT NOT NULL CHECK (source IN ('DELIVERY', 'PROMO', 'LOYALTY', 'MISSION', 'RANKING')),
     label TEXT NOT NULL,
     amount REAL NOT NULL CHECK (amount >= 0),
-    occurred_at TEXT NOT NULL -- ISO 8601 with offset, for example 2026-12-07T19:40:00-03:00
+    occurred_at TEXT NOT NULL, -- ISO 8601 with offset, for example 2026-12-07T19:40:00-03:00
+    operation_ref TEXT UNIQUE
 );
 
 CREATE INDEX earnings_driver_date ON earnings (driver_id, occurred_at);
+
+CREATE TABLE gps_outbox (
+    event_id TEXT PRIMARY KEY,
+    delivery_id TEXT NOT NULL,
+    driver_id INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    stop_seq INTEGER NOT NULL,
+    recorded_at TEXT NOT NULL,
+    delivered_at TEXT
+);
+CREATE INDEX gps_outbox_pending ON gps_outbox (event_id) WHERE delivered_at IS NULL;
 
 CREATE TABLE promotions (
     promotion_id TEXT PRIMARY KEY,

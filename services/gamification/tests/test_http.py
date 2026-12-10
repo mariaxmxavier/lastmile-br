@@ -99,6 +99,26 @@ def test_claim_unknown_mission_returns_404(client: TestClient) -> None:
     assert response.json()["code"] == "MISSION_NOT_FOUND"
 
 
+def test_claim_delivery_outage_returns_retryable_503(tmp_path: Path) -> None:
+    class BrokenEarnings:
+        def book_earning(self, driver_id, amount, source, label, operation_ref=None):
+            raise OSError("delivery unavailable")
+
+    app = FastAPI()
+    app.add_exception_handler(ApiError, api_error_handler)
+    service = build_service(tmp_path, earnings=BrokenEarnings())
+    app.include_router(build_router(service))
+    response = TestClient(app).post(
+        "/gamification/v1.0/missions/mis_2b8d4e77/claim", headers=AUTH
+    )
+    assert response.status_code == 503
+    assert response.json() == {
+        "code": "CLAIM_RETRYABLE",
+        "message": "O resgate foi aceito e será concluído após a recuperação do serviço.",
+    }
+    assert service.reconcile_pending_claims() == 0
+
+
 def test_badges_match_contract_example(client: TestClient) -> None:
     badges = client.get("/gamification/v1.0/badges", headers=AUTH).json()["badges"]
     assert len(badges) == 5

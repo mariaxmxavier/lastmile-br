@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 
 import pytest
+import yaml
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,6 +22,18 @@ from services.assistant.domain.contracts import (
 )
 
 NODE_ROOT = ROOT / "services" / "assistant" / "service_layer" / "nodes"
+OPENAPI_PATH = ROOT / "services" / "assistant" / "contract" / "openapi.yaml"
+
+
+def test_route_question_validation_has_shared_contract_error() -> None:
+    """Bounded route questions document the shared 422 error response."""
+    spec = yaml.safe_load(OPENAPI_PATH.read_text(encoding="utf-8"))
+    response = spec["paths"]["/assistant/v1.0/routes/{routeId}/questions"]["post"][
+        "responses"
+    ]["422"]
+    assert response["content"]["application/json"]["schema"]["$ref"] == (
+        "#/components/schemas/Error"
+    )
 
 
 def test_four_node_examples_validate_against_closed_output_schemas():

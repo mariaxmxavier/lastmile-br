@@ -1,6 +1,7 @@
 """Use-case tests against the real SQLite store and fake ports."""
 
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,7 @@ from gamification.adapters.in_memory import (
 )
 from gamification.bootstrap import build_service, seed
 from gamification.domain.errors import (
+    ClaimRetryable,
     InvalidCity,
     InvalidMonth,
     MissionNotFound,
@@ -122,17 +124,137 @@ def test_unknown_or_foreign_mission_is_not_found(tmp_path: Path) -> None:
         service.claim_mission(133, "mis_a03c6e5b")  # belongs to driver 201
 
 
-def test_failed_earning_booking_rolls_back_the_claim(tmp_path: Path) -> None:
+def test_failed_earning_booking_keeps_retryable_pending_claim(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
     class BrokenEarnings:
-        def book_earning(
-            self, driver_id: int, amount: float, source: str, label: str
-        ) -> str:
-            raise RuntimeError("delivery unavailable")
+        available = False
 
-    service = _service(tmp_path, earnings=BrokenEarnings())
-    with pytest.raises(RuntimeError):
+        def book_earning(
+            self,
+            driver_id: int,
+            amount: float,
+            source: str,
+            label: str,
+            operation_ref: str | None = None,
+        ) -> str:
+            if not self.available:
+                raise RuntimeError("delivery unavailable")
+            return "earning-recovered"
+
+    earnings = BrokenEarnings()
+    service = _service(tmp_path, earnings=earnings)
+    with pytest.raises(ClaimRetryable):
         service.claim_mission(133, "mis_2b8d4e77")
     assert _mission_status(service, "mis_2b8d4e77") == "COMPLETED"
+    conn = sqlite3.connect(tmp_path / "gamification.db")
+    try:
+        assert conn.execute("SELECT COUNT(*) FROM mission_claims").fetchone()[0] == 1
+    finally:
+        conn.close()
+    failed_attempts: list[tuple[str, str]] = []
+    assert (
+        service.reconcile_pending_claims(
+            on_reconciled=lambda operation_ref, outcome: failed_attempts.append(
+                (operation_ref, outcome)
+            )
+        )
+        == 0
+    )
+    assert failed_attempts == [("mission-claim:133:mis_2b8d4e77", "failed")]
+    assert "Gamification claim reconciliation failed for operation_ref=" in caplog.text
+    earnings.available = True
+    successful_attempts: list[tuple[str, str]] = []
+    assert (
+        service.reconcile_pending_claims(
+            on_reconciled=lambda operation_ref, outcome: successful_attempts.append(
+                (operation_ref, outcome)
+            )
+        )
+        == 1
+    )
+    assert successful_attempts == [("mission-claim:133:mis_2b8d4e77", "success")]
+    assert _mission_status(service, "mis_2b8d4e77") == "CLAIMED"
+
+
+def test_claim_retries_after_earning_created_and_reuses_frozen_amount(
+    tmp_path: Path,
+) -> None:
+    class LostAckEarnings(InMemoryEarnings):
+        def __init__(self) -> None:
+            super().__init__()
+            self.refs: dict[str, str] = {}
+            self.calls = 0
+
+        def book_earning(self, driver_id, amount, source, label, operation_ref=None):
+            self.calls += 1
+            self.refs["last"] = operation_ref
+            earning_id = self.refs.setdefault(operation_ref, "earn-stable-1")
+            if self.calls == 1:
+                self.booked.append((driver_id, amount, source, label))
+                raise RuntimeError("ack lost after earning creation")
+            return earning_id
+
+    earnings = LostAckEarnings()
+    service = _service(tmp_path, earnings=earnings)
+    with pytest.raises(ClaimRetryable):
+        service.claim_mission(133, "mis_2b8d4e77")
+    conn = sqlite3.connect(tmp_path / "gamification.db")
+    conn.execute(
+        "UPDATE missions SET reward_amount = 99 WHERE mission_id = 'mis_2b8d4e77'"
+    )
+    conn.commit()
+    conn.close()
+    mission, earning_id = service.claim_mission(133, "mis_2b8d4e77")
+    assert mission.status.value == "CLAIMED"
+    assert earning_id == "earn-stable-1"
+    assert earnings.refs["last"] == "mission-claim:133:mis_2b8d4e77"
+    assert earnings.booked == [(133, 8.0, "MISSION", "Faça 3 entregas hoje")]
+    assert earnings.booked[0][1] == 8.0
+
+
+def test_concurrent_claims_share_one_operation_reference(tmp_path: Path) -> None:
+    earnings = InMemoryEarnings()
+    service = _service(tmp_path, earnings=earnings)
+
+    def claim():
+        try:
+            return service.claim_mission(133, "mis_2b8d4e77")[1]
+        except NotClaimable:
+            return "409"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: claim(), range(2)))
+    assert len([value for value in results if value != "409"]) == 1
+    assert results.count("409") == 1
+    assert len(earnings.booked) == 1
+    assert earnings._by_ref.keys() == {"mission-claim:133:mis_2b8d4e77"}
+
+
+def test_gamification_migration_preserves_existing_demo_rows(tmp_path: Path) -> None:
+    seed(tmp_path)
+    conn = sqlite3.connect(tmp_path / "gamification.db")
+    before = conn.execute(
+        "SELECT mission_id, status, earning_id FROM missions ORDER BY mission_id"
+    ).fetchall()
+    conn.execute("DROP TABLE mission_claims")
+    conn.commit()
+    conn.close()
+    service = _service(tmp_path)
+    assert _mission_status(service, "mis_2b8d4e77") == "COMPLETED"
+    conn = sqlite3.connect(tmp_path / "gamification.db")
+    try:
+        after = conn.execute(
+            "SELECT mission_id, status, earning_id FROM missions ORDER BY mission_id"
+        ).fetchall()
+        tables = {
+            row[0]
+            for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
+    finally:
+        conn.close()
+    assert after == before
+    assert "mission_claims" in tables
 
 
 def test_list_badges_marks_earned_and_locked(tmp_path: Path) -> None:

@@ -5,3 +5,7 @@ pyyaml==6.0.3
 jsonschema==4.25.1
 httpx==0.28.1
 pytest==9.0.2
+
+# Guarded route assistant privacy middleware and workflow runtime (verified together)
+langchain==1.5.3
+langgraph==1.3.1

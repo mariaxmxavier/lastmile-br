@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 import uuid
 
 
@@ -68,9 +69,16 @@ class InMemoryEarnings:
 
     def __init__(self) -> None:
         self.booked: list[tuple[int, float, str, str]] = []
+        self._by_ref: dict[str, str] = {}
+        self._lock = threading.Lock()
 
     def book_earning(
-        self, driver_id: int, amount: float, source: str, label: str
+        self,
+        driver_id: int,
+        amount: float,
+        source: str,
+        label: str,
+        operation_ref: str | None = None,
     ) -> str:
         """Record the booking and return a fresh earning id.
 
@@ -79,9 +87,16 @@ class InMemoryEarnings:
             amount: BRL amount.
             source: Earning source.
             label: Human-readable label.
+            operation_ref: Stable idempotency key, if supplied.
 
         Returns:
             An ``ern_`` prefixed id.
         """
-        self.booked.append((driver_id, amount, source, label))
-        return f"ern_{uuid.uuid4().hex[:8]}"
+        with self._lock:
+            if operation_ref is not None and operation_ref in self._by_ref:
+                return self._by_ref[operation_ref]
+            earning_id = f"ern_{uuid.uuid4().hex[:8]}"
+            self.booked.append((driver_id, amount, source, label))
+            if operation_ref is not None:
+                self._by_ref[operation_ref] = earning_id
+            return earning_id

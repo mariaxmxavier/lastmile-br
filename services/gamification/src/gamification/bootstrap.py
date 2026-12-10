@@ -93,6 +93,14 @@ def seed(data_dir: Path, reset: bool = False) -> dict[str, int]:
         _create_and_seed(db_path)
     conn = connect_sqlite(db_path)
     try:
+        conn.executescript(
+            "CREATE TABLE IF NOT EXISTS mission_claims ("
+            "operation_ref TEXT PRIMARY KEY, driver_id INTEGER NOT NULL, "
+            "mission_id TEXT NOT NULL, amount REAL NOT NULL CHECK(amount >= 0), "
+            "label TEXT NOT NULL, earning_id TEXT);"
+            "CREATE INDEX IF NOT EXISTS ix_mission_claims_pending "
+            "ON mission_claims(operation_ref) WHERE earning_id IS NULL;"
+        )
         return _counts(conn)
     finally:
         conn.close()
