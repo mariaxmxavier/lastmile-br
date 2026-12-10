@@ -26,9 +26,9 @@ _CUSTOM_DETECTORS = (
     ),
     (
         "credential",
-        r"(?i)\b(?:senha|password|c[oó]digo(?:\s+de\s+acesso)?|"
+        r"(?i)\b(?:senha|password|token|c[oó]digo(?:\s+de\s+acesso)?|"
         r"chave(?:\s+de\s+acesso)?|credential)\b"
-        r"(?:\s*[:=]\s*|\s+(?:(?:é|eh)\s+)?)[^\s,;.!?]+",
+        r"(?:\s*[:=]\s*|\s+(?:(?:é|eh)\s+)?)(?!\[REDACTED_)[^\s,;.!?]+",
     ),
 )
 

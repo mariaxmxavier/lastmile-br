@@ -58,6 +58,7 @@ class RecordingModel:
             "[REDACTED_API_AUTH_TOKEN]",
         ),
         ("senha=secret-value-987", "[REDACTED_CREDENTIAL]"),
+        ("token=secret-value", "[REDACTED_CREDENTIAL]"),
     ],
 )
 def test_question_guardrail_uses_langchain_typed_redaction(private_value, marker):
@@ -103,6 +104,31 @@ def test_model_receives_redacted_question_and_allowlisted_evidence():
     assert "98765-4321" not in combined
     assert model.calls[0][0].count("[REDACTED_EMAIL]") == 1
     assert "[REDACTED_API_AUTH_TOKEN]" in str(evidence["snapshot"])
+
+
+def test_generic_token_assignment_is_redacted_before_evidence_and_model_use():
+    """Generic token assignments are scrubbed from persisted model evidence."""
+    evidence = run_evidence_guardrail(
+        {
+            "building": {"has_doorman": True, "entry_street": "Rua lateral"},
+            "gate": {"color": "azul; token=secret-value"},
+            "notes": [],
+        }
+    )
+    model = RecordingModel()
+    graph = build_question_workflow(model=model)
+
+    response = graph.invoke(
+        {
+            "snapshot": evidence["snapshot"],
+            "question": "Qual a cor do portão?",
+        }
+    )
+
+    assert "secret-value" not in str(evidence["snapshot"])
+    assert "secret-value" not in str(model.calls)
+    assert "[REDACTED_CREDENTIAL]" in str(model.calls[0][1])
+    assert "secret-value" not in str(response)
 
 
 def test_response_is_redacted_before_returning_to_caller():
