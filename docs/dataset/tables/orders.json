@@ -1,0 +1,558 @@
+{
+  "table": "orders",
+  "layer": "processed",
+  "file": "data/processed/orders.csv",
+  "description": "Marketplace orders with amounts, creation time, stage timestamps and stage metrics. This is an unchanged copy of the original file.",
+  "grain": "One row per order.",
+  "row_count": 368999,
+  "primary_key": [
+    "order_id"
+  ],
+  "primary_key_unique": true,
+  "foreign_keys": {
+    "store_id": "stores.store_id",
+    "channel_id": "channels.channel_id"
+  },
+  "notes": [
+    "The order_metric_* definitions are not documented in this repository. Units are assumed to be minutes. The pipeline uses order_metric_transit_time as duration_min, so it is treated as minutes there.",
+    "Timestamp columns are text in M/D/YYYY h:mm:ss AM/PM format. The catalog parses them for min and max.",
+    "Currency is not stated in the repository; amounts are assumed to be BRL."
+  ],
+  "columns": {
+    "order_id": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Order identifier. Unique.",
+      "null_count": 0,
+      "distinct_count": 368999,
+      "is_unique": true,
+      "min": 68405119,
+      "max": 93139817,
+      "top_values": null,
+      "examples": [
+        68405119,
+        68405123,
+        68405206
+      ]
+    },
+    "store_id": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Store that received the order. Joins to stores.store_id.",
+      "null_count": 0,
+      "distinct_count": 951,
+      "is_unique": false,
+      "min": 3,
+      "max": 4679,
+      "top_values": null,
+      "examples": [
+        3512,
+        3401,
+        786
+      ]
+    },
+    "channel_id": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Channel of the order. Joins to channels.channel_id.",
+      "null_count": 0,
+      "distinct_count": 39,
+      "is_unique": false,
+      "min": 1,
+      "max": 49,
+      "top_values": null,
+      "examples": [
+        5,
+        35,
+        13
+      ]
+    },
+    "payment_order_id": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Payment order identifier. Unique in this table. Referenced by payments.payment_order_id.",
+      "null_count": 0,
+      "distinct_count": 368999,
+      "is_unique": true,
+      "min": 68405119,
+      "max": 93139817,
+      "top_values": null,
+      "examples": [
+        68405119,
+        68405123,
+        68405206
+      ]
+    },
+    "delivery_order_id": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Delivery order identifier. Unique in this table. Referenced by deliveries.delivery_order_id, which can repeat.",
+      "null_count": 0,
+      "distinct_count": 368999,
+      "is_unique": true,
+      "min": 68405119,
+      "max": 93139817,
+      "top_values": null,
+      "examples": [
+        68405119,
+        68405123,
+        68405206
+      ]
+    },
+    "order_status": {
+      "dtype": "str",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Order status from the source: FINISHED or CANCELED.",
+      "null_count": 0,
+      "distinct_count": 2,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "FINISHED",
+          "count": 352020
+        },
+        {
+          "value": "CANCELED",
+          "count": 16979
+        }
+      ],
+      "examples": [
+        "CANCELED",
+        "FINISHED"
+      ]
+    },
+    "order_amount": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": "BRL (assumed)",
+      "description": "Order amount from the source.",
+      "null_count": 0,
+      "distinct_count": 17444,
+      "is_unique": false,
+      "min": 0.0,
+      "max": 1788306.11,
+      "top_values": null,
+      "examples": [
+        62.7,
+        115.5,
+        55.9
+      ]
+    },
+    "order_delivery_fee": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": "BRL (assumed)",
+      "description": "Delivery fee charged to the customer.",
+      "null_count": 0,
+      "distinct_count": 520,
+      "is_unique": false,
+      "min": 0.0,
+      "max": 990.11,
+      "top_values": null,
+      "examples": [
+        0.0,
+        9.9,
+        0.01
+      ]
+    },
+    "order_delivery_cost": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": "BRL (assumed)",
+      "description": "Delivery cost for the marketplace. Empty in some rows.",
+      "null_count": 7205,
+      "distinct_count": 3155,
+      "is_unique": false,
+      "min": 0.0,
+      "max": 156.0,
+      "top_values": null,
+      "examples": [
+        0.0,
+        6.0,
+        10.93
+      ]
+    },
+    "order_created_hour": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": "hour",
+      "description": "Hour of creation (0-23), as in the source.",
+      "null_count": 0,
+      "distinct_count": 24,
+      "is_unique": false,
+      "min": 0,
+      "max": 23,
+      "top_values": null,
+      "examples": [
+        0,
+        1,
+        2
+      ]
+    },
+    "order_created_minute": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": "minute",
+      "description": "Minute of creation, as in the source.",
+      "null_count": 0,
+      "distinct_count": 60,
+      "is_unique": false,
+      "min": 0,
+      "max": 59,
+      "top_values": null,
+      "examples": [
+        1,
+        4,
+        13
+      ]
+    },
+    "order_created_day": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": "day of month",
+      "description": "Day of creation, as in the source.",
+      "null_count": 0,
+      "distinct_count": 31,
+      "is_unique": false,
+      "min": 1,
+      "max": 31,
+      "top_values": null,
+      "examples": [
+        1,
+        2,
+        3
+      ]
+    },
+    "order_created_month": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": "month",
+      "description": "Month of creation, as in the source.",
+      "null_count": 0,
+      "distinct_count": 4,
+      "is_unique": false,
+      "min": 1,
+      "max": 4,
+      "top_values": [
+        {
+          "value": 3,
+          "count": 112223
+        },
+        {
+          "value": 4,
+          "count": 108834
+        },
+        {
+          "value": 1,
+          "count": 75027
+        },
+        {
+          "value": 2,
+          "count": 72915
+        }
+      ],
+      "examples": [
+        1,
+        2,
+        3
+      ]
+    },
+    "order_created_year": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": "year",
+      "description": "Year of creation, as in the source.",
+      "null_count": 0,
+      "distinct_count": 1,
+      "is_unique": false,
+      "min": 2021,
+      "max": 2021,
+      "top_values": [
+        {
+          "value": 2021,
+          "count": 368999
+        }
+      ],
+      "examples": [
+        2021
+      ]
+    },
+    "order_moment_created": {
+      "dtype": "datetime",
+      "provenance": "ORIGINAL",
+      "unit": "datetime",
+      "description": "Time the order was created. Base for the start_ts imputation in delivery_features.",
+      "null_count": 0,
+      "distinct_count": 340934,
+      "is_unique": false,
+      "min": "2021-01-01T00:01:36",
+      "max": "2021-04-30T23:59:48",
+      "top_values": null,
+      "examples": [
+        "2021-01-01T00:01:36",
+        "2021-01-01T00:04:26",
+        "2021-01-01T00:13:07"
+      ],
+      "unparsed_count": 0
+    },
+    "order_moment_accepted": {
+      "dtype": "datetime",
+      "provenance": "ORIGINAL",
+      "unit": "datetime",
+      "description": "Time the store accepted the order.",
+      "null_count": 9461,
+      "distinct_count": 343900,
+      "is_unique": false,
+      "min": "2021-01-01T01:57:00",
+      "max": "2021-05-03T14:31:20",
+      "top_values": null,
+      "examples": [
+        "2021-01-01T01:57:00",
+        "2021-01-01T02:33:00",
+        "2021-01-01T14:12:17"
+      ],
+      "unparsed_count": 0
+    },
+    "order_moment_ready": {
+      "dtype": "datetime",
+      "provenance": "ORIGINAL",
+      "unit": "datetime",
+      "description": "Time the order was ready.",
+      "null_count": 25106,
+      "distinct_count": 328458,
+      "is_unique": false,
+      "min": "2021-01-01T14:29:28",
+      "max": "2021-05-05T19:03:50",
+      "top_values": null,
+      "examples": [
+        "2021-01-02T18:24:06",
+        "2021-01-01T14:38:15",
+        "2021-01-01T14:29:28"
+      ],
+      "unparsed_count": 0
+    },
+    "order_moment_collected": {
+      "dtype": "datetime",
+      "provenance": "ORIGINAL",
+      "unit": "datetime",
+      "description": "Time the order was collected from the store.",
+      "null_count": 42894,
+      "distinct_count": 313259,
+      "is_unique": false,
+      "min": "2021-01-01T14:36:30",
+      "max": "2021-05-05T15:34:43",
+      "top_values": null,
+      "examples": [
+        "2021-01-02T18:30:44",
+        "2021-01-01T14:38:31",
+        "2021-01-01T14:36:30"
+      ],
+      "unparsed_count": 0
+    },
+    "order_moment_in_expedition": {
+      "dtype": "datetime",
+      "provenance": "ORIGINAL",
+      "unit": "datetime",
+      "description": "Time the order entered expedition (dispatch).",
+      "null_count": 67429,
+      "distinct_count": 290327,
+      "is_unique": false,
+      "min": "2021-01-01T14:39:02",
+      "max": "2021-05-05T15:36:09",
+      "top_values": null,
+      "examples": [
+        "2021-01-02T18:31:15",
+        "2021-01-01T14:39:05",
+        "2021-01-01T14:39:02"
+      ],
+      "unparsed_count": 0
+    },
+    "order_moment_delivering": {
+      "dtype": "datetime",
+      "provenance": "ORIGINAL",
+      "unit": "datetime",
+      "description": "Time the delivery started. Used as start_ts in delivery_features when present.",
+      "null_count": 25316,
+      "distinct_count": 328727,
+      "is_unique": false,
+      "min": "2021-01-01T14:42:08",
+      "max": "2021-05-05T16:20:59",
+      "top_values": null,
+      "examples": [
+        "2021-01-02T18:35:49",
+        "2021-01-01T14:49:18",
+        "2021-01-01T14:42:08"
+      ],
+      "unparsed_count": 0
+    },
+    "order_moment_delivered": {
+      "dtype": "datetime",
+      "provenance": "ORIGINAL",
+      "unit": "datetime",
+      "description": "Time the order was delivered.",
+      "null_count": 349398,
+      "distinct_count": 19523,
+      "is_unique": false,
+      "min": "2021-01-01T15:56:45",
+      "max": "2021-05-07T23:03:05",
+      "top_values": null,
+      "examples": [
+        "2021-01-01T16:22:19",
+        "2021-01-01T15:56:45",
+        "2021-01-01T18:01:30"
+      ],
+      "unparsed_count": 0
+    },
+    "order_moment_finished": {
+      "dtype": "datetime",
+      "provenance": "ORIGINAL",
+      "unit": "datetime",
+      "description": "Time the order was finished in the system.",
+      "null_count": 15599,
+      "distinct_count": 336815,
+      "is_unique": false,
+      "min": "2021-01-01T14:50:20",
+      "max": "2021-05-07T23:10:17",
+      "top_values": null,
+      "examples": [
+        "2021-01-02T18:57:34",
+        "2021-01-01T16:12:36",
+        "2021-01-01T15:31:54"
+      ],
+      "unparsed_count": 0
+    },
+    "order_metric_collected_time": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": "minutes (assumed)",
+      "description": "Source stage metric for collection time. Definition not in this repository.",
+      "null_count": 51492,
+      "distinct_count": 2590,
+      "is_unique": false,
+      "min": -1.47,
+      "max": 2050.4,
+      "top_values": null,
+      "examples": [
+        6.63,
+        0.27,
+        7.03
+      ]
+    },
+    "order_metric_paused_time": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": "minutes (assumed)",
+      "description": "Source stage metric for paused time. Definition not in this repository.",
+      "null_count": 71405,
+      "distinct_count": 7653,
+      "is_unique": false,
+      "min": -2728.35,
+      "max": 11712.28,
+      "top_values": null,
+      "examples": [
+        4.55,
+        10.22,
+        3.1
+      ]
+    },
+    "order_metric_production_time": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": "minutes (assumed)",
+      "description": "Source stage metric for production time. Definition not in this repository.",
+      "null_count": 25107,
+      "distinct_count": 14918,
+      "is_unique": false,
+      "min": 0.0,
+      "max": 85662.03,
+      "top_values": null,
+      "examples": [
+        2391.25,
+        26.07,
+        14.62
+      ]
+    },
+    "order_metric_walking_time": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": "minutes (assumed)",
+      "description": "Source stage metric for walking time. Definition not in this repository.",
+      "null_count": 74056,
+      "distinct_count": 3107,
+      "is_unique": false,
+      "min": -1.42,
+      "max": 2735.52,
+      "top_values": null,
+      "examples": [
+        7.17,
+        0.83,
+        9.57
+      ]
+    },
+    "order_metric_expediton_speed_time": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": "minutes (assumed)",
+      "description": "Source stage metric for expedition speed time (spelling as in the source). Definition not in this repository.",
+      "null_count": 34582,
+      "distinct_count": 13259,
+      "is_unique": false,
+      "min": -0.82,
+      "max": 11718.2,
+      "top_values": null,
+      "examples": [
+        11.72,
+        11.05,
+        12.67
+      ]
+    },
+    "order_metric_transit_time": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": "minutes (assumed)",
+      "description": "Source transit metric. The pipeline uses it as duration_min for each delivery.",
+      "null_count": 25857,
+      "distinct_count": 12594,
+      "is_unique": false,
+      "min": -4.1,
+      "max": 154261.1,
+      "top_values": null,
+      "examples": [
+        21.75,
+        83.3,
+        49.78
+      ]
+    },
+    "order_metric_cycle_time": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": "minutes (assumed)",
+      "description": "Source metric for the full order cycle. Definition not in this repository.",
+      "null_count": 15619,
+      "distinct_count": 27544,
+      "is_unique": false,
+      "min": 0.33,
+      "max": 154277.32,
+      "top_values": null,
+      "examples": [
+        2424.72,
+        120.42,
+        77.05
+      ]
+    }
+  },
+  "provenance_labels": {
+    "ORIGINAL": "Copied from an original CSV with no change to the value.",
+    "DERIVED": "Computed deterministically from original values (mapping, join, sum, quantile, flag).",
+    "IMPUTED": "An original value was missing or invalid and was replaced by a sample from an empirical distribution (seed 42).",
+    "SYNTHETIC": "Produced with randomness or templates. Not an observation."
+  }
+}

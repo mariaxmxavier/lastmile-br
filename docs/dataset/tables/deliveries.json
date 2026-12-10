@@ -1,0 +1,126 @@
+{
+  "table": "deliveries",
+  "layer": "processed",
+  "file": "data/processed/deliveries.csv",
+  "description": "Deliveries as recorded by the source system. This is an unchanged copy of the original file and the base of every synthetic table.",
+  "grain": "One row per delivery.",
+  "row_count": 378843,
+  "primary_key": [
+    "delivery_id"
+  ],
+  "primary_key_unique": true,
+  "foreign_keys": {
+    "delivery_order_id": "orders.delivery_order_id",
+    "driver_id": "drivers.driver_id"
+  },
+  "notes": [
+    "delivery_order_id repeats in this table; it is unique in orders. Each order can have several delivery rows.",
+    "driver_id is empty when no courier is assigned. In delivery_features, driver_modal is then a sampled value."
+  ],
+  "columns": {
+    "delivery_id": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Delivery identifier. Unique. Keys delivery_details, gps_events, chat_messages and delivery_features.",
+      "null_count": 0,
+      "distinct_count": 378843,
+      "is_unique": true,
+      "min": 2174658,
+      "max": 3144739,
+      "top_values": null,
+      "examples": [
+        2174658,
+        2174660,
+        2174661
+      ]
+    },
+    "delivery_order_id": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Order identifier. Joins to orders.delivery_order_id.",
+      "null_count": 0,
+      "distinct_count": 358654,
+      "is_unique": false,
+      "min": 68409030,
+      "max": 93139817,
+      "top_values": null,
+      "examples": [
+        68413340,
+        68414309,
+        68416230
+      ]
+    },
+    "driver_id": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Courier identifier. Empty when no courier was assigned. Joins to drivers.driver_id.",
+      "null_count": 15886,
+      "distinct_count": 4583,
+      "is_unique": false,
+      "min": 133.0,
+      "max": 66459.0,
+      "top_values": null,
+      "examples": [
+        8378.0,
+        2473.0,
+        7615.0
+      ]
+    },
+    "delivery_distance_meters": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": "meters",
+      "description": "Distance from the source system, unchanged. Invalid values are imputed only in delivery_features (see distance_source there).",
+      "null_count": 73,
+      "distinct_count": 16477,
+      "is_unique": false,
+      "min": 0.0,
+      "max": 7251291.0,
+      "top_values": null,
+      "examples": [
+        5199.0,
+        410.0,
+        3784.0
+      ]
+    },
+    "delivery_status": {
+      "dtype": "str",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Delivery outcome from the source: DELIVERED, CANCELLED or DELIVERING.",
+      "null_count": 0,
+      "distinct_count": 3,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "DELIVERED",
+          "count": 371367
+        },
+        {
+          "value": "CANCELLED",
+          "count": 7253
+        },
+        {
+          "value": "DELIVERING",
+          "count": 223
+        }
+      ],
+      "examples": [
+        "DELIVERED",
+        "CANCELLED",
+        "DELIVERING"
+      ]
+    }
+  },
+  "provenance_labels": {
+    "ORIGINAL": "Copied from an original CSV with no change to the value.",
+    "DERIVED": "Computed deterministically from original values (mapping, join, sum, quantile, flag).",
+    "IMPUTED": "An original value was missing or invalid and was replaced by a sample from an empirical distribution (seed 42).",
+    "SYNTHETIC": "Produced with randomness or templates. Not an observation."
+  }
+}

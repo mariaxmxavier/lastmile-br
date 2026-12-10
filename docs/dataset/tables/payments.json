@@ -1,0 +1,162 @@
+{
+  "table": "payments",
+  "layer": "processed",
+  "file": "data/processed/payments.csv",
+  "description": "Payments made for orders. This is an unchanged copy of the original file.",
+  "grain": "One row per payment. An order can have several payments.",
+  "row_count": 400834,
+  "primary_key": [
+    "payment_id"
+  ],
+  "primary_key_unique": true,
+  "foreign_keys": {
+    "payment_order_id": "orders.payment_order_id"
+  },
+  "notes": [
+    "payment_order_id repeats: one order can have several payment rows."
+  ],
+  "columns": {
+    "payment_id": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Payment identifier. Unique.",
+      "null_count": 0,
+      "distinct_count": 400834,
+      "is_unique": true,
+      "min": 4427917,
+      "max": 5540806,
+      "top_values": null,
+      "examples": [
+        4427917,
+        4427918,
+        4427941
+      ]
+    },
+    "payment_order_id": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Order the payment belongs to. Joins to orders.payment_order_id.",
+      "null_count": 0,
+      "distinct_count": 350334,
+      "is_unique": false,
+      "min": 68410055,
+      "max": 93139817,
+      "top_values": null,
+      "examples": [
+        68410055,
+        68412721,
+        68413340
+      ]
+    },
+    "payment_amount": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": "BRL (assumed)",
+      "description": "Payment amount.",
+      "null_count": 0,
+      "distinct_count": 20306,
+      "is_unique": false,
+      "min": 0.0,
+      "max": 100000.11,
+      "top_values": null,
+      "examples": [
+        118.44,
+        394.81,
+        206.95
+      ]
+    },
+    "payment_fee": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": "BRL (assumed)",
+      "description": "Fee on the payment.",
+      "null_count": 175,
+      "distinct_count": 2271,
+      "is_unique": false,
+      "min": 0.0,
+      "max": 2000.0,
+      "top_values": null,
+      "examples": [
+        0.0,
+        7.9,
+        5.59
+      ]
+    },
+    "payment_method": {
+      "dtype": "str",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Payment method from the source, for example ONLINE, VOUCHER or DEBIT.",
+      "null_count": 0,
+      "distinct_count": 15,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "ONLINE",
+          "count": 312377
+        },
+        {
+          "value": "VOUCHER",
+          "count": 48570
+        },
+        {
+          "value": "DEBIT",
+          "count": 12347
+        },
+        {
+          "value": "MEAL_BENEFIT",
+          "count": 6687
+        },
+        {
+          "value": "STORE_DIRECT_PAYMENT",
+          "count": 6574
+        }
+      ],
+      "examples": [
+        "VOUCHER",
+        "ONLINE",
+        "DEBIT"
+      ]
+    },
+    "payment_status": {
+      "dtype": "str",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Payment status from the source: PAID, CHARGEBACK or AWAITING.",
+      "null_count": 0,
+      "distinct_count": 3,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "PAID",
+          "count": 400381
+        },
+        {
+          "value": "CHARGEBACK",
+          "count": 438
+        },
+        {
+          "value": "AWAITING",
+          "count": 15
+        }
+      ],
+      "examples": [
+        "PAID",
+        "CHARGEBACK",
+        "AWAITING"
+      ]
+    }
+  },
+  "provenance_labels": {
+    "ORIGINAL": "Copied from an original CSV with no change to the value.",
+    "DERIVED": "Computed deterministically from original values (mapping, join, sum, quantile, flag).",
+    "IMPUTED": "An original value was missing or invalid and was replaced by a sample from an empirical distribution (seed 42).",
+    "SYNTHETIC": "Produced with randomness or templates. Not an observation."
+  }
+}

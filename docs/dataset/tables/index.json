@@ -1,0 +1,178 @@
+{
+  "generated_by": "pipelines/brazil_delivery/catalog.py",
+  "provenance_labels": {
+    "ORIGINAL": "Copied from an original CSV with no change to the value.",
+    "DERIVED": "Computed deterministically from original values (mapping, join, sum, quantile, flag).",
+    "IMPUTED": "An original value was missing or invalid and was replaced by a sample from an empirical distribution (seed 42).",
+    "SYNTHETIC": "Produced with randomness or templates. Not an observation."
+  },
+  "tables": [
+    {
+      "table": "channels",
+      "layer": "processed",
+      "row_count": 40,
+      "grain": "One row per channel.",
+      "primary_key": [
+        "channel_id"
+      ],
+      "file": "data/processed/channels.csv",
+      "catalog_json": "docs/dataset/tables/channels.json",
+      "catalog_md": "docs/dataset/tables/channels.md"
+    },
+    {
+      "table": "deliveries",
+      "layer": "processed",
+      "row_count": 378843,
+      "grain": "One row per delivery.",
+      "primary_key": [
+        "delivery_id"
+      ],
+      "file": "data/processed/deliveries.csv",
+      "catalog_json": "docs/dataset/tables/deliveries.json",
+      "catalog_md": "docs/dataset/tables/deliveries.md"
+    },
+    {
+      "table": "drivers",
+      "layer": "processed",
+      "row_count": 4824,
+      "grain": "One row per courier.",
+      "primary_key": [
+        "driver_id"
+      ],
+      "file": "data/processed/drivers.csv",
+      "catalog_json": "docs/dataset/tables/drivers.json",
+      "catalog_md": "docs/dataset/tables/drivers.md"
+    },
+    {
+      "table": "orders",
+      "layer": "processed",
+      "row_count": 368999,
+      "grain": "One row per order.",
+      "primary_key": [
+        "order_id"
+      ],
+      "file": "data/processed/orders.csv",
+      "catalog_json": "docs/dataset/tables/orders.json",
+      "catalog_md": "docs/dataset/tables/orders.md"
+    },
+    {
+      "table": "payments",
+      "layer": "processed",
+      "row_count": 400834,
+      "grain": "One row per payment. An order can have several payments.",
+      "primary_key": [
+        "payment_id"
+      ],
+      "file": "data/processed/payments.csv",
+      "catalog_json": "docs/dataset/tables/payments.json",
+      "catalog_md": "docs/dataset/tables/payments.md"
+    },
+    {
+      "table": "stores",
+      "layer": "processed",
+      "row_count": 951,
+      "grain": "One row per store.",
+      "primary_key": [
+        "store_id"
+      ],
+      "file": "data/processed/stores.csv",
+      "catalog_json": "docs/dataset/tables/stores.json",
+      "catalog_md": "docs/dataset/tables/stores.md"
+    },
+    {
+      "table": "delivery_details",
+      "layer": "synthetic",
+      "row_count": 378843,
+      "grain": "One row per delivery (1:1 with deliveries).",
+      "primary_key": [
+        "delivery_id"
+      ],
+      "file": "data/synthetic/delivery_details.csv",
+      "catalog_json": "docs/dataset/tables/delivery_details.json",
+      "catalog_md": "docs/dataset/tables/delivery_details.md"
+    },
+    {
+      "table": "gps_events",
+      "layer": "synthetic",
+      "row_count": 757686,
+      "grain": "Two rows per delivery: DEPARTURE, then ARRIVAL or STOPPED.",
+      "primary_key": [
+        "event_id"
+      ],
+      "file": "data/synthetic/gps_events.csv",
+      "catalog_json": "docs/dataset/tables/gps_events.json",
+      "catalog_md": "docs/dataset/tables/gps_events.md"
+    },
+    {
+      "table": "chat_messages",
+      "layer": "synthetic",
+      "row_count": 378843,
+      "grain": "One row per conversation. Each delivery has one conversation (1:1 with deliveries).",
+      "primary_key": [
+        "conversation_id"
+      ],
+      "file": "data/synthetic/chat_messages.csv",
+      "catalog_json": "docs/dataset/tables/chat_messages.json",
+      "catalog_md": "docs/dataset/tables/chat_messages.md"
+    },
+    {
+      "table": "delivery_features",
+      "layer": "synthetic",
+      "row_count": 378843,
+      "grain": "One row per delivery (1:1 with deliveries).",
+      "primary_key": [
+        "delivery_id"
+      ],
+      "file": "data/synthetic/delivery_features.csv",
+      "catalog_json": "docs/dataset/tables/delivery_features.json",
+      "catalog_md": "docs/dataset/tables/delivery_features.md"
+    }
+  ],
+  "relations": [
+    {
+      "from": "deliveries.delivery_order_id",
+      "to": "orders.delivery_order_id",
+      "cardinality": "many-to-one"
+    },
+    {
+      "from": "deliveries.driver_id",
+      "to": "drivers.driver_id",
+      "cardinality": "many-to-one"
+    },
+    {
+      "from": "orders.store_id",
+      "to": "stores.store_id",
+      "cardinality": "many-to-one"
+    },
+    {
+      "from": "orders.channel_id",
+      "to": "channels.channel_id",
+      "cardinality": "many-to-one"
+    },
+    {
+      "from": "payments.payment_order_id",
+      "to": "orders.payment_order_id",
+      "cardinality": "many-to-one"
+    },
+    {
+      "from": "delivery_details.delivery_id",
+      "to": "deliveries.delivery_id",
+      "cardinality": "one-to-one"
+    },
+    {
+      "from": "gps_events.delivery_id",
+      "to": "deliveries.delivery_id",
+      "cardinality": "many-to-one"
+    },
+    {
+      "from": "chat_messages.delivery_id",
+      "to": "deliveries.delivery_id",
+      "cardinality": "one-to-one"
+    },
+    {
+      "from": "delivery_features.delivery_id",
+      "to": "deliveries.delivery_id",
+      "cardinality": "one-to-one"
+    }
+  ]
+}

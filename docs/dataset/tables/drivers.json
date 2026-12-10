@@ -1,0 +1,122 @@
+{
+  "table": "drivers",
+  "layer": "processed",
+  "file": "data/processed/drivers.csv",
+  "description": "Couriers with the lowercase vehicle category used by the pipeline. The category is an empirical rule, not a measured vehicle type.",
+  "grain": "One row per courier.",
+  "row_count": 4824,
+  "primary_key": [
+    "driver_id"
+  ],
+  "primary_key_unique": true,
+  "foreign_keys": {},
+  "notes": [
+    "driver_modal electric_bike is set by a speed rule: a BIKER whose median delivery speed is above the 75th percentile of BIKER medians.",
+    "Couriers with no observed delivery keep the direct mapping and are labelled ORIGINAL."
+  ],
+  "columns": {
+    "driver_id": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Courier identifier. Unique. Referenced by deliveries.driver_id.",
+      "null_count": 0,
+      "distinct_count": 4824,
+      "is_unique": true,
+      "min": 133,
+      "max": 66494,
+      "top_values": null,
+      "examples": [
+        133,
+        138,
+        140
+      ]
+    },
+    "driver_modal": {
+      "dtype": "str",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "Lowercase category: motoboy (from MOTOBOY), bike (from BIKER), or electric_bike (BIKER with the speed rule).",
+      "null_count": 0,
+      "distinct_count": 3,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "motoboy",
+          "count": 3222
+        },
+        {
+          "value": "bike",
+          "count": 1207
+        },
+        {
+          "value": "electric_bike",
+          "count": 395
+        }
+      ],
+      "examples": [
+        "motoboy",
+        "bike",
+        "electric_bike"
+      ]
+    },
+    "driver_type": {
+      "dtype": "str",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Driver type from the source, for example LOGISTIC OPERATOR or FREELANCE.",
+      "null_count": 0,
+      "distinct_count": 2,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "FREELANCE",
+          "count": 3939
+        },
+        {
+          "value": "LOGISTIC OPERATOR",
+          "count": 885
+        }
+      ],
+      "examples": [
+        "LOGISTIC OPERATOR",
+        "FREELANCE"
+      ]
+    },
+    "modal_source": {
+      "dtype": "str",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "Rule that produced driver_modal: ORIGINAL (direct mapping) or DERIVED_SPEED (electric_bike speed rule).",
+      "null_count": 0,
+      "distinct_count": 2,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "ORIGINAL",
+          "count": 4429
+        },
+        {
+          "value": "DERIVED_SPEED",
+          "count": 395
+        }
+      ],
+      "examples": [
+        "ORIGINAL",
+        "DERIVED_SPEED"
+      ]
+    }
+  },
+  "provenance_labels": {
+    "ORIGINAL": "Copied from an original CSV with no change to the value.",
+    "DERIVED": "Computed deterministically from original values (mapping, join, sum, quantile, flag).",
+    "IMPUTED": "An original value was missing or invalid and was replaced by a sample from an empirical distribution (seed 42).",
+    "SYNTHETIC": "Produced with randomness or templates. Not an observation."
+  }
+}

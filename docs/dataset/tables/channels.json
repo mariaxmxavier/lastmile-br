@@ -1,0 +1,98 @@
+{
+  "table": "channels",
+  "layer": "processed",
+  "file": "data/processed/channels.csv",
+  "description": "Sales channels of the marketplace. The source channel name is kept in original_channel_name; channel_name and channel_type are constants in this published copy.",
+  "grain": "One row per channel.",
+  "row_count": 40,
+  "primary_key": [
+    "channel_id"
+  ],
+  "primary_key_unique": true,
+  "foreign_keys": {},
+  "notes": [
+    "channel_name is the constant IFOOD APP for every row. The source name is only in original_channel_name."
+  ],
+  "columns": {
+    "channel_id": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Channel identifier from the source channels table. Referenced by orders.channel_id.",
+      "null_count": 0,
+      "distinct_count": 40,
+      "is_unique": true,
+      "min": 1,
+      "max": 49,
+      "top_values": null,
+      "examples": [
+        1,
+        2,
+        3
+      ]
+    },
+    "channel_name": {
+      "dtype": "str",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "Constant IFOOD APP for every row.",
+      "null_count": 0,
+      "distinct_count": 1,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "IFOOD APP",
+          "count": 40
+        }
+      ],
+      "examples": [
+        "IFOOD APP"
+      ]
+    },
+    "channel_type": {
+      "dtype": "str",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "Constant MARKETPLACE for every row.",
+      "null_count": 0,
+      "distinct_count": 1,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "MARKETPLACE",
+          "count": 40
+        }
+      ],
+      "examples": [
+        "MARKETPLACE"
+      ]
+    },
+    "original_channel_name": {
+      "dtype": "str",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Channel name as in the source channels.csv (for example OTHER PLACE, PHONE PLACE).",
+      "null_count": 0,
+      "distinct_count": 40,
+      "is_unique": true,
+      "min": null,
+      "max": null,
+      "top_values": null,
+      "examples": [
+        "OTHER PLACE",
+        "PHONE PLACE",
+        "WHATS PLACE"
+      ]
+    }
+  },
+  "provenance_labels": {
+    "ORIGINAL": "Copied from an original CSV with no change to the value.",
+    "DERIVED": "Computed deterministically from original values (mapping, join, sum, quantile, flag).",
+    "IMPUTED": "An original value was missing or invalid and was replaced by a sample from an empirical distribution (seed 42).",
+    "SYNTHETIC": "Produced with randomness or templates. Not an observation."
+  }
+}

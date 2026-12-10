@@ -1,0 +1,385 @@
+{
+  "table": "delivery_features",
+  "layer": "synthetic",
+  "file": "data/synthetic/delivery_features.csv",
+  "description": "Per-delivery analysis features: courier category, start time, duration, distance, speed, anomaly flag, scenario and the source labels that say which values were imputed.",
+  "grain": "One row per delivery (1:1 with deliveries).",
+  "row_count": 378843,
+  "primary_key": [
+    "delivery_id"
+  ],
+  "primary_key_unique": true,
+  "foreign_keys": {
+    "delivery_id": "deliveries.delivery_id"
+  },
+  "notes": [
+    "driver_modal and category hold the same value. For deliveries with empty driver_id the value is sampled from the store's modal mix (IMPUTED). The modal_source flag is not exported to this file; see drivers.modal_source.",
+    "anomaly_flag precedence: IMPLAUSIBLE_SPEED is checked before LONG_DURATION in the code. Anomaly flags apply only to rows with original duration and distance.",
+    "scenario precedence: FAILED, then ANOMALOUS, then AMBIGUOUS, then SUCCESS. AMBIGUOUS is a SUCCESS row whose gps_offset_m is above the category P75."
+  ],
+  "columns": {
+    "delivery_id": {
+      "dtype": "int64",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "Delivery identifier from deliveries. Unique in this table.",
+      "null_count": 0,
+      "distinct_count": 378843,
+      "is_unique": true,
+      "min": 2174658,
+      "max": 3144739,
+      "top_values": null,
+      "examples": [
+        2174658,
+        2174660,
+        2174661
+      ]
+    },
+    "driver_modal": {
+      "dtype": "str",
+      "provenance": "DERIVED|IMPUTED",
+      "unit": null,
+      "description": "Courier category (motoboy, bike, electric_bike). IMPUTED when driver_id is empty.",
+      "null_count": 0,
+      "distinct_count": 3,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "motoboy",
+          "count": 278004
+        },
+        {
+          "value": "bike",
+          "count": 81401
+        },
+        {
+          "value": "electric_bike",
+          "count": 19438
+        }
+      ],
+      "examples": [
+        "motoboy",
+        "bike",
+        "electric_bike"
+      ]
+    },
+    "category": {
+      "dtype": "str",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "Same value as driver_modal. Category key used by the profiles.",
+      "null_count": 0,
+      "distinct_count": 3,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "motoboy",
+          "count": 278004
+        },
+        {
+          "value": "bike",
+          "count": 81401
+        },
+        {
+          "value": "electric_bike",
+          "count": 19438
+        }
+      ],
+      "examples": [
+        "motoboy",
+        "bike",
+        "electric_bike"
+      ]
+    },
+    "duration_min": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL|IMPUTED",
+      "unit": "minutes",
+      "description": "order_metric_transit_time (ORIGINAL), or a value sampled from the category when missing or <= 0 (IMPUTED). See duration_source.",
+      "null_count": 0,
+      "distinct_count": 12562,
+      "is_unique": false,
+      "min": 0.02,
+      "max": 154261.1,
+      "top_values": null,
+      "examples": [
+        49.78,
+        6.73,
+        9.52
+      ]
+    },
+    "duration_source": {
+      "dtype": "str",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "ORIGINAL when duration_min came from the source, IMPUTED otherwise.",
+      "null_count": 0,
+      "distinct_count": 2,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "ORIGINAL",
+          "count": 360921
+        },
+        {
+          "value": "IMPUTED",
+          "count": 17922
+        }
+      ],
+      "examples": [
+        "ORIGINAL",
+        "IMPUTED"
+      ]
+    },
+    "start_ts": {
+      "dtype": "datetime",
+      "provenance": "ORIGINAL|IMPUTED",
+      "unit": "datetime (local, ISO 8601)",
+      "description": "order_moment_delivering (ORIGINAL), or order_moment_created plus the category median lag (IMPUTED). See start_ts_source.",
+      "null_count": 0,
+      "distinct_count": 342792,
+      "is_unique": false,
+      "min": "2021-01-01T02:19:54",
+      "max": "2021-05-05T16:20:59",
+      "top_values": null,
+      "examples": [
+        "2021-01-01T14:42:08",
+        "2021-01-01T14:43:36",
+        "2021-01-01T14:48:05"
+      ],
+      "unparsed_count": 0
+    },
+    "start_ts_source": {
+      "dtype": "str",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "ORIGINAL when start_ts came from order_moment_delivering, IMPUTED otherwise.",
+      "null_count": 0,
+      "distinct_count": 2,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "ORIGINAL",
+          "count": 362957
+        },
+        {
+          "value": "IMPUTED",
+          "count": 15886
+        }
+      ],
+      "examples": [
+        "ORIGINAL",
+        "IMPUTED"
+      ]
+    },
+    "distance_source": {
+      "dtype": "str",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "ORIGINAL when delivery_distance_meters was valid, IMPUTED when it was <= 0 or above the category P99.",
+      "null_count": 0,
+      "distinct_count": 2,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "ORIGINAL",
+          "count": 374973
+        },
+        {
+          "value": "IMPUTED",
+          "count": 3870
+        }
+      ],
+      "examples": [
+        "ORIGINAL",
+        "IMPUTED"
+      ]
+    },
+    "delivery_distance_meters": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL|IMPUTED",
+      "unit": "meters",
+      "description": "Source distance (ORIGINAL), or a value sampled from the category P5-P95 band (IMPUTED). See distance_source.",
+      "null_count": 0,
+      "distinct_count": 14577,
+      "is_unique": false,
+      "min": 3.0,
+      "max": 20995.0,
+      "top_values": null,
+      "examples": [
+        5199.0,
+        410.0,
+        3784.0
+      ]
+    },
+    "delivery_hour": {
+      "dtype": "int64",
+      "provenance": "DERIVED",
+      "unit": "hour (0-23)",
+      "description": "Hour of start_ts.",
+      "null_count": 0,
+      "distinct_count": 24,
+      "is_unique": false,
+      "min": 0,
+      "max": 23,
+      "top_values": null,
+      "examples": [
+        14,
+        15,
+        16
+      ]
+    },
+    "speed_kmh": {
+      "dtype": "float64",
+      "provenance": "DERIVED",
+      "unit": "km/h",
+      "description": "delivery_distance_meters divided by duration_min, in km/h.",
+      "null_count": 0,
+      "distinct_count": 339729,
+      "is_unique": false,
+      "min": 0.000551005597659396,
+      "max": 60990.0,
+      "top_values": null,
+      "examples": [
+        6.266372036962635,
+        3.655274888558692,
+        23.84873949579832
+      ]
+    },
+    "anomaly_flag": {
+      "dtype": "str",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "NONE; LONG_DURATION (duration above the category P95); or IMPLAUSIBLE_SPEED (speed above the category P99).",
+      "null_count": 0,
+      "distinct_count": 3,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "NONE",
+          "count": 357315
+        },
+        {
+          "value": "LONG_DURATION",
+          "count": 17938
+        },
+        {
+          "value": "IMPLAUSIBLE_SPEED",
+          "count": 3590
+        }
+      ],
+      "examples": [
+        "NONE",
+        "LONG_DURATION",
+        "IMPLAUSIBLE_SPEED"
+      ]
+    },
+    "scenario": {
+      "dtype": "str",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "FAILED, ANOMALOUS, AMBIGUOUS or SUCCESS. Precedence as described in notes.",
+      "null_count": 0,
+      "distinct_count": 4,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "SUCCESS",
+          "count": 261024
+        },
+        {
+          "value": "AMBIGUOUS",
+          "count": 86804
+        },
+        {
+          "value": "ANOMALOUS",
+          "count": 21038
+        },
+        {
+          "value": "FAILED",
+          "count": 9977
+        }
+      ],
+      "examples": [
+        "SUCCESS",
+        "ANOMALOUS",
+        "AMBIGUOUS"
+      ]
+    },
+    "duration_stratum": {
+      "dtype": "str",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "Quintile of duration_min over all rows, Q1 (shortest) to Q5 (longest).",
+      "null_count": 0,
+      "distinct_count": 5,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "Q5",
+          "count": 75769
+        },
+        {
+          "value": "Q1",
+          "count": 75769
+        },
+        {
+          "value": "Q3",
+          "count": 75769
+        },
+        {
+          "value": "Q2",
+          "count": 75768
+        },
+        {
+          "value": "Q4",
+          "count": 75768
+        }
+      ],
+      "examples": [
+        "Q5",
+        "Q1",
+        "Q2"
+      ]
+    },
+    "gps_offset_m": {
+      "dtype": "float64",
+      "provenance": "SYNTHETIC",
+      "unit": "meters",
+      "description": "Simulated distance between the destination and the arrival point (Gaussian, SD 15 m by default, scaled by category).",
+      "null_count": 0,
+      "distinct_count": 378843,
+      "is_unique": true,
+      "min": 0.03530246586180658,
+      "max": 74.70798901783127,
+      "top_values": null,
+      "examples": [
+        22.57278004775091,
+        13.922817850422394,
+        18.355725766386936
+      ]
+    }
+  },
+  "provenance_labels": {
+    "ORIGINAL": "Copied from an original CSV with no change to the value.",
+    "DERIVED": "Computed deterministically from original values (mapping, join, sum, quantile, flag).",
+    "IMPUTED": "An original value was missing or invalid and was replaced by a sample from an empirical distribution (seed 42).",
+    "SYNTHETIC": "Produced with randomness or templates. Not an observation."
+  }
+}

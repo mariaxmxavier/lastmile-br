@@ -33,7 +33,7 @@ from rich.progress import (
 )
 from rich.table import Table
 
-from . import checks, features, geo, io_data, reactv_tools, text_gen
+from . import catalog, checks, features, geo, io_data, reactv_tools, text_gen
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TOTAL_STAGES = 12
@@ -866,6 +866,9 @@ def main(argv=None) -> int:
         ]
         summary_rows += [(f"modal {m}", int(n)) for m, n in modal_counts.items()]
         prog.console.print(_table("Integrity summary", ["Metric", "Value"], summary_rows))
+        catalog_dir = REPO_ROOT / "docs" / "dataset" / "tables"
+        catalog_files = catalog.build_catalog(processed, out, catalog_dir)
+        prog.console.print(f"data catalog: {len(catalog_files)} files -> {catalog_dir}")
         _done(prog, tid)
 
     if failed:

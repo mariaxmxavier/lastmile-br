@@ -183,7 +183,7 @@ No `hubs.csv` is published. The hub columns are folded into `stores.csv`.
 - Keys that repeat, and so give many-to-one or many-to-many joins:
   - `deliveries.delivery_order_id`: 358,654 distinct values over 378,843 rows.
   - `payments.payment_order_id`: 350,334 distinct values over 400,834 rows.
-  - `stores.store_id`: 951 distinct values over 1,275 rows.
+  - `stores.store_id`: unique (951 stores).
 
 ## Diagrams
 
@@ -194,6 +194,12 @@ shows key and join columns only, and the lineage diagram shows the main stages o
   [`er_diagram.svg`](er_diagram.svg).
 - **Lineage flowchart** from original to processed, features and imputation, profiles, and synthetic
   tables, with provenance labels: [`lineage.mmd`](lineage.mmd), rendered as [`lineage.svg`](lineage.svg).
+
+## Data catalog
+
+For people and agents: one Markdown and one JSON file per published table, with keys, joins, column
+provenance and computed column statistics. Start at [`tables/index.md`](tables/index.md). Regenerate
+with `python -m pipelines.brazil_delivery.catalog`. The pipeline also rebuilds it as its last stage.
 
 ## Examples notebook
 

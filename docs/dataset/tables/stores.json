@@ -1,0 +1,249 @@
+{
+  "table": "stores",
+  "layer": "processed",
+  "file": "data/processed/stores.csv",
+  "description": "Stores with segment, coordinates and the city and state of their hub. Coordinates come from the store, or from its hub when the store has none.",
+  "grain": "One row per store.",
+  "row_count": 951,
+  "primary_key": [
+    "store_id"
+  ],
+  "primary_key_unique": true,
+  "foreign_keys": {},
+  "notes": [
+    "hubs.csv is not published. store_city and store_state come from each store's hub.",
+    "coord_source HUB_FILL marks rows whose coordinates were copied from the hub."
+  ],
+  "columns": {
+    "store_id": {
+      "dtype": "int64",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Store identifier. Unique. Referenced by orders.store_id.",
+      "null_count": 0,
+      "distinct_count": 951,
+      "is_unique": true,
+      "min": 3,
+      "max": 4679,
+      "top_values": null,
+      "examples": [
+        3,
+        6,
+        8
+      ]
+    },
+    "store_name": {
+      "dtype": "str",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Store name from the source. Some names have trailing spaces.",
+      "null_count": 0,
+      "distinct_count": 480,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": null,
+      "examples": [
+        "CUMIURI",
+        "PIMGUCIS DA VIVA ",
+        "RASMUR S "
+      ]
+    },
+    "store_segment": {
+      "dtype": "str",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "Store segment from the source, for example FOOD or GOOD.",
+      "null_count": 0,
+      "distinct_count": 2,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "GOOD",
+          "count": 567
+        },
+        {
+          "value": "FOOD",
+          "count": 384
+        }
+      ],
+      "examples": [
+        "FOOD",
+        "GOOD"
+      ]
+    },
+    "store_plan_price": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL",
+      "unit": "BRL (assumed)",
+      "description": "Plan price of the store from the source.",
+      "null_count": 115,
+      "distinct_count": 10,
+      "is_unique": false,
+      "min": 0.0,
+      "max": 49.9,
+      "top_values": [
+        {
+          "value": 29.0,
+          "count": 252
+        },
+        {
+          "value": 29.9,
+          "count": 177
+        },
+        {
+          "value": 49.0,
+          "count": 173
+        },
+        {
+          "value": 49.9,
+          "count": 159
+        },
+        {
+          "value": 0.0,
+          "count": 62
+        }
+      ],
+      "examples": [
+        0.0,
+        49.0,
+        49.9
+      ]
+    },
+    "store_latitude": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL|DERIVED",
+      "unit": "degrees (WGS84)",
+      "description": "Store latitude. For coord_source HUB_FILL rows it is the hub latitude (DERIVED).",
+      "null_count": 0,
+      "distinct_count": 97,
+      "is_unique": false,
+      "min": -30.085743,
+      "max": -19.8753564,
+      "top_values": null,
+      "examples": [
+        -30.0474148,
+        -30.0374149,
+        -22.921475
+      ]
+    },
+    "store_longitude": {
+      "dtype": "float64",
+      "provenance": "ORIGINAL|DERIVED",
+      "unit": "degrees (WGS84)",
+      "description": "Store longitude. For coord_source HUB_FILL rows it is the hub longitude (DERIVED).",
+      "null_count": 0,
+      "distinct_count": 91,
+      "is_unique": false,
+      "min": -51.245997,
+      "max": -43.176536,
+      "top_values": null,
+      "examples": [
+        -51.21351,
+        -51.20352,
+        -43.234822
+      ]
+    },
+    "store_city": {
+      "dtype": "str",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "City of the store's hub (from hubs.csv).",
+      "null_count": 0,
+      "distinct_count": 4,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "SÃO PAULO",
+          "count": 460
+        },
+        {
+          "value": "RIO DE JANEIRO",
+          "count": 326
+        },
+        {
+          "value": "CURITIBA",
+          "count": 117
+        },
+        {
+          "value": "PORTO ALEGRE",
+          "count": 48
+        }
+      ],
+      "examples": [
+        "PORTO ALEGRE",
+        "RIO DE JANEIRO",
+        "SÃO PAULO"
+      ]
+    },
+    "store_state": {
+      "dtype": "str",
+      "provenance": "ORIGINAL",
+      "unit": null,
+      "description": "State of the store's hub (from hubs.csv).",
+      "null_count": 0,
+      "distinct_count": 4,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "SP",
+          "count": 460
+        },
+        {
+          "value": "RJ",
+          "count": 326
+        },
+        {
+          "value": "PR",
+          "count": 117
+        },
+        {
+          "value": "RS",
+          "count": 48
+        }
+      ],
+      "examples": [
+        "RS",
+        "RJ",
+        "SP"
+      ]
+    },
+    "coord_source": {
+      "dtype": "str",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "ORIGINAL when the store had coordinates; HUB_FILL when they were taken from its hub.",
+      "null_count": 0,
+      "distinct_count": 2,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "ORIGINAL",
+          "count": 935
+        },
+        {
+          "value": "HUB_FILL",
+          "count": 16
+        }
+      ],
+      "examples": [
+        "HUB_FILL",
+        "ORIGINAL"
+      ]
+    }
+  },
+  "provenance_labels": {
+    "ORIGINAL": "Copied from an original CSV with no change to the value.",
+    "DERIVED": "Computed deterministically from original values (mapping, join, sum, quantile, flag).",
+    "IMPUTED": "An original value was missing or invalid and was replaced by a sample from an empirical distribution (seed 42).",
+    "SYNTHETIC": "Produced with randomness or templates. Not an observation."
+  }
+}

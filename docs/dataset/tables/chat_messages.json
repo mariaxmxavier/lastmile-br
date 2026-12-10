@@ -1,0 +1,175 @@
+{
+  "table": "chat_messages",
+  "layer": "synthetic",
+  "file": "data/synthetic/chat_messages.csv",
+  "description": "Simulated courier and customer chat for each delivery, in pt_BR from templates. No language model was used. The messages column is a nested JSON list.",
+  "grain": "One row per conversation. Each delivery has one conversation (1:1 with deliveries).",
+  "row_count": 378843,
+  "primary_key": [
+    "conversation_id"
+  ],
+  "primary_key_unique": true,
+  "foreign_keys": {
+    "delivery_id": "deliveries.delivery_id"
+  },
+  "notes": [
+    "The chat outcome matches the original delivery_status. No chat claims a delivery for a delivery that was not DELIVERED."
+  ],
+  "columns": {
+    "conversation_id": {
+      "dtype": "int64",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "Sequence number from 1. Unique.",
+      "null_count": 0,
+      "distinct_count": 378843,
+      "is_unique": true,
+      "min": 1,
+      "max": 378843,
+      "top_values": null,
+      "examples": [
+        1,
+        2,
+        3
+      ]
+    },
+    "delivery_id": {
+      "dtype": "int64",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "Delivery the conversation belongs to. Joins to deliveries.delivery_id. Unique in this table.",
+      "null_count": 0,
+      "distinct_count": 378843,
+      "is_unique": true,
+      "min": 2174658,
+      "max": 3144739,
+      "top_values": null,
+      "examples": [
+        2174658,
+        2174660,
+        2174661
+      ]
+    },
+    "n_messages": {
+      "dtype": "int64",
+      "provenance": "DERIVED",
+      "unit": "count",
+      "description": "Number of entries in messages.",
+      "null_count": 0,
+      "distinct_count": 3,
+      "is_unique": false,
+      "min": 2,
+      "max": 4,
+      "top_values": [
+        {
+          "value": 3,
+          "count": 288318
+        },
+        {
+          "value": 4,
+          "count": 86860
+        },
+        {
+          "value": 2,
+          "count": 3665
+        }
+      ],
+      "examples": [
+        4,
+        3,
+        2
+      ]
+    },
+    "messages": {
+      "dtype": "str",
+      "provenance": "SYNTHETIC",
+      "unit": "JSON",
+      "description": "Nested JSON list of messages. Schema in the nested_json section.",
+      "null_count": 0,
+      "distinct_count": 376742,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": null,
+      "examples": [
+        "[{\"message_id\": 1, \"timestamp\": \"2021-01-01T15:07:01\", \"sender_role\": \"DRIVER\", \"message_text\": \"Estou na porta. Casa dos fundos.\"}, {\"message_id\": 2, \"timestamp\": \"2021-01-01T15:12:00\", \"sender_role\": \"CUSTOMER\", \"message_text\": \"Pode deixar, valeu!\"}, {\"message_id\": 3, \"timestamp\": \"2021-01-01T15:16:58\", \"sender_role\": \"DRIVER\", \"message_text\": \"Pedido entregue, obrigado.\"}, {\"message_id\": 4, \"timestamp\": \"2021-01-01T15:21:57\", \"sender_role\": \"CUSTOMER\", \"message_text\": \"Obrigado!\"}]",
+        "[{\"message_id\": 1, \"timestamp\": \"2021-01-01T14:47:07\", \"sender_role\": \"DRIVER\", \"message_text\": \"Oi, estou chegando no endereço.\"}, {\"message_id\": 2, \"timestamp\": \"2021-01-01T14:47:58\", \"sender_role\": \"CUSTOMER\", \"message_text\": \"Obrigado! Não tocar a campainha, cachorro bravo.\"}, {\"message_id\": 3, \"timestamp\": \"2021-01-01T14:48:48\", \"sender_role\": \"DRIVER\", \"message_text\": \"Pedido deixado conforme combinado. Entrega concluída.\"}]",
+        "[{\"message_id\": 1, \"timestamp\": \"2021-01-01T14:53:04\", \"sender_role\": \"DRIVER\", \"message_text\": \"Cheguei no local, tudo certo por aqui.\"}, {\"message_id\": 2, \"timestamp\": \"2021-01-01T14:54:16\", \"sender_role\": \"CUSTOMER\", \"message_text\": \"Ótimo, obrigado.\"}, {\"message_id\": 3, \"timestamp\": \"2021-01-01T14:55:27\", \"sender_role\": \"DRIVER\", \"message_text\": \"Entrega finalizada.\"}]"
+      ]
+    },
+    "is_simulated": {
+      "dtype": "bool",
+      "provenance": "SYNTHETIC",
+      "unit": null,
+      "description": "Always True.",
+      "null_count": 0,
+      "distinct_count": 1,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": true,
+          "count": 378843
+        }
+      ],
+      "examples": [
+        true
+      ]
+    }
+  },
+  "nested_json": {
+    "column": "messages",
+    "format": "JSON list of objects, one per message",
+    "description": "JSON list of message objects, UTF-8, written with ensure_ascii=False.",
+    "fields": [
+      {
+        "name": "message_id",
+        "observed_types": [
+          "int"
+        ],
+        "description": "Position of the message in the conversation, from 1 to n."
+      },
+      {
+        "name": "timestamp",
+        "observed_types": [
+          "str"
+        ],
+        "description": "Local time of the message, ISO 8601 without time zone."
+      },
+      {
+        "name": "sender_role",
+        "observed_types": [
+          "str"
+        ],
+        "description": "Who sent the message.",
+        "observed_values": {
+          "DRIVER": 754021,
+          "CUSTOMER": 465703
+        }
+      },
+      {
+        "name": "message_text",
+        "observed_types": [
+          "str"
+        ],
+        "description": "Message text in Brazilian Portuguese, from templates.",
+        "distinct_count": 3956
+      }
+    ],
+    "messages_per_row": {
+      "2": 3665,
+      "3": 288318,
+      "4": 86860
+    },
+    "total_messages": 1219724,
+    "parse_errors": 0,
+    "message_id_sequential": true
+  },
+  "provenance_labels": {
+    "ORIGINAL": "Copied from an original CSV with no change to the value.",
+    "DERIVED": "Computed deterministically from original values (mapping, join, sum, quantile, flag).",
+    "IMPUTED": "An original value was missing or invalid and was replaced by a sample from an empirical distribution (seed 42).",
+    "SYNTHETIC": "Produced with randomness or templates. Not an observation."
+  }
+}

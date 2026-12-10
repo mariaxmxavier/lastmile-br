@@ -1,0 +1,214 @@
+{
+  "table": "gps_events",
+  "layer": "synthetic",
+  "file": "data/synthetic/gps_events.csv",
+  "description": "Two simulated GPS-like points per delivery: a departure at the store and a closing point. There is no route between them. These are simulated, not real GPS traces.",
+  "grain": "Two rows per delivery: DEPARTURE, then ARRIVAL or STOPPED.",
+  "row_count": 757686,
+  "primary_key": [
+    "event_id"
+  ],
+  "primary_key_unique": true,
+  "foreign_keys": {
+    "delivery_id": "deliveries.delivery_id"
+  },
+  "notes": [
+    "DEPARTURE is at the store position; the closing point is at the simulated arrival. STOPPED is the closing event of FAILED deliveries.",
+    "expected_duration_min assumes travel time scales with distance. It is an assumption, not a measurement."
+  ],
+  "columns": {
+    "event_id": {
+      "dtype": "int64",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "Sequence number from 1. Unique.",
+      "null_count": 0,
+      "distinct_count": 757686,
+      "is_unique": true,
+      "min": 1,
+      "max": 757686,
+      "top_values": null,
+      "examples": [
+        1,
+        2,
+        3
+      ]
+    },
+    "delivery_id": {
+      "dtype": "int64",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "Delivery the event belongs to. Joins to deliveries.delivery_id. Two rows per delivery.",
+      "null_count": 0,
+      "distinct_count": 378843,
+      "is_unique": false,
+      "min": 2174658,
+      "max": 3144739,
+      "top_values": null,
+      "examples": [
+        2174658,
+        2174660,
+        2174661
+      ]
+    },
+    "timestamp": {
+      "dtype": "datetime",
+      "provenance": "DERIVED",
+      "unit": "datetime (local, ISO 8601)",
+      "description": "DEPARTURE is at start_ts; the closing event is at start_ts plus duration_min. Inherits IMPUTED values (see delivery_features).",
+      "null_count": 0,
+      "distinct_count": 659604,
+      "is_unique": false,
+      "min": "2021-01-01T02:19:54",
+      "max": "2021-05-07T23:03:06",
+      "top_values": null,
+      "examples": [
+        "2021-01-01T14:42:08",
+        "2021-01-01T15:31:55",
+        "2021-01-01T14:43:36"
+      ],
+      "unparsed_count": 0
+    },
+    "latitude": {
+      "dtype": "float64",
+      "provenance": "DERIVED|SYNTHETIC",
+      "unit": "degrees (WGS84)",
+      "description": "DEPARTURE uses the ORIGINAL store position (DERIVED). The closing point is simulated (SYNTHETIC).",
+      "null_count": 0,
+      "distinct_count": 251644,
+      "is_unique": false,
+      "min": -30.210521,
+      "max": -19.875356,
+      "top_values": null,
+      "examples": [
+        -23.595775,
+        -23.603168,
+        -22.88582
+      ]
+    },
+    "longitude": {
+      "dtype": "float64",
+      "provenance": "DERIVED|SYNTHETIC",
+      "unit": "degrees (WGS84)",
+      "description": "Same as latitude.",
+      "null_count": 0,
+      "distinct_count": 285007,
+      "is_unique": false,
+      "min": -51.448423,
+      "max": -43.002066,
+      "top_values": null,
+      "examples": [
+        -46.685984,
+        -46.736588,
+        -43.279218
+      ]
+    },
+    "event_type": {
+      "dtype": "str",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "DEPARTURE, ARRIVAL, or STOPPED (closing event of FAILED deliveries).",
+      "null_count": 0,
+      "distinct_count": 3,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "DEPARTURE",
+          "count": 378843
+        },
+        {
+          "value": "ARRIVAL",
+          "count": 368866
+        },
+        {
+          "value": "STOPPED",
+          "count": 9977
+        }
+      ],
+      "examples": [
+        "DEPARTURE",
+        "ARRIVAL",
+        "STOPPED"
+      ]
+    },
+    "distance_km": {
+      "dtype": "float64",
+      "provenance": "DERIVED",
+      "unit": "km",
+      "description": "Great-circle distance from the store to this point, 3 decimals. 0 for DEPARTURE.",
+      "null_count": 0,
+      "distinct_count": 15602,
+      "is_unique": false,
+      "min": 0.0,
+      "max": 21.016,
+      "top_values": null,
+      "examples": [
+        0.0,
+        5.221,
+        0.399
+      ]
+    },
+    "expected_duration_min": {
+      "dtype": "float64",
+      "provenance": "DERIVED",
+      "unit": "minutes",
+      "description": "Category P50 duration scaled by delivery distance over category P50 distance. Assumption.",
+      "null_count": 0,
+      "distinct_count": 1393,
+      "is_unique": false,
+      "min": 0.0,
+      "max": 139.2,
+      "top_values": null,
+      "examples": [
+        34.5,
+        7.0,
+        25.1
+      ]
+    },
+    "actual_duration_min": {
+      "dtype": "float64",
+      "provenance": "DERIVED",
+      "unit": "minutes",
+      "description": "0 for DEPARTURE; duration_min of the delivery for the closing event (ORIGINAL or IMPUTED, see delivery_features).",
+      "null_count": 0,
+      "distinct_count": 4992,
+      "is_unique": false,
+      "min": 0.0,
+      "max": 154261.1,
+      "top_values": null,
+      "examples": [
+        0.0,
+        49.8,
+        6.7
+      ]
+    },
+    "is_simulated": {
+      "dtype": "bool",
+      "provenance": "SYNTHETIC",
+      "unit": null,
+      "description": "Always True.",
+      "null_count": 0,
+      "distinct_count": 1,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": true,
+          "count": 757686
+        }
+      ],
+      "examples": [
+        true
+      ]
+    }
+  },
+  "provenance_labels": {
+    "ORIGINAL": "Copied from an original CSV with no change to the value.",
+    "DERIVED": "Computed deterministically from original values (mapping, join, sum, quantile, flag).",
+    "IMPUTED": "An original value was missing or invalid and was replaced by a sample from an empirical distribution (seed 42).",
+    "SYNTHETIC": "Produced with randomness or templates. Not an observation."
+  }
+}

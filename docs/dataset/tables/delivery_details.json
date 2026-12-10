@@ -1,0 +1,271 @@
+{
+  "table": "delivery_details",
+  "layer": "synthetic",
+  "file": "data/synthetic/delivery_details.csv",
+  "description": "Simulated delivery details: destination coordinates, address, access type and courier instructions. These are simulated, not observations of real customers.",
+  "grain": "One row per delivery (1:1 with deliveries).",
+  "row_count": 378843,
+  "primary_key": [
+    "delivery_id"
+  ],
+  "primary_key_unique": true,
+  "foreign_keys": {
+    "delivery_id": "deliveries.delivery_id"
+  },
+  "notes": [
+    "All text and destination coordinates are simulated (Faker pt_BR and templates)."
+  ],
+  "columns": {
+    "delivery_id": {
+      "dtype": "int64",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "Delivery identifier from deliveries. Unique in this table.",
+      "null_count": 0,
+      "distinct_count": 378843,
+      "is_unique": true,
+      "min": 2174658,
+      "max": 3144739,
+      "top_values": null,
+      "examples": [
+        2174658,
+        2174660,
+        2174661
+      ]
+    },
+    "address": {
+      "dtype": "str",
+      "provenance": "SYNTHETIC",
+      "unit": null,
+      "description": "Simulated street, number, neighbourhood, city and state (Faker pt_BR). Not a real address.",
+      "null_count": 0,
+      "distinct_count": 378841,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": null,
+      "examples": [
+        "Condomínio Carvalho, 11 - Goiania, SÃO PAULO - SP",
+        "Rodovia de da Costa, 849 - Conjunto Jardim Filadélfia, RIO DE JANEIRO - RJ",
+        "Estrada Davi Lucca Nunes, 1018 - Vila Trinta E Um De Março, PORTO ALEGRE - RS"
+      ]
+    },
+    "complement": {
+      "dtype": "str",
+      "provenance": "SYNTHETIC",
+      "unit": null,
+      "description": "Template text for the unit or block.",
+      "null_count": 0,
+      "distinct_count": 2691,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": null,
+      "examples": [
+        "Apto 162 Bloco E",
+        "Apto 240 Bloco A",
+        "Casa 57, fundos"
+      ]
+    },
+    "reference": {
+      "dtype": "str",
+      "provenance": "SYNTHETIC",
+      "unit": null,
+      "description": "Template text for a landmark reference.",
+      "null_count": 0,
+      "distinct_count": 5,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "Próximo a farmácia",
+          "count": 76219
+        },
+        {
+          "value": "Próximo a padaria da esquina",
+          "count": 76028
+        },
+        {
+          "value": "Próximo a escola municipal",
+          "count": 75815
+        },
+        {
+          "value": "Próximo a posto de gasolina",
+          "count": 75462
+        },
+        {
+          "value": "Próximo a praça principal",
+          "count": 75319
+        }
+      ],
+      "examples": [
+        "Próximo a posto de gasolina",
+        "Próximo a praça principal",
+        "Próximo a farmácia"
+      ]
+    },
+    "latitude": {
+      "dtype": "float64",
+      "provenance": "SYNTHETIC",
+      "unit": "degrees (WGS84)",
+      "description": "Simulated destination latitude: the point at the ORIGINAL distance from the store, on a random bearing.",
+      "null_count": 0,
+      "distinct_count": 251470,
+      "is_unique": false,
+      "min": -30.210224,
+      "max": -19.877267,
+      "top_values": null,
+      "examples": [
+        -23.603114,
+        -22.889487,
+        -30.097666
+      ]
+    },
+    "longitude": {
+      "dtype": "float64",
+      "provenance": "SYNTHETIC",
+      "unit": "degrees (WGS84)",
+      "description": "Simulated destination longitude, same method as latitude.",
+      "null_count": 0,
+      "distinct_count": 285090,
+      "is_unique": false,
+      "min": -51.448532,
+      "max": -43.00253,
+      "top_values": null,
+      "examples": [
+        -46.736374,
+        -43.278801,
+        -51.282835
+      ]
+    },
+    "delivery_instructions": {
+      "dtype": "str",
+      "provenance": "SYNTHETIC",
+      "unit": null,
+      "description": "Template instruction for the courier.",
+      "null_count": 0,
+      "distinct_count": 29,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": null,
+      "examples": [
+        "Casa dos fundos.",
+        "Não tocar a campainha, cachorro bravo.",
+        "Portão lateral branco."
+      ]
+    },
+    "historical_issues": {
+      "dtype": "str",
+      "provenance": "SYNTHETIC",
+      "unit": null,
+      "description": "Template history text, chosen with the scenario (for example Sem ocorrencias. when there was no issue).",
+      "null_count": 0,
+      "distinct_count": 2009,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": null,
+      "examples": [
+        "Sem ocorrências.",
+        "Entregas anteriores demoraram acima do normal (83 min vs P95 65 min).",
+        "Entregador já parou a 43 m do endereço; entrada confundida."
+      ]
+    },
+    "failure_reason": {
+      "dtype": "str",
+      "provenance": "DERIVED",
+      "unit": null,
+      "description": "Template reason chosen from the original delivery_status and order_status. Empty unless the delivery failed.",
+      "null_count": 368866,
+      "distinct_count": 3,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "Pedido cancelado pela loja",
+          "count": 9665
+        },
+        {
+          "value": "Cliente ausente",
+          "count": 157
+        },
+        {
+          "value": "Endereço não localizado",
+          "count": 155
+        }
+      ],
+      "examples": [
+        "Pedido cancelado pela loja",
+        "Endereço não localizado",
+        "Cliente ausente"
+      ]
+    },
+    "access_type": {
+      "dtype": "str",
+      "provenance": "SYNTHETIC",
+      "unit": null,
+      "description": "Random access type: GATE, NO_BELL, DOORMAN, RECEPTION, BACK_HOUSE or SIDE_ENTRANCE.",
+      "null_count": 0,
+      "distinct_count": 6,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": "GATE",
+          "count": 63364
+        },
+        {
+          "value": "NO_BELL",
+          "count": 63309
+        },
+        {
+          "value": "DOORMAN",
+          "count": 63260
+        },
+        {
+          "value": "RECEPTION",
+          "count": 63133
+        },
+        {
+          "value": "BACK_HOUSE",
+          "count": 62976
+        }
+      ],
+      "examples": [
+        "BACK_HOUSE",
+        "NO_BELL",
+        "SIDE_ENTRANCE"
+      ]
+    },
+    "is_simulated": {
+      "dtype": "bool",
+      "provenance": "SYNTHETIC",
+      "unit": null,
+      "description": "Always True. Marks the row as simulated.",
+      "null_count": 0,
+      "distinct_count": 1,
+      "is_unique": false,
+      "min": null,
+      "max": null,
+      "top_values": [
+        {
+          "value": true,
+          "count": 378843
+        }
+      ],
+      "examples": [
+        true
+      ]
+    }
+  },
+  "provenance_labels": {
+    "ORIGINAL": "Copied from an original CSV with no change to the value.",
+    "DERIVED": "Computed deterministically from original values (mapping, join, sum, quantile, flag).",
+    "IMPUTED": "An original value was missing or invalid and was replaced by a sample from an empirical distribution (seed 42).",
+    "SYNTHETIC": "Produced with randomness or templates. Not an observation."
+  }
+}
