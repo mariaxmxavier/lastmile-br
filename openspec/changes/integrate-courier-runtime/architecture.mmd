@@ -1,0 +1,18 @@
+flowchart LR
+    UI[Next.js courier UI] -->|OpenAPI HTTP requests| API[FastAPI routers]
+    API --> U[Users]
+    API --> D[Delivery]
+    API --> G[Gamification]
+    API --> A[Assistant]
+    D -->|Loyalty read| G
+    G -->|Score read| U
+    G -->|Stats and earnings| D
+    A -->|Active route read| D
+    U --> US[Users SQLite]
+    D --> DS[Delivery SQLite]
+    G --> GS[Gamification SQLite]
+    DS -->|Outbox replay| DD[Delivery TinyDB]
+    A --> AD[Assistant TinyDB]
+    API -->|Structured request events| L[Launcher]
+    L -->|One file per run| O[Session JSONL]
+    L -->|One folder per request| R[Formatted request HTML]

@@ -1,0 +1,28 @@
+sequenceDiagram
+    participant UI as Next.js courier UI
+    participant API as FastAPI
+    participant SQL as Domain SQLite stores
+    participant DOC as Domain TinyDB stores
+    participant LOG as Launcher log writer
+    UI->>API: GET profile and POST availability
+    UI->>API: GET available routes
+    API->>SQL: Users and Delivery read owned data
+    SQL-->>API: Profile and routes
+    API-->>UI: 200 with request ID
+    UI->>API: POST accept route
+    UI->>API: POST active route briefing or question
+    API->>SQL: Delivery validates active route
+    API->>DOC: Assistant stores guarded briefing or turn
+    API-->>UI: 200 with briefing or grounded answer
+    UI->>API: POST ARRIVED_STORE and PICKED_UP
+    UI->>API: POST route status DELIVERED
+    API->>SQL: Commit status, earnings, and event outbox
+    SQL-->>API: Commit succeeds
+    API-->>UI: 200 with earning breakdown
+    API->>DOC: Delivery upserts event by ID
+    API->>LOG: Record delivery and recovery outcome
+    UI->>API: POST mission claim
+    API->>SQL: Persist claim, book earning, finalize claim
+    API-->>UI: 200 with mission and earning reference
+    API->>LOG: Send request ID, status, and duration
+    LOG->>LOG: Write request HTML and link it in session JSONL

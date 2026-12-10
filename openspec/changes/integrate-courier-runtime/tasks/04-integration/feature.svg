@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1218.656 1030" width="1218.656" height="1030" style="--bg:#ffffff;--fg:#1f2328;--line:#d1d9e0;--accent:#0969da;--muted:#59636e;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Geist', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 30%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="seq-arrow" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto-start-reverse">
+    <polygon points="0 0, 7 3.5, 0 7" fill="var(--_arrow)" />
+  </marker>
+  <marker id="seq-arrow-open" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto-start-reverse">
+    <polyline points="0 0, 7 3.5, 0 7" fill="none" stroke="var(--_arrow)" stroke-width="1" />
+  </marker>
+</defs>
+<line x1="135.856" y1="70" x2="135.856" y2="1000" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line x1="332.656" y1="70" x2="332.656" y2="1000" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line x1="539.44" y1="70" x2="539.44" y2="1000" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line x1="811.1200000000001" y1="70" x2="811.1200000000001" y2="1000" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line x1="1077.808" y1="70" x2="1077.808" y2="1000" stroke="var(--_line)" stroke-width="0.75" stroke-dasharray="6 4" />
+<line x1="135.856" y1="90" x2="332.656" y2="90" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="234.256" y="84" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">GET profile and POST availability</text>
+<line x1="135.856" y1="130" x2="332.656" y2="130" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="234.256" y="124" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">GET available routes</text>
+<line x1="332.656" y1="170" x2="539.44" y2="170" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="436.048" y="164" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">Users and Delivery read owned data</text>
+<line x1="539.44" y1="210" x2="332.656" y2="210" stroke="var(--_line)" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+<text x="436.048" y="204" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">Profile and routes</text>
+<line x1="332.656" y1="250" x2="135.856" y2="250" stroke="var(--_line)" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+<text x="234.256" y="244" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">200 with request ID</text>
+<line x1="135.856" y1="290" x2="332.656" y2="290" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="234.256" y="284" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">POST accept route</text>
+<line x1="135.856" y1="330" x2="332.656" y2="330" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="234.256" y="324" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">POST active route briefing or question</text>
+<line x1="332.656" y1="370" x2="539.44" y2="370" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="436.048" y="364" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">Delivery validates active route</text>
+<line x1="332.656" y1="410" x2="811.1200000000001" y2="410" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="571.888" y="404" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">Assistant stores guarded briefing or turn</text>
+<line x1="332.656" y1="450" x2="135.856" y2="450" stroke="var(--_line)" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+<text x="234.256" y="444" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">200 with briefing or grounded answer</text>
+<line x1="135.856" y1="490" x2="332.656" y2="490" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="234.256" y="484" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">POST ARRIVED_STORE and PICKED_UP</text>
+<line x1="135.856" y1="530" x2="332.656" y2="530" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="234.256" y="524" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">POST route status DELIVERED</text>
+<line x1="332.656" y1="570" x2="539.44" y2="570" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="436.048" y="564" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">Commit status, earnings, and event outbox</text>
+<line x1="539.44" y1="610" x2="332.656" y2="610" stroke="var(--_line)" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+<text x="436.048" y="604" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">Commit succeeds</text>
+<line x1="332.656" y1="650" x2="135.856" y2="650" stroke="var(--_line)" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+<text x="234.256" y="644" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">200 with earning breakdown</text>
+<line x1="332.656" y1="690" x2="811.1200000000001" y2="690" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="571.888" y="684" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">Delivery upserts event by ID</text>
+<line x1="332.656" y1="730" x2="1077.808" y2="730" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="705.232" y="724" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">Record delivery and recovery outcome</text>
+<line x1="135.856" y1="770" x2="332.656" y2="770" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="234.256" y="764" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">POST mission claim</text>
+<line x1="332.656" y1="810" x2="539.44" y2="810" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="436.048" y="804" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">Persist claim, book earning, finalize claim</text>
+<line x1="332.656" y1="850" x2="135.856" y2="850" stroke="var(--_line)" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#seq-arrow)" />
+<text x="234.256" y="844" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">200 with mission and earning reference</text>
+<line x1="332.656" y1="890" x2="1077.808" y2="890" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="705.232" y="884" text-anchor="middle" font-size="10" font-weight="400" fill="var(--_text-muted)">Send request ID, status, and duration</text>
+<polyline points="1077.808,930 1107.808,930 1107.808,950 1077.808,950" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#seq-arrow)" />
+<text x="1113.808" y="940" dy="0.35em" font-size="10" font-weight="400" fill="var(--_text-muted)">Write request HTML and link it in session JSONL</text>
+<rect x="30" y="30" width="211.712" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+<text x="135.856" y="50" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" fill="var(--_text)">Next.js courier UI</text>
+<rect x="281.712" y="30" width="101.888" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+<text x="332.656" y="50" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" fill="var(--_text)">FastAPI</text>
+<rect x="423.6" y="30" width="231.68" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+<text x="539.44" y="50" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" fill="var(--_text)">Domain SQLite stores</text>
+<rect x="695.2800000000001" y="30" width="231.68" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+<text x="811.1200000000001" y="50" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" fill="var(--_text)">Domain TinyDB stores</text>
+<rect x="966.96" y="30" width="221.69600000000003" height="40" rx="4" ry="4" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+<text x="1077.808" y="50" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" fill="var(--_text)">Launcher log writer</text>
+</svg>

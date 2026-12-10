@@ -1,0 +1,11 @@
+flowchart LR
+    Start[LastMile BR demo]
+    Start -->|Selected| A[Modular monolith with domain stores]
+    Start --> B[Modular monolith with shared SQLite]
+    Start --> C[Independent HTTP services]
+    A -->|Benefit| AP[One backend and explicit store ownership]
+    A -->|Cost| AC[Cross-store writes need recovery]
+    B -->|Benefit| BP[One transaction for mission and earning]
+    B -->|Cost| BC[Schema consolidation and shared coupling]
+    C -->|Benefit| CP[Independent scaling and deployment]
+    C -->|Cost| CC[Network failures and distributed recovery]

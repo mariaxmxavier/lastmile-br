@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2119.648 811.8" width="2119.648" height="811.8" style="--bg:#ffffff;--fg:#1f2328;--line:#d1d9e0;--accent:#0969da;--muted:#59636e;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Geist', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 30%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="7" markerHeight="7" refX="0" refY="3.5" orient="auto" markerUnits="userSpaceOnUse" overflow="visible">
+    <polygon points="0 0, 7 3.5, 0 7" fill="var(--_arrow)" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse" overflow="visible">
+    <polygon points="7 0, 0 3.5, 7 7" fill="var(--_arrow)" />
+  </marker>
+  <pattern id="diag-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="6" height="6" fill="var(--bg)" />
+    <line x1="0" y1="0" x2="0" y2="6" stroke="#171717" stroke-width="3" />
+  </pattern>
+</defs>
+<polyline points="307.712,263 465.9119999999999,263" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<path d="M672.6719999999999,263 L758.672,263 Q766.672,263 766.672,255 L766.672,118 Q766.672,110 774.672,110 L1326.7040000000002,110 Q1334.7040000000002,110 1334.7040000000002,102 L1334.7040000000002,89.00000000000003" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<path d="M672.6719999999999,263 L758.672,263 Q766.672,263 766.672,255 L766.672,174 Q766.672,166 774.672,166 L1326.7040000000002,166 Q1334.7040000000002,166 1334.7040000000002,174 L1334.7040000000002,194.79999999999998" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<polyline points="672.6719999999999,263 851.672,263" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<path d="M672.6719999999999,263 L766.16,263 Q774.16,263 774.16,271 L774.16,415.79999999999995 Q774.16,423.79999999999995 782.16,423.79999999999995 L866.648,423.79999999999995" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<path d="M1270.7680000000003,237.39999999999998 L1122.68,237.39999999999998 Q1114.68,237.39999999999998 1114.68,245.39999999999998 L1114.68,319 Q1114.68,327 1106.68,327 L952.576,327 Q944.576,327 944.576,319 L944.576,305.6" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<path d="M1028.48,263 L1106.68,263 Q1114.68,263 1114.68,255 L1114.68,146 Q1114.68,138 1122.68,138 L1334.6040000000003,138 Q1334.7040000000002,138 1334.7040000000002,138.10000000000002 L1334.7040000000002,138.20000000000002" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<path d="M1028.48,263 L1106.68,263 Q1114.68,263 1114.68,255 L1114.68,219.8 Q1114.68,211.8 1122.68,211.8 L1330.7040000000002,211.8 Q1334.7040000000002,211.8 1334.7040000000002,207.8 L1334.7040000000002,203.79999999999998" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<path d="M1013.504,423.79999999999995 L1106.68,423.79999999999995 Q1114.68,423.79999999999995 1114.68,415.79999999999995 L1114.68,299 Q1114.68,291 1122.68,291 L1329.2040000000002,291 Q1334.7040000000002,291 1334.7040000000002,285.5 L1334.7040000000002,280" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<polyline points="1383.6640000000002,113.60000000000002 1524.5040000000004,113.60000000000002" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<polyline points="1398.64,237.39999999999998 1509.5280000000002,237.39999999999998" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<path d="M1028.48,263 L1114.1680000000001,263 Q1122.1680000000001,263 1122.1680000000001,271 L1122.1680000000001,368.59999999999997 Q1122.1680000000001,376.59999999999997 1130.1680000000001,376.59999999999997 L1206.8560000000002,376.59999999999997" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<polyline points="1716.2880000000005,237.39999999999998 1832.888,237.39999999999998" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<path d="M1013.504,423.79999999999995 L1114.1680000000001,423.79999999999995 Q1122.1680000000001,423.79999999999995 1122.1680000000001,431.79999999999995 L1122.1680000000001,475.79999999999995 Q1122.1680000000001,483.79999999999995 1130.1680000000001,483.79999999999995 L1221.832,483.79999999999995" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<path d="M672.6719999999999,263 L768.656,263 Q776.656,263 776.656,271 L776.656,662.1999999999999 Q776.656,670.1999999999999 784.656,670.1999999999999 L871.64,670.1999999999999" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<path d="M1008.5120000000001,670.1999999999999 L1119.16,670.1999999999999 Q1127.16,670.1999999999999 1127.16,662.1999999999999 L1127.16,599 Q1127.16,591 1135.16,591 L1236.8080000000002,591" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<path d="M1008.5120000000001,670.1999999999999 L1096.6960000000001,670.1999999999999 Q1104.6960000000001,670.1999999999999 1104.6960000000001,678.1999999999999 L1104.6960000000001,690.1999999999999 Q1104.6960000000001,698.1999999999999 1112.6960000000001,698.1999999999999 L1191.88,698.1999999999999" fill="none" stroke="var(--_line)" stroke-width="1.5" marker-end="url(#arrowhead)" />
+<rect x="328.712" y="250" width="125.2" height="26" rx="4" ry="4" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="391.312" y="263" text-anchor="middle" dy="0.35em" font-size="10" font-weight="400" fill="var(--_text-muted)">OpenAPI HTTP requests</text>
+<rect x="1075.48" y="314" width="78.4" height="26" rx="4" ry="4" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1114.68" y="327" text-anchor="middle" dy="0.35em" font-size="10" font-weight="400" fill="var(--_text-muted)">Loyalty read</text>
+<rect x="1080.68" y="125" width="68" height="26" rx="4" ry="4" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1114.68" y="138" text-anchor="middle" dy="0.35em" font-size="10" font-weight="400" fill="var(--_text-muted)">Score read</text>
+<rect x="1059.88" y="198.8" width="109.60000000000001" height="26" rx="4" ry="4" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1114.68" y="211.8" text-anchor="middle" dy="0.35em" font-size="10" font-weight="400" fill="var(--_text-muted)">Stats and earnings</text>
+<rect x="1062.48" y="278" width="104.4" height="26" rx="4" ry="4" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1114.68" y="291" text-anchor="middle" dy="0.35em" font-size="10" font-weight="400" fill="var(--_text-muted)">Active route read</text>
+<rect x="1737.2880000000002" y="224.39999999999998" width="83.60000000000001" height="26" rx="4" ry="4" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1779.0880000000002" y="237.39999999999998" text-anchor="middle" dy="0.35em" font-size="10" font-weight="400" fill="var(--_text-muted)">Outbox replay</text>
+<rect x="693.672" y="657.1999999999999" width="146" height="26" rx="4" ry="4" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="766.672" y="670.1999999999999" text-anchor="middle" dy="0.35em" font-size="10" font-weight="400" fill="var(--_text-muted)">Structured request events</text>
+<rect x="1065.0800000000002" y="578" width="99.2" height="26" rx="4" ry="4" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1114.68" y="591" text-anchor="middle" dy="0.35em" font-size="10" font-weight="400" fill="var(--_text-muted)">One file per run</text>
+<rect x="1049.48" y="685.1999999999999" width="130.4" height="26" rx="4" ry="4" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1114.68" y="698.1999999999999" text-anchor="middle" dy="0.35em" font-size="10" font-weight="400" fill="var(--_text-muted)">One folder per request</text>
+<rect x="80" y="229.4" width="227.712" height="67.2" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+<rect x="474.9119999999999" y="229.4" width="197.76" height="67.2" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+<rect x="1285.7440000000001" y="80.00000000000003" width="97.92" height="67.2" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+<rect x="1270.7680000000003" y="203.79999999999998" width="127.872" height="67.2" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+<rect x="860.672" y="229.4" width="167.808" height="67.2" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+<rect x="875.648" y="390.19999999999993" width="137.856" height="67.2" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+<rect x="1533.5040000000004" y="80.00000000000003" width="167.808" height="67.2" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+<rect x="1518.5280000000002" y="203.79999999999998" width="197.76" height="67.2" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+<rect x="1215.8560000000002" y="342.99999999999994" width="237.69600000000003" height="67.2" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+<rect x="1841.888" y="203.79999999999998" width="197.76" height="67.2" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+<rect x="1230.832" y="450.19999999999993" width="207.744" height="67.2" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+<rect x="880.64" y="636.5999999999999" width="127.872" height="67.2" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+<rect x="1245.8080000000002" y="557.4" width="177.792" height="67.2" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+<rect x="1200.88" y="664.5999999999999" width="267.648" height="67.2" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+<text x="193.856" y="263" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" letter-spacing="-0.384" fill="var(--_text)">Next.js courier UI</text>
+<text x="573.7919999999999" y="263" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" letter-spacing="-0.384" fill="var(--_text)">FastAPI routers</text>
+<text x="1334.7040000000002" y="113.60000000000002" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" letter-spacing="-0.384" fill="var(--_text)">Users</text>
+<text x="1334.7040000000002" y="237.39999999999998" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" letter-spacing="-0.384" fill="var(--_text)">Delivery</text>
+<text x="944.576" y="263" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" letter-spacing="-0.384" fill="var(--_text)">Gamification</text>
+<text x="944.576" y="423.79999999999995" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" letter-spacing="-0.384" fill="var(--_text)">Assistant</text>
+<text x="1617.4080000000004" y="113.60000000000002" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" letter-spacing="-0.384" fill="var(--_text)">Users SQLite</text>
+<text x="1617.4080000000004" y="237.39999999999998" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" letter-spacing="-0.384" fill="var(--_text)">Delivery SQLite</text>
+<text x="1334.7040000000002" y="376.59999999999997" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" letter-spacing="-0.384" fill="var(--_text)">Gamification SQLite</text>
+<text x="1940.768" y="237.39999999999998" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" letter-spacing="-0.384" fill="var(--_text)">Delivery TinyDB</text>
+<text x="1334.7040000000002" y="483.79999999999995" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" letter-spacing="-0.384" fill="var(--_text)">Assistant TinyDB</text>
+<text x="944.576" y="670.1999999999999" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" letter-spacing="-0.384" fill="var(--_text)">Launcher</text>
+<text x="1334.7040000000002" y="591" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" letter-spacing="-0.384" fill="var(--_text)">Session JSONL</text>
+<text x="1334.7040000000002" y="698.1999999999999" text-anchor="middle" dy="0.35em" font-size="19.2" font-weight="400" letter-spacing="-0.384" fill="var(--_text)">Formatted request HTML</text>
+</svg>
