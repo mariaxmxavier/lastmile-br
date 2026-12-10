@@ -37,6 +37,14 @@ The deliver-guy SHALL be able to type any free-form question without choosing a 
 
 Both guardrails SHALL run deterministically. Personal data and access secrets SHALL stay out of the evidence memory, model input, and user-facing output. The responder SHALL render only supported facts as short Brazilian Portuguese text with WhatsApp-style line breaks and emphasis.
 
+#### Scenario: PII is redacted at each text boundary
+- **WHEN** a question, allowlisted string evidence, or generated response contains a detected email, credit card, IP address, MAC address, URL, CPF, Brazilian phone number, or credential
+- **THEN** the deterministic guardrail redacts the detected value with LangChain's `[REDACTED_{TYPE}]` format before storing evidence, sending model input, or returning the response
+
+#### Scenario: Injection and credential extraction fail closed
+- **WHEN** a question contains a prompt-injection attempt or credential extraction cannot be safely redacted
+- **THEN** the question guardrail rejects it using the existing fail-closed behavior, retains the existing question-length bound, and does not send unsafe text to the model
+
 #### Scenario: Private fixture data and invalid model output
 - **WHEN** a source note contains a phone number or the model returns a fact outside the prepared evidence
 - **THEN** the phone number is omitted and the model suggestion is discarded before rendering

@@ -22,3 +22,7 @@ resource: /openspec/changes/add-delivery-assistant-chatbot/tasks.md
 ## 3. Demo verification
 
 - [x] 3.1 Run [the demo scenarios and real local Qwen integration check](tasks/05-evaluation/task.md) and record the results.
+
+## 4. PII middleware guardrails
+
+- [x] 4.1 Add [LangChain PII middleware guardrails](tasks/06-pii-middleware/task.md) for user questions, allowlisted evidence, and final responses.
