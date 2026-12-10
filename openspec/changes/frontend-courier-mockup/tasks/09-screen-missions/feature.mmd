@@ -1,0 +1,9 @@
+flowchart TB
+  Missoes[Missoes screen] --> M[missions list]
+  Missoes --> B[badges]
+  Missoes --> R[ranking simulado]
+  M -->|completed| Claim[Resgatar recompensa]
+  Claim --> Reveal[reward reveal]
+  Reveal --> Earn[MISSION earning in Ganhos]
+  R --> Prize[prize tiers 1-2 moto 3-10 R$1000 11-50 R$100]
+  Prize --> RankEarn[RANKING earning at month close]

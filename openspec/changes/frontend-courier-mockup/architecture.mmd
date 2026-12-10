@@ -1,0 +1,15 @@
+flowchart LR
+  Courier[Courier phone] --> App[frontend Next.js]
+  subgraph frontend
+    App --> Features[features per screen]
+    Features --> Client[api client]
+    Features --> UI[ui tokens DESIGN.md]
+    Client --> Fixtures[contract examples]
+  end
+  Client -->|NEXT_PUBLIC_API_BASE_URL set| Sim[backend simulation]
+  Contracts[services contract openapi.yaml] --> Client
+  Contracts --> Sim
+  Sim --> Users[users]
+  Sim --> Delivery[delivery logistics financial]
+  Sim --> Assistant[assistant]
+  Sim --> Gamification[gamification]

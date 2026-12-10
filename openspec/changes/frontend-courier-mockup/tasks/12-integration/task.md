@@ -1,0 +1,9 @@
+# 12 — Integration and finish review
+
+- **Objective**: Prove the whole mockup works together and close the `/impeccable` finish.
+- **Dependencies**: 06–11.
+- **Owned files**: `THIRD_PARTY_LICENSES.md`, `openspec/architecture.mmd`, `DESIGN.md`, `.impeccable/design.json`, `.impeccable/review/**`, `README.md` (frontend section).
+- **Contracts**: none new.
+- **Checklist**: [ ] `lint:contracts`, `test`, `typecheck`, `build` all green · [ ] `/impeccable` first-viewport captures for each route at 390px · [ ] `impeccable detect --json` with mechanical fixes applied · [ ] finish reviewer verdict recorded · [ ] documenter refreshes DESIGN.md from the build (status seed → real) · [ ] new dependencies and licenses recorded · [ ] baseline `architecture.mmd` gains frontend and contracts.
+- **Acceptance**: every spec scenario is demonstrable in fixture mode; the reviewer verdict is reported at its actual scope; no unrun check is claimed.
+- **Tests**: Command: `npm --prefix frontend run lint:contracts && npm --prefix frontend test && npm --prefix frontend run typecheck && npm --prefix frontend run build`. Expected: all exit 0.

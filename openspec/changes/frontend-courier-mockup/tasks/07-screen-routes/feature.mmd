@@ -1,0 +1,9 @@
+flowchart LR
+  List[Rotas disponiveis] -->|Gerar rota| Accept[accept route]
+  Accept -->|409| List
+  Accept --> S1[ACCEPTED]
+  S1 -->|Cheguei na loja| S2[ARRIVED_STORE]
+  S2 -->|Sai da loja| S3[PICKED_UP]
+  S3 -->|Entregue| S4[DELIVERED]
+  S4 --> Summary[base promo fidelidade total]
+  Summary --> Home[Inicio]

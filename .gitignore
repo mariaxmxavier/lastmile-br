@@ -230,3 +230,9 @@ data/original/*.csv
 data/original/*.zip
 data/synthetic/*.csv
 data/processed/*.csv
+
+# Copyrighted iFood reference screenshots (local only)
+docs/research/ifood-entregador/images/
+
+# Third-party iFood brand reports (local only)
+docs/research/ifood-brand/*.pdf
