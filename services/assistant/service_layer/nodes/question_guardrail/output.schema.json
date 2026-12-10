@@ -3,17 +3,57 @@
   "title": "Question guardrail output",
   "type": "object",
   "additionalProperties": false,
-  "required": ["status", "question"],
+  "required": [
+    "status",
+    "question"
+  ],
   "properties": {
-    "status": { "enum": ["ready", "unsafe_question"] },
-    "question": { "type": "string", "maxLength": 2000 },
-    "fallback_message": { "type": "string", "minLength": 1 }
+    "status": {
+      "enum": [
+        "ready",
+        "unsafe_question"
+      ]
+    },
+    "question": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "fallback_message": {
+      "type": "string",
+      "minLength": 1
+    }
   },
   "allOf": [
     {
-      "if": { "properties": { "status": { "const": "ready" } } },
-      "then": { "properties": { "question": { "minLength": 1 } }, "not": { "required": ["fallback_message"] } },
-      "else": { "properties": { "question": { "maxLength": 0 } }, "required": ["fallback_message"] }
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ready"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "question": {
+            "minLength": 1
+          }
+        },
+        "not": {
+          "required": [
+            "fallback_message"
+          ]
+        }
+      },
+      "else": {
+        "properties": {
+          "question": {
+            "maxLength": 0
+          }
+        },
+        "required": [
+          "fallback_message"
+        ]
+      }
     }
   ]
 }

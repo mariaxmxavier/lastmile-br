@@ -34,7 +34,7 @@ Use a small set of structured fixture facts, such as building, doorman, side-str
 
 Call local Qwen3-0.6B at most once per eligible question, with a bounded JSON selection from known facts. Validate all selected fact IDs against the saved snapshot. The model can return an empty selection for unsupported questions. Use a deterministic fallback for timeout or invalid output. The opening message uses a template without inference. The shared responder receives only renderable facts or a fallback status.
 
-Each node has a separate module, a Brazilian Portuguese `prompt.md`, an English-keyed `output.schema.json`, and an `output.example.json` whose user-facing text is in Brazilian Portuguese. The Markdown specifies rules for deterministic nodes. Only the analyser sends a prompt to the model. Identical permitted inputs produce identical guardrail outputs and template rendering. Model ranking can vary across independent calls.
+Each node has a separate module, a structured `prompt.json`, an English-keyed `output.schema.json`, and an `output.example.json` whose user-facing text is in Brazilian Portuguese. The JSON prompt records each node's role, objective, instructions, workflow, input, examples, output schema, and runtime constraints. Guardrail and response nodes remain deterministic; only the analyser sends a prompt to the model. Identical permitted inputs produce identical guardrail outputs and template rendering. Model ranking can vary across independent calls.
 
 ### Demo cases
 
@@ -48,4 +48,4 @@ Fixture projection is linear in its size and runs once. Follow-up validation is 
 
 - Restarting the process clears the snapshot. This provides a simple way to replay the demo.
 - The small fixture demonstrates the design and privacy boundary. It provides no estimate of production performance.
-- A missing or invalid model result triggers the rule-based reply. The local model smoke check is tracked separately.
+- A missing or invalid model result triggers the rule-based reply. The real local model integration check is tracked separately.
