@@ -2,3 +2,4 @@
 
 * [frontend-courier-mockup](frontend-courier-mockup/index.md) - Courier mobile mockup and API contracts change.
 * [mock-backend-api](mock-backend-api/index.md) - Simulated backend API change.
+* [add-delivery-assistant-chatbot](add-delivery-assistant-chatbot/index.md) - Chatbot MVP for one deliver-guy.

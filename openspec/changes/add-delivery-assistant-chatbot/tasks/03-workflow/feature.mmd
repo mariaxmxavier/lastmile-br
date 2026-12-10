@@ -1,0 +1,10 @@
+flowchart LR
+    Start[Route start] --> Evidence[Evidence guardrail]
+    Evidence --> Open[Responder]
+    Open --> Memory[Store snapshot and briefing]
+    Memory --> Brief[Opening message]
+    Ask[Deliver-guy question] --> Question[Question guardrail]
+    Question --> Analyst[Analyser]
+    Memory --> Analyst
+    Analyst --> Respond[Responder]
+    Respond --> Reply[Question reply]

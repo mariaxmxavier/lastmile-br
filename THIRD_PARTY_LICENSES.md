@@ -32,6 +32,15 @@ record the following information here:
 | jsonschema (services dependency) | 4.25.1 | PyPI, pinned in `services/requirements.txt` | [PyPI package](https://pypi.org/project/jsonschema/) | MIT (from installed package metadata) | Validates responses against the contract schemas in the tests; copyright Julian Berman. |
 | httpx (services dependency) | 0.28.1 | PyPI, pinned in `services/requirements.txt` | [PyPI package](https://pypi.org/project/httpx/) | BSD-3-Clause (from installed package metadata) | HTTP client used by the FastAPI test client; copyright Encode OSS Ltd. and Tom Christie. |
 | pytest (services dependency) | 9.0.2 | PyPI, pinned in `services/requirements.txt` | [PyPI package](https://pypi.org/project/pytest/) | MIT (from installed package metadata) | Test runner for the services; copyright Holger Krekel and pytest contributors. |
+| FastAPI | 0.166.0 | Assistant API runtime | [PyPI](https://pypi.org/project/fastapi/0.166.0/) | MIT | HTTP application framework. |
+| Pydantic | 2.14.4 | Assistant API runtime | [PyPI](https://pypi.org/project/pydantic/2.14.4/) | MIT | Request and response validation. |
+| LangChain | 1.5.3 | Assistant PII middleware | [PyPI](https://pypi.org/project/langchain/1.5.3/) | MIT | Public `PIIMiddleware` before-model and after-model state hooks. |
+| LangGraph | 1.3.1 | Assistant workflow runtime | [PyPI](https://pypi.org/project/langgraph/1.3.1/) | MIT | Compiles the route-start and question workflows. |
+| Uvicorn | 0.56.0 | Assistant API server | [PyPI](https://pypi.org/project/uvicorn/0.56.0/) | BSD-3-Clause | Runs the ASGI application. |
+| HTTPX | 0.29.0 | Assistant API test client | [PyPI](https://pypi.org/project/httpx/0.29.0/) | BSD-3-Clause | Used by FastAPI's in-process `TestClient`. |
+| Transformers (optional) | 5.27.0 | Local model runtime | [PyPI](https://pypi.org/project/transformers/5.27.0/) | Apache-2.0 | Loads locally cached Qwen3 tokenizer and model. |
+| PyTorch (optional) | 2.15.0 | Local model runtime | [PyPI](https://pypi.org/project/torch/2.15.0/) | BSD-3-Clause | Tensor and local inference runtime; install a platform-appropriate wheel. |
+| Qwen3-0.6B | model card revision is not pinned by this demo | Optional local model weights | [Hugging Face model card](https://huggingface.co/Qwen/Qwen3-0.6B) | Apache-2.0 | Developed by the Qwen team; used only for local fact selection when already cached. The adapter does not download weights. |
 
 Include the applicable license text or a link to it when required. For datasets
 and assets, also record any usage, redistribution, or attribution conditions.

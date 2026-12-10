@@ -1,0 +1,10 @@
+flowchart LR
+    App[Demo app] --> API[FastAPI]
+    API --> Start[Route start graph]
+    API --> Questions[Question graph]
+    Fixture[Synthetic fixture] --> Start
+    Start --> Memory[Evidence and briefing in memory]
+    Memory --> Questions
+    Questions --> Model[Local Qwen3]
+    Start --> Opening[Opening message]
+    Questions --> Reply[Question reply]

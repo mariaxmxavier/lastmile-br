@@ -1,0 +1,10 @@
+{
+  "snapshot": {
+    "facts": [
+      { "id": "building_has_doorman", "value": true },
+      { "id": "entry_street", "value": "rua lateral" },
+      { "id": "gate_color", "value": "azul" }
+    ]
+  },
+  "opening_message": "🏢 O prédio tem *porteiro*.\n📍 Use a entrada pela rua lateral."
+}

@@ -1,0 +1,13 @@
+# Assistant API and workflow runtime.
+fastapi==0.166.0
+pydantic==2.14.4
+langgraph==1.3.1
+langchain==1.5.3
+uvicorn==0.56.0
+httpx==0.29.0
+
+# Optional local Qwen3-0.6B inference runtime (large, platform-specific PyTorch
+# wheels). Install these only when running with locally cached model weights:
+#   python -m pip install torch==2.15.0 transformers==5.27.0
+# QwenLocalModel uses Transformers with local_files_only=True and never fetches
+# model weights automatically.
