@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Responder output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "message"],
+  "properties": {
+    "status": {
+      "enum": ["answered", "unknown", "route_not_started", "unsafe_question"]
+    },
+    "message": { "type": "string", "minLength": 1 }
+  }
+}
