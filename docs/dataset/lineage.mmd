@@ -1,0 +1,74 @@
+flowchart LR
+    subgraph ORIG["Original: data/original, read-only, SHA-256 checked"]
+        o_ch["channels.csv"]
+        o_del["deliveries.csv"]
+        o_drv["drivers.csv"]
+        o_hub["hubs.csv"]
+        o_ord["orders.csv"]
+        o_pay["payments.csv"]
+        o_sto["stores.csv"]
+    end
+
+    subgraph PROC["Processed: data/processed"]
+        p_ch["channels: channel_name IFOOD APP, original_channel_name kept [DERIVED]"]
+        p_sto["stores: store_city, store_state, coord_source [ORIGINAL or HUB_FILL]"]
+        p_drv["drivers: driver_modal motoboy, bike, electric_bike, modal_source [ORIGINAL or DERIVED_SPEED]"]
+        p_del["deliveries: copied unchanged [ORIGINAL]"]
+        p_ord["orders: copied unchanged [ORIGINAL]"]
+        p_pay["payments: copied unchanged [ORIGINAL]"]
+    end
+
+    subgraph FEAT["Base frame, features and imputation"]
+        f_modal["driver_modal: no driver, sampled from store mix [IMPUTED]"]
+        f_dur["duration_min: transit time missing or <= 0, sampled from category [IMPUTED]"]
+        f_start["start_ts: delivering moment missing, created plus category median lag [IMPUTED]"]
+        f_dist["distance: <= 0 or above category P99, sampled from category [IMPUTED]"]
+        f_cat["category = driver_modal, all rows eligible [DERIVED]"]
+    end
+
+    prof["profiles.json: computed on ORIGINAL-observed values only [DERIVED]"]
+
+    subgraph SYN["Synthetic tables: data/synthetic"]
+        g_geo["geo: great-circle destination, arrival offset, AMBIGUOUS scenario [SYNTHETIC]"]
+        t_txt["text: pt_BR templates by scenario [SYNTHETIC]"]
+        s_det["delivery_details.csv: 1 row per delivery [SYNTHETIC]"]
+        s_gps["gps_events.csv: 2 rows per delivery, DEPARTURE and ARRIVAL or STOPPED [DERIVED timing, SYNTHETIC position]"]
+        s_chat["chat_messages.csv: 1 row per delivery, nested JSON messages [SYNTHETIC]"]
+        s_feat["delivery_features.csv: 1 row per delivery [DERIVED]"]
+    end
+
+    o_hub -->|"folded into stores"| p_sto
+    o_sto --> p_sto
+    o_ch -->|"channel normalised"| p_ch
+    o_drv -->|"modal lowercased"| p_drv
+    o_del -->|"copy"| p_del
+    o_ord -->|"copy"| p_ord
+    o_pay -->|"copy"| p_pay
+
+    p_drv --> f_modal
+    p_sto --> f_modal
+    p_ord --> f_dur
+    p_ord --> f_start
+    p_del --> f_dist
+    o_del -.->|"base join reads originals read-only"| f_cat
+    f_modal --> f_cat
+
+    f_cat --> prof
+    f_dur --> prof
+    f_dist --> prof
+
+    prof --> g_geo
+    prof --> t_txt
+    f_cat --> g_geo
+    f_dist --> g_geo
+    f_start --> s_gps
+    f_dur --> s_gps
+    g_geo -->|"origin and arrival"| s_gps
+    g_geo -->|"lat lon"| s_det
+    g_geo -->|"scenario"| s_feat
+    t_txt --> s_det
+    s_det -->|"instructions and complement"| s_chat
+    t_txt --> s_chat
+    f_cat --> s_feat
+    f_start --> s_feat
+    f_dur --> s_feat

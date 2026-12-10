@@ -1,0 +1,22 @@
+{
+  "algorithm": "sha256",
+  "before": {
+    "channels.csv": "aca8d34ea3e75c5609bca83ca876b8785e6211a19e236c6d77e3aaa9d61563ec",
+    "deliveries.csv": "31855d293c2318556669f2558aecfc3ab33a94ee933193ab320a780b9146e690",
+    "drivers.csv": "ef380bc832b513d4ab64f0c8b85c75be97bfdf205d94a4aa61c72ef30f4f3f31",
+    "hubs.csv": "503a78d51156800ed674303af7379ccf8a1e04eb3df72ce8a51d1bac03bc5cf5",
+    "orders.csv": "db6d81b9033dafc4773d7d5ff9851efc184e0cae2f17b6c00282412894ea2d68",
+    "payments.csv": "d8ab38cf9a828f8cafc74849a17f395afca036070920265b09ad32aec671e9eb",
+    "stores.csv": "ecc28e29bdeaba73daa590f2968824937ee22d9bd060796cb3c4979b55b76032"
+  },
+  "after": {
+    "channels.csv": "aca8d34ea3e75c5609bca83ca876b8785e6211a19e236c6d77e3aaa9d61563ec",
+    "deliveries.csv": "31855d293c2318556669f2558aecfc3ab33a94ee933193ab320a780b9146e690",
+    "drivers.csv": "ef380bc832b513d4ab64f0c8b85c75be97bfdf205d94a4aa61c72ef30f4f3f31",
+    "hubs.csv": "503a78d51156800ed674303af7379ccf8a1e04eb3df72ce8a51d1bac03bc5cf5",
+    "orders.csv": "db6d81b9033dafc4773d7d5ff9851efc184e0cae2f17b6c00282412894ea2d68",
+    "payments.csv": "d8ab38cf9a828f8cafc74849a17f395afca036070920265b09ad32aec671e9eb",
+    "stores.csv": "ecc28e29bdeaba73daa590f2968824937ee22d9bd060796cb3c4979b55b76032"
+  },
+  "unchanged": true
+}

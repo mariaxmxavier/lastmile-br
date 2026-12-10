@@ -1,0 +1,11 @@
+# Project-scoped Codex configuration for lastmile-br.
+#
+# Portable settings only. No credentials and no machine-specific paths.
+#
+# The shell is NOT set here. Codex on Windows takes `shell_path` from the
+# global user config ($CODEX_HOME/config.toml, i.e. ~/.codex/config.toml), which
+# points at the Oxide/Sill bash.exe under the local Oxide install. Keep that
+# machine-specific path in the global file.
+
+# Send escalated approval requests to the user instead of the auto-review subagent.
+approvals_reviewer = "user"

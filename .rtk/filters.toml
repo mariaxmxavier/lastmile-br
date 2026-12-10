@@ -1,0 +1,16 @@
+# Project-local RTK filters for lastmile-br.
+#
+# One conservative filter: strips ANSI escapes only. It matches no real tool, so
+# it changes nothing unless invoked. Add project filters below and re-run
+# `rtk verify --filter <name>` and `rtk trust` after each edit.
+schema_version = 1
+
+[filters.lastmile-strip-ansi]
+description = "Strip ANSI escape codes from project command output"
+match_command = "^lastmile-noop-probe$"
+strip_ansi = true
+
+[[tests.lastmile-strip-ansi]]
+name = "removes color codes and keeps text"
+input = "\u001b[31mred\u001b[0m line"
+expected = "red line"

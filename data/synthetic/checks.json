@@ -1,0 +1,142 @@
+[
+  {
+    "name": "sha256_originals_unchanged",
+    "passed": true,
+    "detail": "7 original files unchanged"
+  },
+  {
+    "name": "fk_base_delivery_id_in_raw_deliveries",
+    "passed": true,
+    "detail": "0 generated delivery_id not in deliveries.csv"
+  },
+  {
+    "name": "pk_unique_base_delivery_id",
+    "passed": true,
+    "detail": "0 duplicate delivery_id"
+  },
+  {
+    "name": "required_no_missing_base",
+    "passed": true,
+    "detail": "7 required columns complete"
+  },
+  {
+    "name": "no_unknown_driver_modal_or_category",
+    "passed": true,
+    "detail": "driver_modal outside ['bike', 'electric_bike', 'motoboy']: 0; category containing UNKNOWN: 0"
+  },
+  {
+    "name": "pk_unique_details_delivery_id",
+    "passed": true,
+    "detail": "0 duplicate delivery_id"
+  },
+  {
+    "name": "fk_details_delivery_id",
+    "passed": true,
+    "detail": "0 unknown delivery_id"
+  },
+  {
+    "name": "details_cover_all_deliveries",
+    "passed": true,
+    "detail": "0 deliveries without details"
+  },
+  {
+    "name": "required_no_missing_details",
+    "passed": true,
+    "detail": "6 required columns complete"
+  },
+  {
+    "name": "lat_lon_bounds_details",
+    "passed": true,
+    "detail": "lat out of (-34.0, 6.0): 0; lon out of (-74.0, -34.0): 0"
+  },
+  {
+    "name": "details_is_simulated_all_true",
+    "passed": true,
+    "detail": "0 non-simulated rows"
+  },
+  {
+    "name": "chats_one_row_per_delivery",
+    "passed": true,
+    "detail": "0 duplicate delivery_id"
+  },
+  {
+    "name": "fk_chats_delivery_id",
+    "passed": true,
+    "detail": "0 unknown delivery_id"
+  },
+  {
+    "name": "required_no_missing_chats",
+    "passed": true,
+    "detail": "5 required columns complete"
+  },
+  {
+    "name": "chats_messages_json_valid",
+    "passed": true,
+    "detail": "0 unparseable; 0 with missing keys or wrong shape"
+  },
+  {
+    "name": "chats_message_ids_and_counts",
+    "passed": true,
+    "detail": "0 conversations with message_id not 1..n; 0 n_messages mismatches"
+  },
+  {
+    "name": "chats_is_simulated_all_true",
+    "passed": true,
+    "detail": "0 non-simulated rows"
+  },
+  {
+    "name": "chat_no_delivery_claim_for_non_delivered",
+    "passed": true,
+    "detail": "18763 messages on non-delivered orders, 0 claim delivery"
+  },
+  {
+    "name": "gps_required_no_missing",
+    "passed": true,
+    "detail": "10 required columns complete"
+  },
+  {
+    "name": "gps_pk_event_id_unique",
+    "passed": true,
+    "detail": "0 duplicate event_id"
+  },
+  {
+    "name": "gps_two_rows_per_delivery",
+    "passed": true,
+    "detail": "0 deliveries without exactly 2 rows; 0 deliveries without any GPS row"
+  },
+  {
+    "name": "gps_fk_delivery_id",
+    "passed": true,
+    "detail": "0 rows with unknown delivery_id"
+  },
+  {
+    "name": "gps_event_types_departure_then_end",
+    "passed": true,
+    "detail": "event types ['ARRIVAL', 'DEPARTURE', 'STOPPED']; one DEPARTURE and one ARRIVAL/STOPPED per delivery: True"
+  },
+  {
+    "name": "gps_arrival_not_before_departure",
+    "passed": true,
+    "detail": "0 unparseable timestamps; 0 ARRIVAL/STOPPED earlier than DEPARTURE"
+  },
+  {
+    "name": "gps_lat_lon_bounds",
+    "passed": true,
+    "detail": "lat out of (-34.0, 6.0): 0; lon out of (-74.0, -34.0): 0"
+  },
+  {
+    "name": "gps_is_simulated_all_true",
+    "passed": true,
+    "detail": "0 non-simulated rows"
+  },
+  {
+    "name": "processed_no_hubs_table",
+    "passed": true,
+    "detail": "hubs.csv absent"
+  },
+  {
+    "name": "processed_channels_ifood_app",
+    "passed": true,
+    "detail": "0 of 40 channels not named 'IFOOD APP'"
+  }
+]

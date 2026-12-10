@@ -1,0 +1,64 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Follow the repository's root AGENTS.md and applicable skills, including Superpowers,
+  RTK, Caveman, and OKF guidance. Keep documentation modular and feature-based.
+  Use hierarchical Clean Architecture with Cosmic Python patterns: domain rules stay
+  independent of frameworks and infrastructure; keep dependencies pointing inward.
+  The architecture baseline belongs in openspec/architecture.mmd. Every change has a
+  change-level architecture.mmd; major features have feature.mmd in the corresponding
+  feature task folder. Use Mermaid for these diagrams. Specs use SHALL/MUST requirements
+  and #### Scenario sections with WHEN/THEN outcomes.
+  Read openspec/context.md, openspec/rules.md, and openspec/operations.md as the
+  authoritative detailed project guidance. This config intentionally repeats key
+  constraints because OpenSpec has no supported file-include syntax here.
+  Keep generated canonical tasks.md linked to recursive task files at
+  tasks/<slug>/task.md. Before code changes, each task file must state objective,
+  dependencies, owned files, contracts, checklist, acceptance criteria, and planned
+  tests. Delegate all code implementation; assign explicit file ownership and run
+  independent work in parallel only when dependencies permit it.
+  Orchestration default: Codex Sol / Claude Opus at low effort handles architecture,
+  orchestration, and final review; Luna / Haiku at medium effort handles implementation,
+  fixes, and tests. Apply explicit user overrides only within their stated scope.
+  Do not substitute providers or use Ruflo or Orca. Follow the native OpenSpec
+  change/apply/archive lifecycle.
+
+rules:
+  proposal:
+    - State the user-visible objective, scope, constraints, and acceptance outcomes.
+    - Identify affected features and dependencies; keep proposals modular and feature-based.
+    - Plan a change-level architecture.mmd for each change; add feature.mmd in the relevant
+      feature task folder for major features.
+    - Define task ownership, dependencies, and validation before implementation.
+  specs:
+    - Specify observable behavior and acceptance criteria; avoid prescribing implementation without need.
+    - Keep each spec scoped to its feature and preserve existing contracts unless change is explicit.
+    - >-
+      Use SHALL/MUST requirements and #### Scenario sections with WHEN/THEN outcomes.
+      Link diagrams where they clarify requirements.
+  design:
+    - Apply hierarchical modular Clean Architecture and Cosmic Python patterns.
+    - Identify domain, application, adapter, and composition-root responsibilities and inward dependencies.
+    - Update the change-level architecture.mmd; for major features, add feature.mmd in the
+      corresponding feature task folder. Use Mermaid.
+  tasks:
+    - Keep tasks.md canonical and link each task to tasks/<slug>/task.md.
+    - Before implementation, task files must record objective, dependencies, owned files, contracts, checklist, acceptance criteria, and planned tests.
+    - Assign exclusive file ownership; parallelize only independent tasks and respect declared dependencies.
+    - All code implementation is delegated to the designated implementation workers.
+
+operations:
+  apply:
+    guidance:
+      - Read openspec/context.md, openspec/rules.md, and openspec/operations.md before applying changes.
+      - Follow task ownership and dependencies; implementation workers may edit only their assigned files.
+      - Do not begin code until the task files contain the required objective, dependencies, owned files, contracts, checklist, acceptance criteria, and planned tests.
+      - Use only the configured providers and models; apply explicit user overrides only within
+        their stated scope.
+      - Run planned checks and report commands, results, and gaps; do not claim unrun checks passed.
+  archive:
+    guidance:
+      - Read openspec/context.md, openspec/rules.md, and openspec/operations.md before archiving.
+      - Confirm implementation and planned validation evidence against acceptance criteria before reporting completion.
+      - Preserve canonical task and feature links when moving completed change artifacts into the archive.

@@ -1,0 +1,6 @@
+flowchart LR
+    Source[Seven read-only Kaggle CSVs] --> Load[Read and join delivery data]
+    Load --> Features[Derive delivery features and category profiles]
+    Features --> Simulate[Generate simulated delivery details, chats, and GPS events]
+    Simulate --> Verify[Run integrity checks and record source manifests]
+    Verify --> Output[Export synthetic CSVs and JSON artifacts]

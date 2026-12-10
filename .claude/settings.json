@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'mkdir -p .logs && rtk gain -p -f json | tr -d \"\\n\" | sed \"s/^/{\\\"ts\\\":\\\"$(date -u +%FT%TZ)\\\",\\\"gain\\\":/;s/$/}/\" >> .logs/token-savings.jsonl'"
+          }
+        ]
+      }
+    ]
+  }
+}

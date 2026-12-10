@@ -1,0 +1,89 @@
+erDiagram
+    channels {
+        string channel_id PK
+        string channel_name
+        string channel_type
+        string original_channel_name
+    }
+    stores {
+        string store_id
+        string store_segment
+        string store_city
+        string store_state
+        float store_latitude
+        float store_longitude
+        string coord_source
+    }
+    drivers {
+        string driver_id PK
+        string driver_modal
+        string modal_source
+        string driver_type
+    }
+    orders {
+        string order_id PK
+        string store_id FK
+        string channel_id FK
+        string payment_order_id FK
+        string delivery_order_id FK
+        string order_status
+        datetime order_moment_delivering
+        float order_metric_transit_time
+    }
+    payments {
+        string payment_id PK
+        string payment_order_id FK
+        float payment_amount
+        string payment_status
+    }
+    deliveries {
+        string delivery_id PK
+        string delivery_order_id FK
+        string driver_id FK
+        float delivery_distance_meters
+        string delivery_status
+    }
+    delivery_details {
+        string delivery_id PK, FK
+        string address
+        float latitude
+        float longitude
+        string access_type
+        string failure_reason
+    }
+    gps_events {
+        int event_id PK
+        string delivery_id FK
+        datetime timestamp
+        float latitude
+        float longitude
+        string event_type
+        float distance_km
+        float expected_duration_min
+        float actual_duration_min
+    }
+    chat_messages {
+        int conversation_id PK
+        string delivery_id FK
+        int n_messages
+        string messages
+    }
+    delivery_features {
+        string delivery_id PK, FK
+        string category
+        datetime start_ts
+        float duration_min
+        string start_ts_source
+        string duration_source
+        string distance_source
+        string scenario
+    }
+    channels |o--o{ orders : "placed via"
+    stores |o--o{ orders : "placed at"
+    orders |o--o{ payments : "paid by"
+    orders |o--o{ deliveries : "fulfilled as"
+    drivers |o--o{ deliveries : "performs"
+    deliveries ||--|| delivery_details : "detailed by"
+    deliveries ||--o{ gps_events : "traced by"
+    deliveries ||--|| chat_messages : "discussed in"
+    deliveries ||--|| delivery_features : "described by"

@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project token-savings log (Stop hook)
+.logs/
+
+# Dataset files (large; regenerate with the pipeline)
+data/original/*.csv
+data/original/*.zip
+data/synthetic/*.csv
+data/processed/*.csv
