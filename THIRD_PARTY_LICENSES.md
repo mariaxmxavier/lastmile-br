@@ -14,6 +14,7 @@ record the following information here:
 | Brazilian Delivery Center | v2 | Dataset source (original CSVs are git-ignored; used as input to derived synthetic artifacts) | [Kaggle dataset](https://www.kaggle.com/datasets/nosbielcs/brazilian-delivery-center) | Kaggle listing: “Data files © Original Authors” | Attribute to the original authors; this listing does not establish redistribution permission. |
 | FastAPI | 0.166.0 | Assistant API runtime | [PyPI](https://pypi.org/project/fastapi/0.166.0/) | MIT | HTTP application framework. |
 | Pydantic | 2.14.4 | Assistant API runtime | [PyPI](https://pypi.org/project/pydantic/2.14.4/) | MIT | Request and response validation. |
+| LangChain | 1.5.3 | Assistant PII middleware | [PyPI](https://pypi.org/project/langchain/1.5.3/) | MIT | Public `PIIMiddleware` before-model and after-model state hooks. |
 | LangGraph | 1.3.1 | Assistant workflow runtime | [PyPI](https://pypi.org/project/langgraph/1.3.1/) | MIT | Compiles the route-start and question workflows. |
 | Uvicorn | 0.56.0 | Assistant API server | [PyPI](https://pypi.org/project/uvicorn/0.56.0/) | BSD-3-Clause | Runs the ASGI application. |
 | HTTPX | 0.29.0 | Assistant API test client | [PyPI](https://pypi.org/project/httpx/0.29.0/) | BSD-3-Clause | Used by FastAPI's in-process `TestClient`. |

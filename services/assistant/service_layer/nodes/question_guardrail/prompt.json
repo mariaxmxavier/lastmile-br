@@ -19,16 +19,17 @@
       "MUST NOT truncar a entrada."
     ],
     "privacy": {
-      "replacement": "[dado privado]",
+      "replacement": "[REDACTED_{TYPE}]",
       "redact": [
-        "Telefone",
-        "CPF",
-        "E-mail",
-        "Senhas",
-        "Códigos de acesso",
-        "API keys",
-        "Tokens de autenticação",
-        "Valores de credenciais reconhecidas"
+        "email",
+        "credit_card",
+        "ip",
+        "mac_address",
+        "url",
+        "cpf",
+        "br_phone_number",
+        "credential",
+        "api_auth_token"
       ]
     },
     "jailbreak_protection": {

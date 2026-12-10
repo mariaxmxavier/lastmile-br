@@ -3,6 +3,10 @@
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from services.assistant.adapters.guardrails.langchain_pii import (
+    PIIRedactionError,
+    redact_response,
+)
 from services.assistant.domain.contracts import EvidenceFact, ResponseStatus
 
 
@@ -26,11 +30,12 @@ def render_response(
     response_status = ResponseStatus(status)
     if response_status is ResponseStatus.ANSWERED:
         if opening_message:
-            return {"status": response_status.value, "message": opening_message}
+            message = opening_message
+            return _sanitize_response(response_status.value, message)
         parsed = [EvidenceFact.from_mapping(fact) for fact in facts]
         messages = [_render_fact(fact.id, fact.value) for fact in parsed]
         if messages:
-            return {"status": response_status.value, "message": "\n".join(messages)}
+            return _sanitize_response(response_status.value, "\n".join(messages))
         response_status = ResponseStatus.UNKNOWN
 
     if response_status is ResponseStatus.UNKNOWN:
@@ -41,7 +46,18 @@ def render_response(
         message = fallback_message or (
             "Não posso ajudar com esse tipo de dado. Posso confirmar informações da entrega."
         )
-    return {"status": response_status.value, "message": message}
+    return _sanitize_response(response_status.value, message)
+
+
+def _sanitize_response(status: str, message: str) -> dict[str, str]:
+    """Sanitize a final response and substitute a fixed fallback on hook error."""
+    try:
+        return {"status": status, "message": redact_response(message)}
+    except PIIRedactionError:
+        return {
+            "status": status,
+            "message": "Não posso confirmar essa informação com segurança.",
+        }
 
 
 def _render_fact(fact_id: str, value: bool | str) -> str:
