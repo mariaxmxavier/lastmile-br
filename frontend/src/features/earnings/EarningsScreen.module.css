@@ -1,0 +1,414 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--space-6);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.captionRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* ---- Period: black segmented pill, as the app's time-slot pill */
+
+.segmented {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-pill);
+  background: var(--surface-0);
+}
+
+.segment {
+  position: relative;
+  display: flex;
+}
+
+.segment input,
+.chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment span {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min);
+  border-radius: var(--radius-pill);
+  font: 600 var(--text-body) / var(--lh-body) var(--font-ui);
+  color: var(--ink-600);
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+.segment input:checked + span {
+  background: var(--ink-900);
+  color: var(--surface-0);
+}
+
+.segment input:not(:checked):hover + span {
+  color: var(--ink-900);
+}
+
+.segment input:focus-visible + span,
+.chip input:focus-visible + span {
+  outline: 2px solid var(--red-500);
+  outline-offset: 2px;
+}
+
+/* ---- Summary */
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.caption {
+  margin: 0;
+  font-size: var(--text-secondary);
+  line-height: var(--lh-secondary);
+  color: var(--ink-600);
+}
+
+.captionStrong {
+  display: block;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.range {
+  display: block;
+}
+
+.total {
+  margin: var(--space-1) 0 0;
+  font-size: 40px;
+  line-height: 44px;
+  letter-spacing: -0.02em;
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+.placeholder {
+  font-weight: 700;
+  color: var(--line-200);
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.barPart {
+  min-width: 6px;
+  flex-basis: 0;
+}
+
+.barPart[data-group="DELIVERY"],
+.splitDot[data-group="DELIVERY"] {
+  background: var(--ink-900);
+}
+
+.barPart[data-group="PROMO"],
+.splitDot[data-group="PROMO"] {
+  background: var(--money-500);
+}
+
+.barPart[data-group="REWARDS"],
+.splitDot[data-group="REWARDS"] {
+  background: var(--mustard-400);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.splitItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.splitItem dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: var(--lh-header);
+  color: var(--ink-600);
+  white-space: nowrap;
+}
+
+.splitItem dd {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+}
+
+.splitDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* ---- Problem state */
+
+.problem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.problemTitle {
+  margin: 0;
+  font-weight: 600;
+}
+
+.problemText {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-secondary);
+  line-height: var(--lh-secondary);
+  color: var(--ink-600);
+}
+
+/* ---- Source filter chips: scroll sideways, bleeding to the screen edge */
+
+.chips {
+  min-width: 0;
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-5));
+  padding: 0 var(--space-5);
+  border: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-pill);
+  background: var(--surface-0);
+  font: 600 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  color: var(--ink-600);
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out);
+}
+
+.chip input:not(:checked):hover + span {
+  border-color: var(--ink-600);
+}
+
+.chip input:checked + span {
+  background: var(--red-50);
+  border-color: var(--red-500);
+  color: var(--ink-900);
+}
+
+/* ---- Ledger */
+
+.ledger {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+.ledger[data-loading="true"] {
+  opacity: 0.5;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  font-size: var(--text-secondary);
+  line-height: var(--lh-secondary);
+  color: var(--ink-600);
+  text-wrap: pretty;
+}
+
+.day {
+  padding-bottom: var(--space-1);
+}
+
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line-200);
+}
+
+.dayTitle {
+  font: 600 var(--text-header) / var(--lh-header) var(--font-ui);
+  letter-spacing: var(--tracking-header);
+  text-transform: uppercase;
+  color: var(--ink-900);
+}
+
+.dayTotal {
+  font: 600 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-600);
+  white-space: nowrap;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-3) 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line-200);
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rowLabel {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--ink-900);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-wrap: pretty;
+}
+
+.money {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--ink-900);
+  white-space: nowrap;
+}
+
+.money[data-tone="money"] {
+  color: var(--money-500);
+}
+
+/* Bold 19px is large text, so money green clears 3:1 in sunlight. */
+.money[data-size="row"] {
+  flex: none;
+  font-size: 19px;
+  line-height: 24px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-50);
+  border: 1px solid var(--line-200);
+  font: 600 12px / 16px var(--font-ui);
+  color: var(--ink-600);
+}
+
+.tagDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-900);
+}
+
+.tag[data-source="PROMO"] .tagDot {
+  background: var(--money-500);
+}
+
+/* Rewards: small campaign accent, cream field with forest ink */
+.tag[data-source="LOYALTY"],
+.tag[data-source="MISSION"],
+.tag[data-source="RANKING"] {
+  background: var(--cream-100);
+  border-color: var(--cream-100);
+  color: var(--forest-900);
+}
+
+.tag[data-source="LOYALTY"] .tagDot {
+  width: 8px;
+  height: 8px;
+  background: var(--mint-300);
+  box-shadow: inset 0 0 0 1.5px var(--forest-900);
+}
+
+.tag[data-source="MISSION"] .tagDot {
+  width: 8px;
+  height: 8px;
+  background: var(--orange-500);
+}
+
+.tag[data-source="RANKING"] .tagDot {
+  width: 8px;
+  height: 8px;
+  background: var(--mustard-400);
+}

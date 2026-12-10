@@ -1,0 +1,636 @@
+openapi: 3.1.0
+info:
+  title: LastMile BR Delivery API
+  version: 1.0.0
+  summary: Logistics and financial endpoints for the courier app.
+  description: |
+    Conventions assumed from iFood-style APIs (developer docs not accessible).
+
+    - Paths follow `/{module}/v1.0/...`. This service exposes the `logistics` and `financial` modules.
+    - Authentication is mocked: any non-empty bearer token identifies the demo courier. No token-issuing endpoint exists.
+    - Money is a JSON number in BRL with 2 decimals, for example `10.50`.
+    - Dates are ISO 8601. Enums are UPPER_SNAKE_CASE.
+    - Every error response uses the shared body `{ code, message }`.
+servers:
+  - url: http://localhost:8080
+    description: Local backend simulation. The frontend fixture mode needs no server.
+tags:
+  - name: Logistics
+    description: Courier availability and routes.
+  - name: Financial
+    description: Earnings and promotions.
+security:
+  - bearerAuth: []
+paths:
+  /logistics/v1.0/availability:
+    post:
+      tags: [Logistics]
+      operationId: setAvailability
+      summary: Set the courier's availability for new routes
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRequest'
+            examples:
+              goOnline:
+                summary: Courier goes online
+                value:
+                  available: true
+      responses:
+        '200':
+          description: Availability saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityResponse'
+              examples:
+                online:
+                  summary: Courier is online
+                  value:
+                    available: true
+                offline:
+                  summary: Courier is offline
+                  value:
+                    available: false
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /logistics/v1.0/routes/available:
+    get:
+      tags: [Logistics]
+      operationId: listAvailableRoutes
+      summary: List routes the courier can accept
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Available routes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoutesAvailableResponse'
+              examples:
+                saoPauloRoutes:
+                  summary: Two routes in São Paulo, one with promo and Fidelidade add-on
+                  value:
+                    routes:
+                      - id: rt-2026-1210-0042
+                        value: 10.50
+                        distanceKm: 4
+                        etaMin: 15
+                        promo: 4.00
+                        loyaltyAddOn: 1.00
+                        stops:
+                          - kind: STORE
+                            name: Miró Gastronomia
+                            district: Bela Vista
+                          - kind: CUSTOMER
+                            name: Rua da Glória, 210
+                            district: Liberdade
+                      - id: rt-2026-1210-0043
+                        value: 18.00
+                        distanceKm: 8
+                        etaMin: 25
+                        promo: null
+                        loyaltyAddOn: 1.00
+                        stops:
+                          - kind: STORE
+                            name: Bendita Vó
+                            district: Vila Mariana
+                          - kind: CUSTOMER
+                            name: Alameda dos Maracatins, 500
+                            district: Moema
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /logistics/v1.0/routes/{routeId}/accept:
+    post:
+      tags: [Logistics]
+      operationId: acceptRoute
+      summary: Accept an available route
+      description: On success the accepted route becomes the courier's current route.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: routeId
+          in: path
+          required: true
+          description: Identifier of a route returned by `listAvailableRoutes`.
+          schema:
+            type: string
+          example: rt-2026-1210-0042
+      responses:
+        '200':
+          description: Route accepted; returns the current route.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentRoute'
+              examples:
+                accepted:
+                  summary: Miró route accepted
+                  value:
+                    id: rt-2026-1210-0042
+                    status: ACCEPTED
+                    value: 10.50
+                    promo: 4.00
+                    loyaltyAddOn: 1.00
+                    stops:
+                      - kind: STORE
+                        name: Miró Gastronomia
+                        district: Bela Vista
+                      - kind: CUSTOMER
+                        name: Rua da Glória, 210
+                        district: Liberdade
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: The route id does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                routeNotFound:
+                  value:
+                    code: ROUTE_NOT_FOUND
+                    message: Rota não encontrada.
+        '409':
+          description: The route was already taken by another courier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                routeTaken:
+                  value:
+                    code: ROUTE_TAKEN
+                    message: Essa rota já foi pega.
+
+  /logistics/v1.0/routes/current:
+    get:
+      tags: [Logistics]
+      operationId: getCurrentRoute
+      summary: Get the route in progress
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The courier's current route.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentRoute'
+              examples:
+                pickedUp:
+                  summary: Courier has left the store
+                  value:
+                    id: rt-2026-1210-0042
+                    status: PICKED_UP
+                    value: 10.50
+                    promo: 4.00
+                    loyaltyAddOn: 1.00
+                    stops:
+                      - kind: STORE
+                        name: Miró Gastronomia
+                        district: Bela Vista
+                      - kind: CUSTOMER
+                        name: Rua da Glória, 210
+                        district: Liberdade
+        '204':
+          description: The courier has no route in progress. The response has no body.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /logistics/v1.0/routes/current/status:
+    post:
+      tags: [Logistics]
+      operationId: updateCurrentRouteStatus
+      summary: Advance the current route to its next step
+      description: When the status is `DELIVERED`, the response includes the earnings `breakdown`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RouteStatusRequest'
+            examples:
+              leftStore:
+                summary: Courier left the store
+                value:
+                  status: PICKED_UP
+      responses:
+        '200':
+          description: Route updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentRoute'
+              examples:
+                pickedUp:
+                  summary: Courier left the store
+                  value:
+                    id: rt-2026-1210-0042
+                    status: PICKED_UP
+                    value: 10.50
+                    promo: 4.00
+                    loyaltyAddOn: 1.00
+                    stops:
+                      - kind: STORE
+                        name: Miró Gastronomia
+                        district: Bela Vista
+                      - kind: CUSTOMER
+                        name: Rua da Glória, 210
+                        district: Liberdade
+                delivered:
+                  summary: Route delivered, with the earnings breakdown
+                  value:
+                    id: rt-2026-1210-0042
+                    status: DELIVERED
+                    value: 10.50
+                    promo: 4.00
+                    loyaltyAddOn: 1.00
+                    stops:
+                      - kind: STORE
+                        name: Miró Gastronomia
+                        district: Bela Vista
+                      - kind: CUSTOMER
+                        name: Rua da Glória, 210
+                        district: Liberdade
+                    breakdown:
+                      base: 10.50
+                      promo: 4.00
+                      loyalty: 1.00
+                      total: 15.50
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /financial/v1.0/earnings:
+    get:
+      tags: [Financial]
+      operationId: getEarnings
+      summary: Get earnings for a period, by source
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: period
+          in: query
+          required: false
+          description: Period to summarize. Defaults to `WEEK`.
+          schema:
+            type: string
+            enum: [DAY, WEEK, MONTH]
+            default: WEEK
+          example: WEEK
+      responses:
+        '200':
+          description: Earnings for the period.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EarningsResponse'
+              examples:
+                weekAllSources:
+                  summary: One week with all five sources
+                  value:
+                    period: WEEK
+                    total: 110.80
+                    entries:
+                      - id: earn-1001
+                        date: '2026-12-07'
+                        source: DELIVERY
+                        label: Entrega Miró Gastronomia para Liberdade
+                        amount: 10.50
+                      - id: earn-1002
+                        date: '2026-12-08'
+                        source: PROMO
+                        label: Promo da rota Bela Vista
+                        amount: 4.00
+                      - id: earn-1003
+                        date: '2026-12-08'
+                        source: DELIVERY
+                        label: Entrega Bendita Vó para Moema
+                        amount: 18.00
+                      - id: earn-1004
+                        date: '2026-12-09'
+                        source: LOYALTY
+                        label: Fidelidade Ouro
+                        amount: 1.00
+                      - id: earn-1005
+                        date: '2026-12-09'
+                        source: MISSION
+                        label: Missão 5 entregas no dia
+                        amount: 15.00
+                      - id: earn-1006
+                        date: '2026-12-10'
+                        source: DELIVERY
+                        label: Entrega Padaria Pão Quente para Vila Olímpia
+                        amount: 12.30
+                      - id: earn-1007
+                        date: '2026-12-10'
+                        source: RANKING
+                        label: Prêmio ranking São Paulo, semana 50
+                        amount: 50.00
+        '400':
+          description: The period value is not DAY, WEEK, or MONTH.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidPeriod:
+                  value:
+                    code: INVALID_PERIOD
+                    message: Período inválido. Use DAY, WEEK ou MONTH.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /financial/v1.0/promotions:
+    get:
+      tags: [Financial]
+      operationId: listPromotions
+      summary: List promotions and progress for the courier
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Active promotions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PromotionsResponse'
+              examples:
+                saoPauloCampaigns:
+                  summary: Exclusive, zone, and route promotions in São Paulo
+                  value:
+                    promotions:
+                      - id: promo-0001
+                        kind: EXCLUSIVE
+                        title: Bônus Bela Vista nas próximas 5 rotas
+                        maxAmount: 30.00
+                        progress:
+                          current: 3
+                          target: 5
+                        endsAt: '2026-12-13T23:59:59-03:00'
+                        zone: null
+                      - id: promo-0002
+                        kind: ZONE
+                        title: Meta da zona Vila Mariana, 8 entregas
+                        maxAmount: 40.00
+                        progress:
+                          current: 5
+                          target: 8
+                        endsAt: '2026-12-20T23:59:59-03:00'
+                        zone:
+                          code: SP-VILA-MARIANA
+                          name: Vila Mariana
+                      - id: promo-0003
+                        kind: ROUTE
+                        title: Promo de R$ 4,00 em rotas acima de 4 km
+                        maxAmount: 4.00
+                        progress:
+                          current: 0
+                          target: 1
+                        endsAt: '2026-12-10T22:00:00-03:00'
+                        zone: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Mocked. Any non-empty token identifies the demo courier.
+  responses:
+    Unauthorized:
+      description: Missing or invalid bearer token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            missingToken:
+              value:
+                code: UNAUTHORIZED
+                message: Token ausente ou inválido.
+  schemas:
+    Error:
+      type: object
+      description: Shared error body for every operation.
+      required: [code, message]
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          pattern: '^[A-Z][A-Z0-9_]*$'
+          description: Stable UPPER_SNAKE_CASE error code.
+        message:
+          type: string
+          description: Human-readable message in pt-BR.
+    Money:
+      type: number
+      minimum: 0
+      description: BRL amount with 2 decimals.
+    MoneyOrNull:
+      type: [number, 'null']
+      minimum: 0
+      description: BRL amount with 2 decimals, or null when absent.
+    AvailabilityRequest:
+      type: object
+      required: [available]
+      additionalProperties: false
+      properties:
+        available:
+          type: boolean
+    AvailabilityResponse:
+      type: object
+      required: [available]
+      additionalProperties: false
+      properties:
+        available:
+          type: boolean
+    Stop:
+      type: object
+      required: [kind, name, district]
+      additionalProperties: false
+      properties:
+        kind:
+          type: string
+          enum: [STORE, CUSTOMER]
+        name:
+          type: string
+        district:
+          type: string
+    Route:
+      type: object
+      required: [id, value, distanceKm, etaMin, promo, loyaltyAddOn, stops]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        value:
+          $ref: '#/components/schemas/Money'
+        distanceKm:
+          type: number
+          minimum: 0
+        etaMin:
+          type: integer
+          minimum: 0
+        promo:
+          $ref: '#/components/schemas/MoneyOrNull'
+        loyaltyAddOn:
+          $ref: '#/components/schemas/MoneyOrNull'
+        stops:
+          type: array
+          minItems: 2
+          items:
+            $ref: '#/components/schemas/Stop'
+    RoutesAvailableResponse:
+      type: object
+      required: [routes]
+      additionalProperties: false
+      properties:
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Route'
+    RouteStatus:
+      type: string
+      enum: [ACCEPTED, ARRIVED_STORE, PICKED_UP, DELIVERED]
+    RouteBreakdown:
+      type: object
+      description: Earnings for a delivered route, by source.
+      required: [base, promo, loyalty, total]
+      additionalProperties: false
+      properties:
+        base:
+          $ref: '#/components/schemas/Money'
+        promo:
+          $ref: '#/components/schemas/Money'
+        loyalty:
+          $ref: '#/components/schemas/Money'
+        total:
+          $ref: '#/components/schemas/Money'
+    CurrentRoute:
+      type: object
+      required: [id, status, stops, value, promo, loyaltyAddOn]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        status:
+          $ref: '#/components/schemas/RouteStatus'
+        stops:
+          type: array
+          minItems: 2
+          items:
+            $ref: '#/components/schemas/Stop'
+        value:
+          $ref: '#/components/schemas/Money'
+        promo:
+          $ref: '#/components/schemas/MoneyOrNull'
+        loyaltyAddOn:
+          $ref: '#/components/schemas/MoneyOrNull'
+        breakdown:
+          description: Present only when status is DELIVERED.
+          $ref: '#/components/schemas/RouteBreakdown'
+    RouteStatusRequest:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum: [ARRIVED_STORE, PICKED_UP, DELIVERED]
+    EarningSource:
+      type: string
+      enum: [DELIVERY, PROMO, LOYALTY, MISSION, RANKING]
+    EarningEntry:
+      type: object
+      required: [id, date, source, label, amount]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        date:
+          type: string
+          format: date
+        source:
+          $ref: '#/components/schemas/EarningSource'
+        label:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Money'
+    EarningsResponse:
+      type: object
+      required: [period, total, entries]
+      additionalProperties: false
+      properties:
+        period:
+          type: string
+          enum: [DAY, WEEK, MONTH]
+        total:
+          $ref: '#/components/schemas/Money'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/EarningEntry'
+    PromotionKind:
+      type: string
+      enum: [EXCLUSIVE, ZONE, ROUTE]
+    Zone:
+      type: object
+      required: [code, name]
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+    Promotion:
+      type: object
+      required: [id, kind, title, maxAmount, progress, endsAt, zone]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        kind:
+          $ref: '#/components/schemas/PromotionKind'
+        title:
+          type: string
+        maxAmount:
+          $ref: '#/components/schemas/Money'
+        progress:
+          type: object
+          required: [current, target]
+          additionalProperties: false
+          properties:
+            current:
+              type: integer
+              minimum: 0
+            target:
+              type: integer
+              minimum: 1
+        endsAt:
+          type: string
+          format: date-time
+        zone:
+          oneOf:
+            - $ref: '#/components/schemas/Zone'
+            - type: 'null'
+    PromotionsResponse:
+      type: object
+      required: [promotions]
+      additionalProperties: false
+      properties:
+        promotions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Promotion'

@@ -1,5 +1,10 @@
 flowchart LR
     User[User] --> Frontend[Frontend]
-    Frontend --> APIs[APIs]
+    subgraph frontend
+        Frontend --> Client[API client]
+    end
+    Client --> APIs[APIs]
+    Contracts[services/*/contract openapi.yaml] --> Client
+    Contracts --> APIs
     APIs --> Services[Services]
     Services --> Databases[Databases]

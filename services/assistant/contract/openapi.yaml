@@ -1,0 +1,186 @@
+openapi: 3.1.0
+info:
+  title: Courier Assistant API
+  version: 1.0.0
+  summary: Free-text help for couriers, with quick replies.
+  description: |
+    Contract for the assistant service consumed by the courier frontend.
+
+    Conventions assumed from iFood-style APIs (developer docs not accessible)
+    - Paths: /{module}/v1.0/... with module `assistant`.
+    - Money: JSON numbers in BRL with 2 decimals.
+    - Dates: ISO 8601.
+    - Enums: UPPER_SNAKE.
+    - Errors: { code, message }.
+    - Auth: mocked bearer token. Any non-empty token identifies the demo courier.
+servers:
+  - url: https://api.example.invalid
+    description: Placeholder base URL. The frontend sets NEXT_PUBLIC_API_BASE_URL at runtime.
+security:
+  - bearerAuth: []
+tags:
+  - name: assistant
+    description: Courier help chat.
+paths:
+  /assistant/v1.0/messages:
+    post:
+      operationId: sendAssistantMessage
+      summary: Send a message to the courier assistant.
+      description: |
+        Sends one free-text message. Pass `conversationId` as null to start a new
+        conversation; pass the value returned by the first reply to continue it.
+      tags:
+        - assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+            examples:
+              clienteNaoAtende:
+                summary: Courier starts a conversation about an unresponsive customer.
+                value:
+                  conversationId: null
+                  text: Cliente não atende
+              followUp:
+                summary: Courier taps a quick reply in an existing conversation.
+                value:
+                  conversationId: conv_7f3a9c21
+                  text: Já toquei em Cheguei
+      responses:
+        '200':
+          description: The assistant reply for the message.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendMessageResponse'
+              examples:
+                clienteNaoAtende:
+                  summary: Guides the courier when the customer does not answer.
+                  value:
+                    conversationId: conv_7f3a9c21
+                    reply:
+                      id: msg_0001
+                      text: >-
+                        Toque em Cheguei e aguarde 5 minutos antes de tentar contato
+                        de novo. Se o cliente continuar sem responder, siga o
+                        procedimento de entrega.
+                      quickReplies:
+                        - Já toquei em Cheguei
+                        - Falar com suporte
+                followUp:
+                  summary: Confirms the courier already tapped Cheguei.
+                  value:
+                    conversationId: conv_7f3a9c21
+                    reply:
+                      id: msg_0002
+                      text: >-
+                        Ótimo. Aguarde mais alguns minutos na porta. Se o cliente não
+                        aparecer até o fim da espera, fale com o suporte para
+                        registrar a ocorrência.
+                      quickReplies:
+                        - Falar com suporte
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          description: The message failed validation, for example empty or longer than 1000 characters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidMessage:
+                  summary: Message text is empty.
+                  value:
+                    code: INVALID_MESSAGE
+                    message: O texto da mensagem deve ter entre 1 e 1000 caracteres.
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Mocked. Any non-empty bearer token identifies the demo courier.
+  responses:
+    Unauthorized:
+      description: Missing or invalid bearer token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            missingToken:
+              summary: No Authorization header was sent.
+              value:
+                code: UNAUTHORIZED
+                message: Token de acesso ausente.
+  schemas:
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Stable machine-readable error code in UPPER_SNAKE.
+          examples:
+            - INVALID_MESSAGE
+        message:
+          type: string
+          description: Human-readable message in pt-BR.
+    SendMessageRequest:
+      type: object
+      required:
+        - conversationId
+        - text
+      additionalProperties: false
+      properties:
+        conversationId:
+          type: [string, 'null']
+          description: Null starts a new conversation. Otherwise the id returned by the first reply.
+          examples:
+            - conv_7f3a9c21
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Free-text message from the courier.
+          examples:
+            - Cliente não atende
+    SendMessageResponse:
+      type: object
+      required:
+        - conversationId
+        - reply
+      properties:
+        conversationId:
+          type: string
+          description: Conversation id to send with every later message.
+          examples:
+            - conv_7f3a9c21
+        reply:
+          $ref: '#/components/schemas/AssistantReply'
+    AssistantReply:
+      type: object
+      required:
+        - id
+        - text
+        - quickReplies
+      properties:
+        id:
+          type: string
+          description: Reply id.
+          examples:
+            - msg_0001
+        text:
+          type: string
+          description: Reply text in pt-BR.
+        quickReplies:
+          type: array
+          description: Tappable chips. Tapping one sends its text as the next message.
+          items:
+            type: string
+          examples:
+            - - Já toquei em Cheguei
+              - Falar com suporte

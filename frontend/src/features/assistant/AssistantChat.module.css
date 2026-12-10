@@ -1,0 +1,294 @@
+/* Assistente: App register. Neutrals, red only for actions, alert only for an unsent message. */
+
+.chat {
+  /* Bottom nav height: 48px link + 1px top border (ui/BottomNav.module.css). */
+  --nav-height: 49px;
+
+  display: flex;
+  flex-direction: column;
+  /* Cancel the shared .screen padding so header and composer can run edge to edge. */
+  margin: calc(-1 * var(--space-5));
+  min-height: calc(var(--phone-height, 100dvh) - var(--nav-height));
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  background: var(--surface-0);
+  border-bottom: 1px solid var(--line-200);
+  text-align: center;
+}
+
+.title {
+  font: 600 var(--text-header) / var(--lh-header) var(--font-ui);
+  letter-spacing: var(--tracking-header);
+  text-transform: uppercase;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font: 400 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  color: var(--ink-600);
+}
+
+.thread {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  /* Anchor the conversation to the composer: replies and chips stay in thumb reach. */
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-4);
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  animation: rise var(--motion-fast) var(--ease-out);
+}
+
+.row[data-author="courier"] {
+  align-items: flex-end;
+}
+
+.bubble {
+  max-width: 85%;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  font: 400 var(--text-body) / var(--lh-body) var(--font-ui);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.bubble[data-author="assistant"] {
+  background: var(--surface-0);
+  border: 1px solid var(--line-200);
+  border-top-left-radius: var(--space-1);
+  color: var(--ink-900);
+}
+
+.bubble[data-author="courier"] {
+  background: var(--red-50);
+  border: 1px solid var(--red-50);
+  border-top-right-radius: var(--space-1);
+  color: var(--ink-900);
+}
+
+.bubble[data-status="failed"] {
+  background: var(--surface-0);
+  border-color: var(--alert-500);
+}
+
+.unsent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.unsentLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: 400 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  color: var(--ink-600);
+}
+
+.unsentLabel svg {
+  color: var(--alert-500);
+}
+
+.retry {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  margin-right: calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--red-600-text);
+  font: 600 var(--text-body) / var(--lh-body) var(--font-ui);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.retry:hover {
+  background: var(--red-50);
+}
+
+.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  height: 48px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-card);
+  border-top-left-radius: var(--space-1);
+  background: var(--surface-0);
+  border: 1px solid var(--line-200);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--ink-600);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: rise var(--motion-fast) var(--ease-out);
+}
+
+.chip {
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--red-500);
+  border-radius: var(--radius-pill);
+  background: var(--surface-0);
+  color: var(--red-600-text);
+  font: 600 var(--text-body) / var(--lh-body) var(--font-ui);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.chip:hover {
+  background: var(--red-50);
+}
+
+.chip:active {
+  background: var(--red-50);
+  transform: scale(0.98);
+}
+
+.composer {
+  position: sticky;
+  bottom: var(--nav-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  background: var(--surface-0);
+  border-top: 1px solid var(--line-200);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-pill);
+  background: var(--surface-50);
+  color: var(--ink-900);
+  font: 400 var(--text-body) / var(--lh-body) var(--font-ui);
+  caret-color: var(--red-500);
+  transition: border-color var(--motion-fast) var(--ease-out);
+}
+
+.input::placeholder {
+  color: var(--ink-600);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--red-500);
+  background: var(--surface-0);
+}
+
+.send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--red-500);
+  color: var(--surface-0);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.send:hover {
+  background: #c81724;
+}
+
+.send:disabled {
+  background: var(--line-200);
+  color: var(--ink-600);
+  cursor: not-allowed;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .chips {
+    animation: none;
+  }
+
+  .dot {
+    animation: none;
+    opacity: 0.7;
+  }
+}

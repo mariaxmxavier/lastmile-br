@@ -1,0 +1,195 @@
+openapi: 3.1.0
+info:
+  title: Users API (courier profile)
+  version: 1.0.0
+  summary: Courier profile, Score and indicators for the courier frontend mockup.
+  description: |
+    Contract for the users service, consumed by the courier frontend (Perfil screen).
+
+    Conventions assumed from iFood-style APIs (developer docs not accessible):
+    paths are versioned as `/{module}/v1.0/...`, authentication is a bearer token,
+    errors use the shared `{ code, message }` body, money is a JSON number in BRL
+    with 2 decimals, dates are ISO 8601, and enums are UPPER_SNAKE.
+
+    Authentication is mocked: any non-empty bearer token identifies the demo courier.
+    No token-issuing endpoint is defined.
+servers:
+  - url: http://localhost:8000
+    description: Local backend simulation (optional; the frontend uses fixtures when no base URL is set)
+security:
+  - bearerAuth: []
+paths:
+  /users/v1.0/me:
+    get:
+      operationId: getMe
+      summary: Get the authenticated courier's profile
+      description: Returns the courier profile, Score level (null below 28 hours online) and indicators.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Courier profile with Score and indicators.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Courier"
+              examples:
+                scoreTwo:
+                  summary: Score 2, delivered 98%
+                  value:
+                    id: cou_8f3a2b
+                    name: Rafael Gomes
+                    vehicle: MOTO
+                    city: São Paulo - SP
+                    photoUrl: null
+                    onlineHours28d: 46
+                    score:
+                      level: 2
+                      updatedAt: "2026-12-09T23:59:00-03:00"
+                      indicators:
+                        delivered: 98
+                        collected: 97
+                        ratings: 4.8
+                        punctuality: 1.2
+                        attendance: 96.5
+                newCourier:
+                  summary: New courier, 12 hours online, no Score level yet
+                  value:
+                    id: cou_c41d07
+                    name: Juliana Ferreira
+                    vehicle: BIKE
+                    city: São Paulo - SP
+                    photoUrl: null
+                    onlineHours28d: 12
+                    score:
+                      level: null
+                      updatedAt: "2026-12-10T08:00:00-03:00"
+                      indicators:
+                        delivered: 100
+                        collected: 100
+                        ratings: null
+                        punctuality: null
+                        attendance: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Any non-empty bearer token identifies the demo courier.
+  responses:
+    Unauthorized:
+      description: Missing or empty bearer token.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            missingToken:
+              summary: No Authorization header
+              value:
+                code: UNAUTHORIZED
+                message: Authorization header with a bearer token is required.
+  schemas:
+    Error:
+      type: object
+      description: Shared error body used by every operation.
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Machine-readable error code in UPPER_SNAKE.
+          examples:
+            - UNAUTHORIZED
+        message:
+          type: string
+          description: Human-readable message in pt-BR.
+    Courier:
+      type: object
+      required:
+        - id
+        - name
+        - vehicle
+        - city
+        - photoUrl
+        - onlineHours28d
+        - score
+      properties:
+        id:
+          type: string
+          description: Courier identifier.
+        name:
+          type: string
+          description: Full name as shown to the courier.
+        vehicle:
+          type: string
+          enum:
+            - MOTO
+            - BIKE
+        city:
+          type: string
+          description: City and state, for example São Paulo - SP.
+        photoUrl:
+          type: [string, "null"]
+          format: uri
+          description: Profile photo URL, or null when none is set.
+        onlineHours28d:
+          type: integer
+          minimum: 0
+          description: Hours online in the rolling 28-day window.
+        score:
+          $ref: "#/components/schemas/Score"
+    Score:
+      type: object
+      required:
+        - level
+        - updatedAt
+        - indicators
+      properties:
+        level:
+          type: [integer, "null"]
+          enum: [1, 2, 3, null]
+          description: Score level 1 to 3, or null when the courier has fewer than 28 hours online.
+        updatedAt:
+          type: string
+          format: date-time
+          description: When the Score and indicators were last calculated (ISO 8601).
+        indicators:
+          $ref: "#/components/schemas/ScoreIndicators"
+    ScoreIndicators:
+      type: object
+      description: Indicators shown on Perfil. Values are null when not yet measurable.
+      required:
+        - delivered
+        - collected
+        - ratings
+        - punctuality
+        - attendance
+      properties:
+        delivered:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 100
+          description: Pedidos entregues, percent.
+        collected:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 100
+          description: Pedidos coletados, percent.
+        ratings:
+          type: [number, "null"]
+          minimum: 1
+          maximum: 5
+          description: Average customer rating (avaliações) on a 1 to 5 scale.
+        punctuality:
+          type: [number, "null"]
+          minimum: 0
+          description: Average minutes late (pontualidade). Zero or below means on time.
+        attendance:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 100
+          description: Comparecimento, percent of accepted routes attended.

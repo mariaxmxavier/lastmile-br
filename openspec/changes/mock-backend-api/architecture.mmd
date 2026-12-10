@@ -1,0 +1,18 @@
+flowchart LR
+  FE[frontend Next.js] -->|HTTP bearer demo| App[mock_api composition root]
+  App --> U[users router]
+  App --> D[delivery router]
+  App --> A[assistant router]
+  App --> G[gamification router]
+  U --> USQL[(users.db SQLite)]
+  D --> DSQL[(delivery.db SQLite)]
+  D --> DDOC[(delivery_docs.json TinyDB)]
+  A --> ADOC[(assistant_docs.json TinyDB)]
+  G --> GSQL[(gamification.db SQLite)]
+  G -->|port| U
+  G -->|port| D
+  Seed[services name database seed] --> USQL
+  Seed --> DSQL
+  Seed --> DDOC
+  Seed --> ADOC
+  Seed --> GSQL

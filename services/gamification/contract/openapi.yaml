@@ -1,0 +1,630 @@
+openapi: 3.1.0
+info:
+  title: Gamification API (courier)
+  version: 1.0.0
+  summary: Missions, badges, Fidelidade loyalty tier and city ranking for couriers.
+  description: |
+    Conventions assumed from iFood-style APIs (developer docs not accessible)
+
+    Scope: the courier-facing gamification module of the lastmile-br mockup.
+    Only the operations the courier frontend consumes are defined here.
+
+    Conventions:
+    - Paths follow `/{module}/v1.0/...`.
+    - Money is a JSON number in BRL with 2 decimals (for example `25.00`).
+    - XP amounts are integers.
+    - Dates are ISO 8601 with the America/Sao_Paulo offset.
+    - Enums are UPPER_SNAKE.
+    - Every operation requires a bearer token. Any non-empty token identifies
+      the demo courier. No token-issuing endpoint exists.
+    - Every error response uses the shared `Error` body `{code, message}`.
+
+    Rules the responses implement (the backend simulation must follow them):
+    - Missions: DAILY ends at 23:59 of the same day, WEEKLY ends on Sunday at
+      23:59, MONTHLY ends on the last day of the month. A COMPLETED mission can
+      be claimed once; claiming records a MISSION earning.
+    - Loyalty (Fidelidade): evaluated on the 1st of each month. Score 3 in at
+      least 8 of the last 13 weeks is required for any tier. OURO needs 400 to
+      849 deliveries in the last 3 months. DIAMANTE needs 850 or more. Otherwise
+      the tier is NONE. Each delivery in a tier adds a LOYALTY earning on top of
+      the base pay: OURO R$1,00, DIAMANTE R$1,10.
+    - Ranking: one city and one calendar month, reset on the 1st. Points are the
+      courier's deliveries in the month, each multiplied by the Score level at
+      delivery time (Score 1 = 1.0, Score 2 = 1.2, Score 3 = 1.5). Final
+      positions map to prizes: #1 to #2 MOTORCYCLE, #3 to #10 CASH_1000 (R$
+      1.000), #11 to #50 CASH_100 (R$ 100), beyond #50 NONE. Cash prizes are
+      recorded as RANKING earnings. All ranking data is simulated.
+servers:
+  - url: http://localhost:8080
+    description: Local backend simulation (mock)
+tags:
+  - name: Missions
+    description: Short-term goals and claimable rewards.
+  - name: Badges
+    description: Achievement badges, earned or locked.
+  - name: Loyalty
+    description: Fidelidade tier and progress.
+  - name: Ranking
+    description: Monthly city ranking (simulated).
+
+security:
+  - bearerAuth: []
+
+paths:
+  /gamification/v1.0/missions:
+    get:
+      operationId: listMissions
+      tags: [Missions]
+      summary: List the courier's missions for the current periods.
+      description: |
+        Returns active, completed and claimed missions.
+        Status: ACTIVE means in progress, COMPLETED means ready to claim,
+        CLAIMED means the reward was already recorded.
+        Reward kind MONEY uses BRL with 2 decimals. Reward kind XP uses integer points.
+        Period DAILY ends at 23:59 of the same day, WEEKLY ends on Sunday at 23:59,
+        MONTHLY ends on the last day of the month.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Missions for the courier.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MissionList"
+              examples:
+                threeMissions:
+                  summary: Weekly in progress, daily completed, monthly XP mission.
+                  value:
+                    missions:
+                      - id: mis_7f3a9c01
+                        title: Complete 8 entregas
+                        period: WEEKLY
+                        progress:
+                          current: 4
+                          target: 8
+                        reward:
+                          kind: MONEY
+                          amount: 25.00
+                        endsAt: "2026-12-13T23:59:59-03:00"
+                        status: ACTIVE
+                      - id: mis_2b8d4e77
+                        title: Faça 3 entregas hoje
+                        period: DAILY
+                        progress:
+                          current: 3
+                          target: 3
+                        reward:
+                          kind: MONEY
+                          amount: 8.00
+                        endsAt: "2026-12-10T23:59:59-03:00"
+                        status: COMPLETED
+                      - id: mis_c51e0a92
+                        title: Acumule 20 entregas no mês
+                        period: MONTHLY
+                        progress:
+                          current: 12
+                          target: 20
+                        reward:
+                          kind: XP
+                          amount: 500
+                        endsAt: "2026-12-31T23:59:59-03:00"
+                        status: ACTIVE
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /gamification/v1.0/missions/{missionId}/claim:
+    post:
+      operationId: claimMission
+      tags: [Missions]
+      summary: Claim the reward of a completed mission.
+      description: |
+        Claims a mission in status COMPLETED and records a MISSION earning.
+        Returns the mission with status CLAIMED and the earning id.
+        Returns 409 NOT_CLAIMABLE when the mission is ACTIVE or already CLAIMED.
+        Returns 404 MISSION_NOT_FOUND when the id does not belong to the courier.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: missionId
+          in: path
+          required: true
+          description: Mission id from the missions list.
+          schema:
+            type: string
+            examples: [mis_2b8d4e77]
+      responses:
+        "200":
+          description: Reward claimed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimResult"
+              examples:
+                claimedDailyMission:
+                  summary: Daily mission claimed, R$ 8,00 recorded as a MISSION earning.
+                  value:
+                    mission:
+                      id: mis_2b8d4e77
+                      title: Faça 3 entregas hoje
+                      period: DAILY
+                      progress:
+                        current: 3
+                        target: 3
+                      reward:
+                        kind: MONEY
+                        amount: 8.00
+                      endsAt: "2026-12-10T23:59:59-03:00"
+                      status: CLAIMED
+                    earningId: ern_9d02f6ab
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Mission not found for this courier.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: MISSION_NOT_FOUND
+                message: Missão não encontrada.
+        "409":
+          description: Mission is not completed or was already claimed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: NOT_CLAIMABLE
+                message: Esta missão não está disponível para resgate.
+
+  /gamification/v1.0/badges:
+    get:
+      operationId: listBadges
+      tags: [Badges]
+      summary: List earned and locked badges.
+      description: |
+        Earned badges have `earned: true` and an `earnedAt` timestamp.
+        Locked badges have `earned: false` and `earnedAt: null`.
+        Every badge has an `unlockHint` that explains how to earn it.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Badges for the courier.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadgeList"
+              examples:
+                fiveBadgesThreeEarned:
+                  summary: Five badges, three earned.
+                  value:
+                    badges:
+                      - id: bdg_first_delivery
+                        name: Primeira entrega
+                        earned: true
+                        earnedAt: "2026-03-14T19:22:10-03:00"
+                        unlockHint: Complete sua primeira entrega.
+                      - id: bdg_streak_7
+                        name: Sequência de 7 dias
+                        earned: true
+                        earnedAt: "2026-05-02T08:47:31-03:00"
+                        unlockHint: Entregue em 7 dias seguidos.
+                      - id: bdg_score_3_month
+                        name: Score 3 no mês
+                        earned: true
+                        earnedAt: "2026-09-30T23:58:12-03:00"
+                        unlockHint: Mantenha Score 3 durante um mês inteiro.
+                      - id: bdg_fifty_routes
+                        name: 50 rotas em um mês
+                        earned: false
+                        earnedAt: null
+                        unlockHint: Complete 50 rotas em um único mês.
+                      - id: bdg_diamante
+                        name: Diamante
+                        earned: false
+                        earnedAt: null
+                        unlockHint: Alcance o nível Diamante no Fidelidade.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /gamification/v1.0/loyalty:
+    get:
+      operationId: getLoyalty
+      tags: [Loyalty]
+      summary: Get the courier's Fidelidade tier and progress.
+      description: |
+        Tier is evaluated on the 1st of each month. Score 3 in at least 8 of the
+        last 13 weeks is required for any tier. OURO needs 400 to 849 deliveries
+        in the last 3 months. DIAMANTE needs 850 or more. Otherwise the tier is NONE.
+        Add-on per delivery: OURO R$1,00 and DIAMANTE R$1,10, recorded as a LOYALTY earning.
+        `next` gives the thresholds for the next tier, or null at the top tier.
+        All values are returned by the contract; the frontend does not compute them.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Loyalty status for the courier.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Loyalty"
+              examples:
+                ouroCourier:
+                  summary: OURO courier with 620 deliveries in the window.
+                  value:
+                    tier: OURO
+                    addOnPerDelivery: 1.00
+                    weeksAtScore3: 9
+                    deliveries3m: 620
+                    evaluatedAt: "2026-12-01T00:00:00-03:00"
+                    next:
+                      tier: DIAMANTE
+                      deliveriesTarget: 850
+                      weeksTarget: 8
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /gamification/v1.0/ranking:
+    get:
+      operationId: getRanking
+      tags: [Ranking]
+      summary: Get the monthly city ranking (simulated).
+      description: |
+        One city and one calendar month. The ranking resets on the 1st.
+        Points are the courier's deliveries in the month, each multiplied by the
+        Score level at delivery time (Score 1 = 1.0, Score 2 = 1.2, Score 3 = 1.5).
+        Prize by final position: #1 to #2 MOTORCYCLE, #3 to #10 CASH_1000 (R$ 1.000),
+        #11 to #50 CASH_100 (R$ 100), beyond #50 NONE. Cash prizes are recorded as
+        RANKING earnings. `nextTier` gives the points needed to reach the next prize
+        tier, or null when the courier is already in the top tier.
+        `simulated` is always true: the ranking is labeled "simulado" in the UI.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: city
+          in: query
+          required: true
+          description: City name, for example São Paulo.
+          schema:
+            type: string
+            minLength: 1
+            examples: [São Paulo]
+        - name: month
+          in: query
+          required: true
+          description: Calendar month in YYYY-MM format.
+          schema:
+            type: string
+            pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            examples: ["2026-12"]
+      responses:
+        "200":
+          description: Ranking for the city and month.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ranking"
+              examples:
+                saoPauloPosition12:
+                  summary: Courier at #12 with 40 points to #10 in São Paulo.
+                  value:
+                    city: São Paulo
+                    month: "2026-12"
+                    simulated: true
+                    me:
+                      position: 12
+                      points: 760.0
+                      prize: CASH_100
+                    nextTier:
+                      prize: CASH_1000
+                      pointsNeeded: 40.0
+                    top:
+                      - position: 1
+                        name: Rafael S.
+                        points: 1245.5
+                        prize: MOTORCYCLE
+                      - position: 2
+                        name: Camila O.
+                        points: 1190.0
+                        prize: MOTORCYCLE
+                      - position: 3
+                        name: Bruno T.
+                        points: 1102.5
+                        prize: CASH_1000
+                      - position: 4
+                        name: Juliana M.
+                        points: 1050.0
+                        prize: CASH_1000
+                      - position: 5
+                        name: Diego F.
+                        points: 980.0
+                        prize: CASH_1000
+                      - position: 6
+                        name: Larissa P.
+                        points: 960.0
+                        prize: CASH_1000
+                      - position: 7
+                        name: Thiago R.
+                        points: 912.5
+                        prize: CASH_1000
+                      - position: 8
+                        name: Patrícia L.
+                        points: 880.0
+                        prize: CASH_1000
+                      - position: 9
+                        name: Marcos V.
+                        points: 840.0
+                        prize: CASH_1000
+                      - position: 10
+                        name: Aline N.
+                        points: 800.0
+                        prize: CASH_1000
+        "400":
+          description: Missing city or month, or month not in YYYY-MM format.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: INVALID_MONTH
+                message: O mês deve estar no formato AAAA-MM.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Any non-empty bearer token identifies the demo courier.
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid bearer token.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            code: UNAUTHORIZED
+            message: Token de acesso ausente.
+
+  schemas:
+    Error:
+      type: object
+      description: Shared error body for every operation.
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Machine-readable error code in UPPER_SNAKE.
+        message:
+          type: string
+          description: Human-readable message in pt-BR.
+      additionalProperties: false
+
+    MissionPeriod:
+      type: string
+      enum: [DAILY, WEEKLY, MONTHLY]
+
+    MissionStatus:
+      type: string
+      enum: [ACTIVE, COMPLETED, CLAIMED]
+
+    RewardKind:
+      type: string
+      enum: [MONEY, XP]
+
+    Mission:
+      type: object
+      required: [id, title, period, progress, reward, endsAt, status]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+          description: Mission title in pt-BR.
+        period:
+          $ref: "#/components/schemas/MissionPeriod"
+        progress:
+          $ref: "#/components/schemas/MissionProgress"
+        reward:
+          $ref: "#/components/schemas/Reward"
+        endsAt:
+          type: string
+          format: date-time
+        status:
+          $ref: "#/components/schemas/MissionStatus"
+      additionalProperties: false
+
+    MissionProgress:
+      type: object
+      required: [current, target]
+      properties:
+        current:
+          type: integer
+          minimum: 0
+        target:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+
+    Reward:
+      type: object
+      description: MONEY amounts are BRL with 2 decimals; XP amounts are integers.
+      required: [kind, amount]
+      properties:
+        kind:
+          $ref: "#/components/schemas/RewardKind"
+        amount:
+          type: number
+          minimum: 0
+      additionalProperties: false
+
+    MissionList:
+      type: object
+      required: [missions]
+      properties:
+        missions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Mission"
+      additionalProperties: false
+
+    ClaimResult:
+      type: object
+      required: [mission, earningId]
+      properties:
+        mission:
+          $ref: "#/components/schemas/Mission"
+        earningId:
+          type: string
+          description: Id of the MISSION earning recorded by the claim.
+      additionalProperties: false
+
+    Badge:
+      type: object
+      required: [id, name, earned, earnedAt, unlockHint]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        earned:
+          type: boolean
+        earnedAt:
+          type: [string, "null"]
+          format: date-time
+          description: Set when earned; null when locked.
+        unlockHint:
+          type: string
+          description: How to earn the badge, in pt-BR.
+      additionalProperties: false
+
+    BadgeList:
+      type: object
+      required: [badges]
+      properties:
+        badges:
+          type: array
+          items:
+            $ref: "#/components/schemas/Badge"
+      additionalProperties: false
+
+    LoyaltyTier:
+      type: string
+      enum: [NONE, OURO, DIAMANTE]
+
+    NextTier:
+      type: object
+      required: [tier, deliveriesTarget, weeksTarget]
+      properties:
+        tier:
+          $ref: "#/components/schemas/LoyaltyTier"
+        deliveriesTarget:
+          type: integer
+          minimum: 0
+          description: Deliveries needed in the last 3 months.
+        weeksTarget:
+          type: integer
+          minimum: 0
+          maximum: 13
+          description: Weeks at Score 3 needed out of the last 13.
+      additionalProperties: false
+
+    Loyalty:
+      type: object
+      required: [tier, addOnPerDelivery, weeksAtScore3, deliveries3m, evaluatedAt, next]
+      properties:
+        tier:
+          $ref: "#/components/schemas/LoyaltyTier"
+        addOnPerDelivery:
+          type: number
+          minimum: 0
+          description: BRL added per delivery in the tier (OURO 1.00, DIAMANTE 1.10, NONE 0.00).
+        weeksAtScore3:
+          type: integer
+          minimum: 0
+          maximum: 13
+        deliveries3m:
+          type: integer
+          minimum: 0
+        evaluatedAt:
+          type: string
+          format: date-time
+        next:
+          oneOf:
+            - $ref: "#/components/schemas/NextTier"
+            - type: "null"
+      additionalProperties: false
+
+    RankingPrize:
+      type: string
+      enum: [MOTORCYCLE, CASH_1000, CASH_100, NONE]
+
+    RankingEntry:
+      type: object
+      required: [position, name, points, prize]
+      properties:
+        position:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          description: Short display name (first name and last initial).
+        points:
+          type: number
+          minimum: 0
+          description: Ranking points, deliveries weighted by Score level.
+        prize:
+          $ref: "#/components/schemas/RankingPrize"
+      additionalProperties: false
+
+    Ranking:
+      type: object
+      required: [city, month, simulated, me, nextTier, top]
+      properties:
+        city:
+          type: string
+        month:
+          type: string
+          pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$"
+        simulated:
+          type: boolean
+          const: true
+          description: Always true. The UI labels ranking data as "simulado".
+        me:
+          type: object
+          required: [position, points, prize]
+          properties:
+            position:
+              type: integer
+              minimum: 1
+            points:
+              type: number
+              minimum: 0
+            prize:
+              $ref: "#/components/schemas/RankingPrize"
+          additionalProperties: false
+        nextTier:
+          oneOf:
+            - type: object
+              required: [prize, pointsNeeded]
+              properties:
+                prize:
+                  $ref: "#/components/schemas/RankingPrize"
+                pointsNeeded:
+                  type: number
+                  minimum: 0
+                  description: Points needed to reach the next prize tier.
+              additionalProperties: false
+            - type: "null"
+        top:
+          type: array
+          description: Top 10 of the city and month.
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/RankingEntry"
+      additionalProperties: false
