@@ -49,10 +49,10 @@ export function availability(
   capabilities: readonly string[],
 ): Availability {
   if (!scenario.modes.includes(mode)) {
-    return { enabled: false, reason: mode === "fixture" ? "live only" : "fixture only" };
+    return { enabled: false, reason: mode === "fixture" ? "Disponível apenas ao vivo" : "Disponível apenas em Exemplos" };
   }
   if (scenario.requires && !capabilities.includes(scenario.requires)) {
-    return { enabled: false, reason: `The API does not report ${scenario.requires} support` };
+    return { enabled: false, reason: `A API não oferece o recurso ${scenario.requires}` };
   }
   return { enabled: true };
 }
@@ -60,7 +60,7 @@ export function availability(
 function messageOf(error: unknown): string {
   if (error instanceof Error) return error.message;
   if (typeof error === "string") return error;
-  return "Request failed";
+  return "Falha na requisição";
 }
 
 export function createRunner(deps: RunnerDeps): ScenarioRunner {
@@ -110,7 +110,7 @@ export function createRunner(deps: RunnerDeps): ScenarioRunner {
 
   async function select(scenarioId: string): Promise<void> {
     const scenario = scenarios.find((item) => item.id === scenarioId);
-    if (!scenario) throw new Error(`Unknown scenario: ${scenarioId}`);
+    if (!scenario) throw new Error(`Cenário desconhecido: ${scenarioId}`);
     if (!availability(scenario, deps.getMode(), deps.getCapabilities()).enabled) return;
     await startScenario(scenario);
   }

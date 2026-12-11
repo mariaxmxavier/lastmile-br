@@ -397,6 +397,19 @@ The fill carries the colour. The text stays ink on mustard-400 and alert-500, wh
 
 **Console don'ts.** No display type, no red-neon, no card shadows (the popover is the exception), no eyebrow labels above headings.
 
+## Explainer register
+
+A scoped exception to the light-only rule, and it exists only inside the console stage, behind the **App | RAG** switch. The phone and every courier screen stay light. The explainer is a presenter tool that animates how the route assistant answers one question (Pergunta, Guardrail, Banco de evidências, Seleção, Validação, Resposta). It is drawn in code with Remotion's `Player` at 1280x720, 30 fps; there is no video file.
+
+- **Canvas.** Black `#000` with white text. Secondary text is white at 62% (7.3:1); strokes and idle borders are white at 24% and never carry text. The one accent is red-500: the active pipeline node, the packet, the matched-term underline, the connector, the redaction token, the blocked gate and cross. Red-500 is 4.4:1 on black, so it is for fills, strokes and large type only; small text stays white. No green: nothing here is money.
+- **Type.** Chapter titles use Barlow Condensed (`--font-display`) at 800, uppercase, 76px, inside the canvas only. Data (fact ids, field paths, normalized question, redaction tokens, status) uses `--font-mono`. The question and the courier's answer use the system UI stack. Canvas text is never below 20px at 1280 wide, so it stays readable when the player scales to the 880px stage column.
+- **Layout.** When the RAG view is active the shell sets `data-view="rag"` and the middle column widens from `minmax(0, 434px)` to `minmax(0, 880px)`; both side columns stay visible. The phone host is `hidden` but mounted, so its screen and state survive the switch.
+- **Persistent pipeline.** Six nodes at the top of the canvas. The active node is red-500, passed nodes are white, upcoming nodes are hollow, skipped nodes are struck through. The path behind the active node fills as the chapter plays.
+- **Scenes.** Evidence is a table: source fixture rows cross a dashed allowlist into the snapshot, and the private note is struck and dropped. The guardrail is a gate: a clean question opens it and PII morphs to `[REDACTED_*]`; an unsafe one stops at the closed gate and rebounds. Selection shows the normalized question with matched terms underlined and a connector to the chosen fact. Validation draws a tick or cross per id against the snapshot. The answer is the courier's message bubble plus a status chip. Skipped chapters show a dashed cut and the reason.
+- **Motion.** `spring` and `interpolate` only, driven by the composition frame; no CSS animation. Entrances use the console's exponential ease-out. Under `prefers-reduced-motion` each chapter draws its settled final frame, and the chapter bar still navigates.
+- **Controls around the canvas** are the console's Operate register: white chrome, ink pill for the active switch option, 40-48px targets, ink focus rings on white and white focus rings on the black screen. The black screen holds the canvas, the subtitle, the chapter bar (per-chapter red progress, skipped chapters struck through and marked "pulado") and Pausar, Repetir and narration controls. No scrubber. Narration is the browser's pt-BR speech with subtitles; without a pt voice the control reads "Narração indisponível" and subtitles continue.
+- **Live check.** "Conferir na API" appears only in Ao vivo mode and asks the real route assistant the same question through the API client, so the request shows in the dataflow panel.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -409,7 +422,7 @@ The fill carries the colour. The text stays ink on mustard-400 and alert-500, wh
 ### Don't:
 - **Don't** put display type or red-neon on any delivery-flow step (Rotas, Rota em andamento).
 - **Don't** use red for money; green means money, red means action, brand or the claimable outlier.
-- **Don't** use dark mode, CSS gradients, glassmorphism, or generic icon tiles.
+- **Don't** use dark mode (the Explainer register inside the console stage is the one exception), CSS gradients, glassmorphism, or generic icon tiles.
 - **Don't** present mock numbers (ranking, earnings) as real; label them "simulado" in the UI and keep the values in fixtures.
 - **Don't** add shadows to cards (the neon glow on a completed mission is the one exception).
 - **Don't** add kicker or eyebrow labels above titles.

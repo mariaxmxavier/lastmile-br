@@ -25,6 +25,7 @@
 }
 
 .stage {
+  position: relative;
   min-width: 0;
   height: 100dvh;
   display: flex;
@@ -52,4 +53,65 @@
   .side {
     scroll-behavior: auto;
   }
+}
+
+/* App | RAG switch: first control in the left column, so it never covers the phone. */
+.viewSwitch {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-0);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-pill);
+}
+
+.viewOption {
+  min-height: 32px;
+  min-width: 64px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-600);
+  font: 600 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+.viewOption:hover:not([aria-pressed="true"]) {
+  color: var(--ink-900);
+}
+
+.viewOption[aria-pressed="true"] {
+  background: var(--ink-900);
+  color: var(--surface-0);
+}
+
+.viewOption:focus-visible {
+  outline: 2px solid var(--ink-900);
+  outline-offset: 2px;
+}
+
+/* Hidden hosts stay mounted. display: contents keeps the phone's layout as a direct child of the stage. */
+.phoneHost {
+  display: contents;
+}
+
+.phoneHost[hidden],
+.explainerHost[hidden] {
+  display: none;
+}
+
+.explainerHost {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+}
+
+/* RAG view widens the middle column so the 16:9 player is readable; the side columns stay. */
+.shell[data-view="rag"] {
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 880px) minmax(280px, 1.3fr);
 }

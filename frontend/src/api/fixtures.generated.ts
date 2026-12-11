@@ -538,17 +538,17 @@ export const operationFixtures: Record<string, OperationFixture> = {
     "queryParams": [],
     "hasBody": true,
     "successStatus": 200,
-    "defaultExample": "clienteNaoAtende",
+    "defaultExample": "gateColor",
     "examples": {
-      "clienteNaoAtende": {
+      "gateColor": {
         "conversationId": "conv_7f3a9c21",
         "status": "answered",
-        "message": "Toque em Cheguei e aguarde 5 minutos antes de tentar contato de novo. Se o cliente continuar sem responder, siga o procedimento de entrega."
+        "message": "🚪 O portão é *azul*."
       },
-      "followUp": {
+      "entryStreet": {
         "conversationId": "conv_7f3a9c21",
         "status": "answered",
-        "message": "Ótimo. Aguarde mais alguns minutos na porta. Se o cliente não aparecer até o fim da espera, fale com o suporte para registrar a ocorrência."
+        "message": "📍 A entrada fica pela *rua lateral*."
       }
     },
     "errorExamples": {

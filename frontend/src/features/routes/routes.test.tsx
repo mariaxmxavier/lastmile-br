@@ -76,6 +76,20 @@ describe("Rotas disponíveis", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it("opens the existing route when the courier already holds a different route", async () => {
+    const list = vi.spyOn(api, "listAvailableRoutes").mockResolvedValue({ routes: clone(routes) });
+    vi.spyOn(api, "acceptRoute").mockRejectedValue(
+      new ApiError(409, "ROUTE_IN_PROGRESS", "Você já tem uma rota em andamento."),
+    );
+    render(<AvailableRoutes />);
+
+    fireEvent.click((await screen.findAllByRole("button", { name: "Gerar rota" }))[0]);
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/rota"));
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(ROUTE_TAKEN_MESSAGE)).toBeNull();
+  });
+
   it("opens Rota em andamento after a successful acceptance", async () => {
     vi.spyOn(api, "listAvailableRoutes").mockResolvedValue({ routes: clone(routes) });
     vi.spyOn(api, "acceptRoute").mockResolvedValue(clone(accepted));

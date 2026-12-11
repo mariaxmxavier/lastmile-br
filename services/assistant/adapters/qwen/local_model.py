@@ -17,7 +17,7 @@ class QwenLocalModel:
         self,
         model_name: str = "Qwen/Qwen3-0.6B",
         max_new_tokens: int = 64,
-        timeout_seconds: float = 15.0,
+        timeout_seconds: float = 60.0,
     ) -> None:
         self.model_name = model_name
         self.max_new_tokens = max_new_tokens
@@ -55,13 +55,31 @@ class QwenLocalModel:
     def _generate(self, question: str, snapshot: dict[str, Any]) -> str:
         """Load local weights and generate one short JSON response."""
         self._load()
-        prompt = (
-            "Selecione IDs de fatos do snapshot que respondem à pergunta. "
-            'Retorne somente JSON: {"fact_ids": []} se não houver resposta.\n'
-            f"Pergunta: {question}\nSnapshot: "
-            f"{json.dumps(snapshot, ensure_ascii=False)}"
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    "Selecione apenas IDs de fatos do snapshot que respondem à "
+                    "pergunta sobre a entrega em andamento. Responda somente "
+                    'com JSON: {"fact_ids": ["id"]}, ou {"fact_ids": []} se '
+                    "o snapshot não contiver a resposta."
+                ),
+            },
+            {
+                "role": "user",
+                "content": (
+                    f"Pergunta: {question}\nSnapshot: "
+                    f"{json.dumps(snapshot, ensure_ascii=False)}"
+                ),
+            },
+        ]
+        encoded = self._tokenizer.apply_chat_template(
+            messages,
+            add_generation_prompt=True,
+            enable_thinking=False,
+            return_dict=True,
+            return_tensors="pt",
         )
-        encoded = self._tokenizer(prompt, return_tensors="pt")
         generated = self._model.generate(
             **encoded,
             max_new_tokens=self.max_new_tokens,

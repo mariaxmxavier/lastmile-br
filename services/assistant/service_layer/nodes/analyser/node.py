@@ -1,6 +1,8 @@
 """Select supported snapshot facts through a bounded local model call."""
 
 import json
+import re
+import unicodedata
 from collections.abc import Mapping
 from typing import Any, Protocol
 
@@ -22,6 +24,65 @@ class FactSelector(Protocol):
         Returns:
             A JSON mapping or encoded JSON text with the selected IDs.
         """
+
+
+class GroundedFactSelector:
+    """Use an optional model with route context and a grounded fallback."""
+
+    def __init__(self, model: FactSelector | None) -> None:
+        self._model = model
+
+    def select_fact_ids(
+        self, question: str, snapshot: Mapping[str, Any]
+    ) -> Mapping[str, Any]:
+        """Select fact IDs from the sanitized route snapshot.
+
+        Args:
+            question: Sanitized question about the current delivery.
+            snapshot: Prepared evidence for that delivery.
+
+        Returns:
+            The selected IDs, or an empty list when the route cannot answer.
+        """
+        normalized = "".join(
+            character
+            for character in unicodedata.normalize("NFD", question.casefold())
+            if unicodedata.category(character) != "Mn"
+        )
+        normalized = " ".join(re.findall(r"\w+", normalized))
+        # In a route conversation, an unqualified "lá" refers to the delivery.
+        # Require the entire question to avoid treating other places as the route.
+        asks_route_access = (
+            re.fullmatch(
+                r"(?:e )?(?:(?:como (?:eu )?(?:chego|chegar|vou)|por onde (?:eu )?(?:entro|entrar))"
+                r"(?: la| ai| no destino| ao destino| no local| ao local| na entrega)?)",
+                normalized,
+            )
+            is not None
+        )
+        model_question = (
+            "Por onde fica a entrada da entrega em andamento?"
+            if asks_route_access
+            else question
+        )
+        facts = run_analyser(
+            model_question, EvidenceSnapshot.from_mapping(snapshot), self._model
+        )
+        if asks_route_access:
+            return {"fact_ids": ["entry_street"]}
+        if facts:
+            return {"fact_ids": [fact["id"] for fact in facts]}
+        if "portao" in normalized and "cor" in normalized:
+            return {"fact_ids": ["gate_color"]}
+        if "entrada" in normalized and any(
+            token in normalized for token in ("onde", "qual rua", "acesso", "como")
+        ):
+            return {"fact_ids": ["entry_street"]}
+        if "porteiro" in normalized and any(
+            token in normalized.split() for token in ("tem", "ha", "existe")
+        ):
+            return {"fact_ids": ["building_has_doorman"]}
+        return {"fact_ids": []}
 
 
 def run_analyser(

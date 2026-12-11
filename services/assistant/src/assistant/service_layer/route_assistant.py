@@ -2,10 +2,8 @@
 
 import secrets
 import threading
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from datetime import datetime, timezone
-import unicodedata
-from typing import Any
 
 from assistant.domain.route_conversation import (
     RouteConversation,
@@ -15,8 +13,15 @@ from assistant.domain.route_conversation import (
 )
 from assistant.service_layer.ports import RouteConversationRepository
 from services.assistant.adapters.demo.fixture import load_demo_fixture
-from services.assistant.domain.contracts import EvidenceSnapshot, PreparedRoute
-from services.assistant.service_layer.nodes.analyser.node import FactSelector
+from services.assistant.domain.contracts import (
+    EvidenceSnapshot,
+    FixtureInput,
+    PreparedRoute,
+)
+from services.assistant.service_layer.nodes.analyser.node import (
+    FactSelector,
+    GroundedFactSelector,
+)
 from services.assistant.service_layer.nodes.question_guardrail.node import (
     run_question_guardrail,
 )
@@ -25,57 +30,15 @@ from services.assistant.service_layer.workflows import (
     build_start_workflow,
 )
 
-SUPPORTED_ROUTE_ID = "rt-2026-1210-0042"
+_ROUTE_FIXTURES = {
+    "rt-2026-1210-0042": load_demo_fixture(),
+    "rt-2026-1210-0043": FixtureInput(True, "alameda principal", "verde", ()),
+    "rt-2026-1210-0044": FixtureInput(True, "rua principal", "cinza", ()),
+}
 
 
-class _RouteFactSelector:
-    """Use the model when available and conservatively resolve known topics otherwise."""
-
-    def __init__(self, model: FactSelector | None) -> None:
-        self._model = model
-
-    def select_fact_ids(
-        self, question: str, snapshot: dict[str, Any]
-    ) -> Mapping[str, Any] | str | None:
-        """Select supported IDs through the model or a small grounded fallback.
-
-        Args:
-            question: Sanitized question supplied by the workflow guardrail.
-            snapshot: Sanitized route evidence supplied by the workflow.
-
-        Returns:
-            Model-selected fact IDs or a deterministic selection for known topics.
-        """
-        if self._model is not None:
-            try:
-                result = self._model.select_fact_ids(question, snapshot)
-                if isinstance(result, Mapping) and isinstance(
-                    result.get("fact_ids"), list
-                ):
-                    return result
-            except Exception:
-                pass
-        normalized = "".join(
-            character
-            for character in unicodedata.normalize("NFD", question.casefold())
-            if unicodedata.category(character) != "Mn"
-        )
-        if "portao" in normalized and "cor" in normalized:
-            return {"fact_ids": ["gate_color"]}
-        if "entrada" in normalized and any(
-            token in normalized for token in ("onde", "por onde", "qual rua", "acesso")
-        ):
-            return {"fact_ids": ["entry_street"]}
-        if "porteiro" in normalized and any(
-            token in normalized for token in ("tem", "ha ", "existe")
-        ):
-            return {"fact_ids": ["building_has_doorman"]}
-        return {"fact_ids": []}
-
-
-def _workflow_fixture() -> dict[str, object]:
+def _workflow_fixture(fixture: FixtureInput) -> dict[str, object]:
     """Map the stable synthetic route evidence into the guarded workflow shape."""
-    fixture = load_demo_fixture()
     return {
         "building": {
             "has_doorman": fixture.has_doorman,
@@ -109,8 +72,13 @@ class RouteAssistantService:
         self._new_conversation_id = new_conversation_id or (
             lambda: "routeconv_" + secrets.token_hex(8)
         )
-        self._start_workflow = build_start_workflow(_workflow_fixture)
-        self._question_workflow = build_question_workflow(_RouteFactSelector(model))
+        self._start_workflows = {
+            route_id: build_start_workflow(
+                lambda fixture=fixture: _workflow_fixture(fixture)
+            )
+            for route_id, fixture in _ROUTE_FIXTURES.items()
+        }
+        self._question_workflow = build_question_workflow(GroundedFactSelector(model))
         self._lock = threading.RLock()
 
     def start(self, driver_id: int, route_id: str) -> dict[str, object]:
@@ -136,7 +104,7 @@ class RouteAssistantService:
                     "message": existing.briefing,
                     "replayed": True,
                 }
-            result = self._start_workflow.invoke({})
+            result = self._start_workflows[route_id].invoke({})
             prepared = PreparedRoute(
                 snapshot=EvidenceSnapshot.from_mapping(result["snapshot"]),
                 opening_message=result["message"],
@@ -188,7 +156,7 @@ class RouteAssistantService:
                     "message": guarded["fallback_message"],
                 }
 
-            safe_evidence = self._start_workflow.invoke({})["snapshot"]
+            safe_evidence = self._start_workflows[route_id].invoke({})["snapshot"]
             result = self._question_workflow.invoke(
                 {"snapshot": safe_evidence, "question": guarded["question"]}
             )
@@ -208,7 +176,7 @@ class RouteAssistantService:
 
     def _validate_route(self, driver_id: int, route_id: str) -> None:
         """Require the supported synthetic route to be active for the courier."""
-        if route_id != SUPPORTED_ROUTE_ID or not self._route_is_active(
+        if route_id not in self._start_workflows or not self._route_is_active(
             driver_id, route_id
         ):
             raise RouteUnavailableError(route_id)

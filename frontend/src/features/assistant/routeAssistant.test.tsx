@@ -122,6 +122,30 @@ describe("route assistant chat", () => {
     expect(start).toHaveBeenCalledTimes(2);
   });
 
+  it("opens a fresh briefing and resends once if the server lost the conversation", async () => {
+    const nextBriefing = { ...briefing, conversationId: "routeconv_reopened" };
+    const start = vi.spyOn(api, "startRouteAssistantBriefing")
+      .mockResolvedValueOnce(briefing)
+      .mockResolvedValueOnce(nextBriefing);
+    const ask = vi.spyOn(api, "askRouteAssistantQuestion")
+      .mockRejectedValueOnce(new ApiError(409, "BRIEFING_REQUIRED", "Inicie a assistência."))
+      .mockResolvedValueOnce(answer);
+    render(<RouteAssistantChat routeId={ROUTE_ID} />);
+    await screen.findByText(briefing.message);
+
+    const question = "Qual a cor do portão?";
+    fireEvent.change(screen.getByLabelText("Pergunta sobre a rota"), { target: { value: question } });
+    fireEvent.click(screen.getByRole("button", { name: "Enviar pergunta" }));
+
+    await screen.findByText(answer.message);
+    expect(start).toHaveBeenCalledTimes(2);
+    expect(ask).toHaveBeenCalledTimes(2);
+    expect(ask).toHaveBeenLastCalledWith(ROUTE_ID, {
+      conversationId: nextBriefing.conversationId,
+      question,
+    });
+  });
+
   it("keeps a rejected question visible and retries it with the briefing conversation", async () => {
     vi.spyOn(api, "startRouteAssistantBriefing").mockResolvedValue(briefing);
     const ask = vi

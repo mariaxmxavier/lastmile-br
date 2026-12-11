@@ -214,10 +214,16 @@ def create_app(
         route = delivery.current_route(driver_id)
         return route is not None and route.route_id == route_id
 
+    route_model = None
+    if os.environ.get("LASTMILE_ASSISTANT_QWEN", "1") == "1":
+        from services.assistant.adapters.qwen.local_model import QwenLocalModel
+
+        route_model = QwenLocalModel()
     route_assistant = assistant_bootstrap.build_route_service(
         root,
         route_is_active,
         conversations=TinyDbRouteConversationRepository(documents),
+        model=route_model,
     )
 
     def record_recovery(operation_id: str, outcome: str) -> None:

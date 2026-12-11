@@ -100,6 +100,22 @@ def test_free_form_question_returns_supported_fact_from_saved_route():
     ]
 
 
+def test_informal_directions_retrieve_the_current_entrance():
+    """Resolve the courier's destination from the active route context."""
+    model = FakeModel()
+    client = TestClient(create_app(model=model))
+    client.post("/demo/route/start")
+
+    response = client.post("/demo/questions", json={"question": "Como chegar lá?"})
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "answered",
+        "message": "📍 A entrada fica pela *rua lateral*.",
+    }
+    assert model.questions[0][0] == "Por onde fica a entrada da entrega em andamento?"
+
+
 def test_question_about_missing_evidence_returns_portuguese_fallback():
     """An unsupported question receives the grounded Portuguese fallback."""
     model = FakeModel({"fact_ids": []})

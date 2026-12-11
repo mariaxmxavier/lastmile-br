@@ -18,6 +18,7 @@ import os
 import queue
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -154,7 +155,11 @@ def start_api(port: int, app_port: int) -> subprocess.Popen:
 
 
 def start_app(
-    port: int, api_url: str | None, *, proxy_api: bool = False
+    port: int,
+    api_url: str | None,
+    *,
+    proxy_api: bool = False,
+    public_url: str | None = None,
 ) -> subprocess.Popen:
     """Start the Next.js dev server.
 
@@ -162,11 +167,15 @@ def start_app(
         port: TCP port for the app.
         api_url: Mock backend base URL, or None for fixture mode.
         proxy_api: Route browser API requests through the frontend origin.
+        public_url: Allocated tunnel URL whose hostname Next.js should allow.
 
     Returns:
         The running dev server process.
     """
     env = os.environ.copy()
+    env.pop("LASTMILE_TUNNEL_HOST", None)
+    if public_url:
+        env["LASTMILE_TUNNEL_HOST"] = public_url.removeprefix("https://")
     if api_url:
         env["NEXT_PUBLIC_API_BASE_URL"] = "/api" if proxy_api else api_url
         if proxy_api:
@@ -239,7 +248,7 @@ def _start_quick_tunnel(
             kind, value = events.get(timeout=40)
         except queue.Empty:
             kind, value = "timeout", ""
-        if kind == "url" and wait_for(value, timeout=60, process=process):
+        if kind == "url":
             return value
         stop([process])
         processes.remove(process)
@@ -332,6 +341,15 @@ def main() -> int:
             print(line, end="")
 
     try:
+        if args.quick_tunnel:
+            try:
+                with socket.create_connection(("localhost", args.app_port), timeout=1):
+                    print(
+                        f"✗ Porta do app já em uso: {args.app_port}.", file=sys.stderr
+                    )
+                    return 1
+            except OSError:
+                pass
         if not args.skip_install:
             install(with_api, with_app)
         if with_api:
@@ -349,9 +367,24 @@ def main() -> int:
                 )
                 return 1
             print(f"✓ API simulada: {api_url}  (docs: {api_url}/docs)")
+        public_url = None
+        tunnel_process = None
+        if args.quick_tunnel:
+            executable = _cloudflared_executable()
+            if executable:
+                public_url = _start_quick_tunnel(executable, args.app_port, processes)
+                if public_url:
+                    tunnel_process = processes[-1]
+            else:
+                print("✗ Instale cloudflared para iniciar o túnel.", file=sys.stderr)
         if with_app:
             processes.append(
-                start_app(args.app_port, api_url, proxy_api=args.quick_tunnel)
+                start_app(
+                    args.app_port,
+                    api_url,
+                    proxy_api=args.quick_tunnel,
+                    public_url=public_url,
+                )
             )
             app_url = f"http://localhost:{args.app_port}"
             if wait_for(app_url, timeout=120, process=processes[-1]):
@@ -364,19 +397,12 @@ def main() -> int:
                 )
                 return 1
         if args.quick_tunnel:
-            executable = _cloudflared_executable()
-            public_url = (
-                _start_quick_tunnel(executable, args.app_port, processes)
-                if executable
-                else None
-            )
-            if public_url:
+            if public_url and wait_for(public_url, timeout=60, process=tunnel_process):
                 print(f"✓ App público: {public_url}", flush=True)
             else:
-                if not executable:
-                    print(
-                        "✗ Instale cloudflared para iniciar o túnel.", file=sys.stderr
-                    )
+                if tunnel_process is not None:
+                    stop([tunnel_process])
+                    processes.remove(tunnel_process)
                 print(f"» App disponível localmente: {app_url}", file=sys.stderr)
                 writer.write_event({"event": "tunnel.failed", "outcome": "unavailable"})
         writer.write_event({"event": "session.ready", "outcome": "success"})

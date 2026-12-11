@@ -32,7 +32,7 @@ async function expectStatus(status: number, call: () => Promise<unknown>): Promi
     if (statusOf(error) === status) return;
     throw error;
   }
-  throw new Error(`Expected HTTP ${status}, but the request succeeded`);
+  throw new Error(`Esperava HTTP ${status}, mas a requisição foi bem-sucedida`);
 }
 
 /**
@@ -70,14 +70,14 @@ function conversationOf(context: RunContext): string {
 export const SCENARIOS: readonly Scenario[] = [
   {
     id: "happy-delivery",
-    title: "Happy delivery",
-    description: "Go online, accept a route, pick it up, deliver it, and check earnings.",
+    title: "Entrega sem imprevistos",
+    description: "Fique disponível, aceite uma rota, retire o pedido, entregue e confira os ganhos.",
     modes: ["fixture", "live"],
     preset: {},
     steps: [
       {
         screen: "/",
-        caption: "Go online to receive routes",
+        caption: "Fique disponível para receber rotas",
         overrides: { setAvailability: "online" },
         run: async (api: ApiPort) => {
           await api.setAvailability({ available: true }, STEP);
@@ -85,14 +85,14 @@ export const SCENARIOS: readonly Scenario[] = [
       },
       {
         screen: "/rotas",
-        caption: "List the available routes",
+        caption: "Veja as rotas disponíveis",
         run: async (api: ApiPort) => {
           await api.listAvailableRoutes(STEP);
         },
       },
       {
         screen: "/rotas",
-        caption: "Accept the route",
+        caption: "Aceite a rota",
         overrides: { acceptRoute: "accepted" },
         run: async (api: ApiPort, context: RunContext) => {
           const route = await api.acceptRoute(ROUTE_ID, STEP);
@@ -101,14 +101,14 @@ export const SCENARIOS: readonly Scenario[] = [
       },
       {
         screen: "/rota",
-        caption: "Arrive at the store (ACCEPTED to ARRIVED_STORE)",
+        caption: "Chegue à loja",
         run: async (api: ApiPort, context: RunContext) => {
           await advanceRoute(api, context, "ARRIVED_STORE");
         },
       },
       {
         screen: "/rota",
-        caption: "Pick up the order",
+        caption: "Retire o pedido",
         overrides: { updateCurrentRouteStatus: "pickedUp" },
         run: async (api: ApiPort, context: RunContext) => {
           await advanceRoute(api, context, "PICKED_UP");
@@ -116,7 +116,7 @@ export const SCENARIOS: readonly Scenario[] = [
       },
       {
         screen: "/rota",
-        caption: "Deliver to the customer",
+        caption: "Entregue ao cliente",
         overrides: { updateCurrentRouteStatus: "delivered" },
         run: async (api: ApiPort, context: RunContext) => {
           await advanceRoute(api, context, "DELIVERED");
@@ -124,7 +124,7 @@ export const SCENARIOS: readonly Scenario[] = [
       },
       {
         screen: "/ganhos",
-        caption: "Earnings for the week, including this delivery",
+        caption: "Confira os ganhos da semana com esta entrega",
         run: async (api: ApiPort) => {
           await api.getEarnings({ period: "WEEK" }, STEP);
         },
@@ -133,21 +133,21 @@ export const SCENARIOS: readonly Scenario[] = [
   },
   {
     id: "assistant-delivery",
-    title: "Delivery with AI assistant",
-    description: "Accept a route, ask the route assistant about a customer who does not answer, then follow up.",
+    title: "Entrega com assistente de IA",
+    description: "Aceite uma rota e consulte os detalhes da entrega com o assistente.",
     modes: ["fixture", "live"],
     preset: {},
     steps: [
       {
         screen: "/rotas",
-        caption: "Accept the route that gets assistant help",
+        caption: "Aceite a rota com assistência",
         run: async (api: ApiPort) => {
           await api.acceptRoute(ROUTE_ID, STEP);
         },
       },
       {
         screen: "/rota",
-        caption: "Start the route briefing",
+        caption: "Abra a orientação da rota",
         run: async (api: ApiPort, context: RunContext) => {
           const briefing = await api.startRouteAssistantBriefing(ROUTE_ID, STEP);
           context.routeConversationId = briefing?.conversationId ?? FIXTURE_CONVERSATION_ID;
@@ -155,26 +155,26 @@ export const SCENARIOS: readonly Scenario[] = [
       },
       {
         screen: "/rota",
-        caption: 'Ask: "Cliente não atende"',
-        overrides: { askRouteAssistantQuestion: "clienteNaoAtende" },
+        caption: "Pergunte a cor do portão",
+        overrides: { askRouteAssistantQuestion: "gateColor" },
         run: async (api: ApiPort, context: RunContext) => {
           await api.askRouteAssistantQuestion(
             ROUTE_ID,
-            { conversationId: conversationOf(context), question: "Cliente não atende" },
+            { conversationId: conversationOf(context), question: "Qual é a cor do portão?" },
             STEP,
           );
         },
       },
       {
         screen: "/rota",
-        caption: "Follow up after waiting five minutes",
-        overrides: { askRouteAssistantQuestion: "followUp" },
+        caption: "Pergunte como encontrar a entrada",
+        overrides: { askRouteAssistantQuestion: "entryStreet" },
         run: async (api: ApiPort, context: RunContext) => {
           await api.askRouteAssistantQuestion(
             ROUTE_ID,
             {
               conversationId: conversationOf(context),
-              question: "Já esperei 5 minutos e o cliente continua sem atender",
+              question: "Por onde fica a entrada?",
             },
             STEP,
           );
@@ -184,8 +184,8 @@ export const SCENARIOS: readonly Scenario[] = [
   },
   {
     id: "route-conflict",
-    title: "Route conflict",
-    description: "Try to accept a second route while one is in progress, and get the 409 error state.",
+    title: "Conflito de rotas",
+    description: "Tente aceitar uma segunda rota enquanto outra está em andamento e veja o erro 409.",
     modes: ["fixture", "live"],
     preset: {
       overrides: { acceptRoute: "routeInProgress" },
@@ -197,14 +197,14 @@ export const SCENARIOS: readonly Scenario[] = [
     steps: [
       {
         screen: "/rotas",
-        caption: "The route list shows route 0042",
+        caption: "Veja as rotas disponíveis",
         run: async (api: ApiPort) => {
           await api.listAvailableRoutes(STEP);
         },
       },
       {
         screen: "/rotas",
-        caption: "Accept route 0043 while 0042 is in progress: 409",
+        caption: "Tente aceitar a rota 0043 enquanto a 0042 está em andamento: 409",
         overrides: { acceptRoute: "routeInProgress" },
         run: async (api: ApiPort) => {
           await expectStatus(409, () => api.acceptRoute(OTHER_ROUTE_ID, STEP));
@@ -214,14 +214,14 @@ export const SCENARIOS: readonly Scenario[] = [
   },
   {
     id: "new-courier",
-    title: "New courier",
-    description: "Profile of a courier with no rating yet, and the starter missions.",
+    title: "Novo entregador",
+    description: "Confira um perfil sem avaliação e veja as missões iniciais.",
     modes: ["fixture", "live"],
     preset: { overrides: { getMe: "newCourier" } },
     steps: [
       {
         screen: "/perfil",
-        caption: "Profile with no score yet (live shows the seeded profile)",
+        caption: "Veja o perfil sem pontuação no modo Exemplos",
         overrides: { getMe: "newCourier" },
         run: async (api: ApiPort) => {
           await api.getMe(STEP);
@@ -229,7 +229,7 @@ export const SCENARIOS: readonly Scenario[] = [
       },
       {
         screen: "/missoes",
-        caption: "Starter missions",
+        caption: "Missões iniciais",
         overrides: { listMissions: "threeMissions" },
         run: async (api: ApiPort) => {
           await api.listMissions(STEP);
@@ -239,14 +239,14 @@ export const SCENARIOS: readonly Scenario[] = [
   },
   {
     id: "mission-reward",
-    title: "Mission claim and reward",
-    description: "Claim a completed mission, then claim it again and get NOT_CLAIMABLE.",
+    title: "Resgate de recompensa",
+    description: "Resgate a recompensa de uma missão concluída e tente resgatá-la novamente.",
     modes: ["fixture", "live"],
     preset: {},
     steps: [
       {
         screen: "/missoes",
-        caption: "Missions list",
+        caption: "Veja a lista de missões",
         overrides: { listMissions: "threeMissions" },
         run: async (api: ApiPort) => {
           await api.listMissions(STEP);
@@ -254,7 +254,7 @@ export const SCENARIOS: readonly Scenario[] = [
       },
       {
         screen: "/missoes",
-        caption: "Claim the completed mission reward",
+        caption: "Resgate a recompensa da missão concluída",
         overrides: { claimMission: "claimedDailyMission" },
         run: async (api: ApiPort) => {
           await api.claimMission(COMPLETED_MISSION_ID, STEP);
@@ -262,7 +262,7 @@ export const SCENARIOS: readonly Scenario[] = [
       },
       {
         screen: "/missoes",
-        caption: "Claim again: 409 NOT_CLAIMABLE",
+        caption: "Tente resgatar novamente: 409 NOT_CLAIMABLE",
         overrides: { claimMission: "notClaimable" },
         run: async (api: ApiPort) => {
           await expectStatus(409, () => api.claimMission(COMPLETED_MISSION_ID, STEP));
@@ -272,14 +272,14 @@ export const SCENARIOS: readonly Scenario[] = [
   },
   {
     id: "assistant-guardrails",
-    title: "Assistant guardrails",
-    description: "An invalid message gets 422, and a request without a token gets 401.",
+    title: "Validações do assistente",
+    description: "Confira o erro 422 para mensagem inválida e o erro 401 para requisição sem token.",
     modes: ["fixture", "live"],
     preset: { overrides: { sendAssistantMessage: "invalidMessage" } },
     steps: [
       {
         screen: "/assistente",
-        caption: "Empty message: 422 invalidMessage",
+        caption: "Mensagem vazia: 422 invalidMessage",
         overrides: { sendAssistantMessage: "invalidMessage" },
         run: async (api: ApiPort) => {
           await expectStatus(422, () =>
@@ -289,7 +289,7 @@ export const SCENARIOS: readonly Scenario[] = [
       },
       {
         screen: "/assistente",
-        caption: "Request without a token: 401 missingToken",
+        caption: "Requisição sem token: 401 missingToken",
         overrides: { sendAssistantMessage: "missingToken" },
         run: async (api: ApiPort) => {
           await expectStatus(401, () =>
@@ -301,14 +301,14 @@ export const SCENARIOS: readonly Scenario[] = [
   },
   {
     id: "earnings-error",
-    title: "Earnings error",
-    description: "Ask for an unknown earnings period and get the 400 invalidPeriod error.",
+    title: "Erro na consulta de ganhos",
+    description: "Consulte os ganhos com um período inválido e veja o erro 400.",
     modes: ["fixture", "live"],
     preset: {},
     steps: [
       {
         screen: "/ganhos",
-        caption: "Unknown period YEAR: 400 invalidPeriod",
+        caption: "Período inválido YEAR: 400 invalidPeriod",
         overrides: { getEarnings: "invalidPeriod" },
         run: async (api: ApiPort) => {
           await expectStatus(400, () => api.getEarnings({ period: "YEAR" }, STEP));
@@ -318,14 +318,14 @@ export const SCENARIOS: readonly Scenario[] = [
   },
   {
     id: "offline-courier",
-    title: "Offline courier",
-    description: "Go offline, then open the routes list.",
+    title: "Entregador indisponível",
+    description: "Fique indisponível e abra a lista de rotas.",
     modes: ["fixture", "live"],
     preset: { overrides: { setAvailability: "offline" } },
     steps: [
       {
         screen: "/",
-        caption: "Go offline",
+        caption: "Fique indisponível",
         overrides: { setAvailability: "offline" },
         run: async (api: ApiPort) => {
           await api.setAvailability({ available: false }, STEP);
@@ -333,7 +333,7 @@ export const SCENARIOS: readonly Scenario[] = [
       },
       {
         screen: "/rotas",
-        caption: "Open the routes list while offline",
+        caption: "Abra a lista de rotas enquanto estiver indisponível",
         run: async (api: ApiPort) => {
           await api.listAvailableRoutes(STEP);
         },
@@ -342,8 +342,8 @@ export const SCENARIOS: readonly Scenario[] = [
   },
   {
     id: "write-recovery",
-    title: "Write recovery",
-    description: "Write a delivery whose first attempt hits an injected storage failure, then confirm the replay.",
+    title: "Recuperação de gravação",
+    description: "Simule uma falha ao registrar uma entrega e confira a recuperação da operação.",
     modes: ["live"],
     requires: "faultInjection",
     preset: {
@@ -357,14 +357,14 @@ export const SCENARIOS: readonly Scenario[] = [
     steps: [
       {
         screen: "/rota",
-        caption: "Mark delivered; an injected storage failure may fail this write",
+        caption: "Confirme a entrega com uma falha de gravação simulada",
         run: async (api: ApiPort) => {
           await api.updateCurrentRouteStatus({ status: "DELIVERED" }, STEP);
         },
       },
       {
         screen: "/rota",
-        caption: "Read the route after the outbox replay",
+        caption: "Consulte a rota depois do reprocessamento",
         run: async (api: ApiPort) => {
           await api.getCurrentRoute(STEP);
         },

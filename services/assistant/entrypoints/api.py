@@ -14,7 +14,10 @@ from services.assistant.domain.contracts import (
     EvidenceSnapshot,
     PreparedRoute,
 )
-from services.assistant.service_layer.nodes.analyser.node import FactSelector
+from services.assistant.service_layer.nodes.analyser.node import (
+    FactSelector,
+    GroundedFactSelector,
+)
 from services.assistant.service_layer.workflows import (
     build_question_workflow,
     build_start_workflow,
@@ -92,7 +95,7 @@ def create_app(
     app = FastAPI(title="LastMile BR Delivery Assistant Demo", version="0.1.0")
     state = demo_state or DemoState()
     start_workflow = build_start_workflow(_workflow_fixture)
-    selector = model if model is not None else QwenLocalModel()
+    selector = GroundedFactSelector(model if model is not None else QwenLocalModel())
     question_workflow = build_question_workflow(model=selector)
 
     @app.exception_handler(RequestValidationError)

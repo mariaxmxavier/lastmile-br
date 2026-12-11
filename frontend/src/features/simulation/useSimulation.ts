@@ -11,6 +11,7 @@ import {
   setExampleOverrides,
 } from "../../api/client";
 import { subscribe, type RequestEvent } from "../../api/requestEvents";
+import { clearCurrentRoute } from "../routes/handoff";
 import { availability, createRunner, type ScenarioRunner } from "./domain/runner";
 import { SCENARIOS } from "./domain/scenarios";
 import type { ConsoleMode, RunnerState, Scenario } from "./domain/types";
@@ -37,6 +38,7 @@ export interface SimulationConsole {
   runner: RunnerState;
   /** Request entries in the order they started; a finished event replaces its pending entry. */
   entries: readonly RequestEvent[];
+  clearRequests(): void;
   selectMode(mode: ConsoleMode): Promise<void>;
   selectScenario(id: string): Promise<void>;
   next(): Promise<void>;
@@ -53,13 +55,13 @@ function liveBaseUrl(): string {
 }
 
 function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : "Unknown error";
+  return error instanceof Error ? error.message : "Erro desconhecido";
 }
 
 /** Reads the capabilities reported by `GET /health`. Throws when the API does not answer 2xx. */
 async function fetchCapabilities(): Promise<string[]> {
   const response = await fetch(`${liveBaseUrl()}/health`, { headers: { Accept: "application/json" } });
-  if (!response.ok) throw new Error(`Health check returned HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`A verificação da API retornou HTTP ${response.status}`);
   const body: unknown = await response.json();
   const reported = typeof body === "object" && body !== null ? (body as { capabilities?: unknown }).capabilities : undefined;
   return Array.isArray(reported) ? reported.filter((item): item is string => typeof item === "string") : [];
@@ -71,16 +73,31 @@ async function postDemoReset(): Promise<void> {
     method: "POST",
     headers: { Accept: "application/json" },
   });
-  if (!response.ok) throw new Error(`Reset returned HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`A restauração retornou HTTP ${response.status}`);
 }
 
-function upsertEntry(previous: readonly RequestEvent[], event: RequestEvent): RequestEvent[] {
+function requestSignature(event: RequestEvent): string {
+  return JSON.stringify([
+    event.operationId, event.method, event.path, event.mode, event.source,
+    event.status, event.outcome, event.requestHeaders, event.requestBody, event.responseBody,
+  ]);
+}
+
+function upsertEntry(previous: RequestEvent[], event: RequestEvent): RequestEvent[] {
   const index = previous.findIndex((entry) => entry.id === event.id);
-  if (index >= 0) {
-    const next = previous.slice();
-    next[index] = event;
-    return next;
+  if (event.phase === "finished") {
+    // Completions for cleared or evicted requests must not repopulate the panel.
+    if (index < 0) return previous;
+    const signature = requestSignature(event);
+    const duplicate = previous.findIndex((entry, position) =>
+      position !== index && entry.phase === "finished" && requestSignature(entry) === signature,
+    );
+    if (duplicate > index) return previous.filter((_, position) => position !== index);
+    return previous
+      .map((entry, position) => position === index ? event : entry)
+      .filter((_, position) => position !== duplicate);
   }
+  if (index >= 0) return previous;
   const next = [...previous, event];
   return next.length > MAX_ENTRIES ? next.slice(next.length - MAX_ENTRIES) : next;
 }
@@ -134,9 +151,10 @@ export function useSimulation(): SimulationConsole {
       await postDemoReset();
     } catch (error) {
       setGate("failed");
-      setGateError(`Reset failed: ${messageOf(error)}. Retry Reset, or switch to Fixture.`);
+      setGateError(`Falha ao restaurar os dados: ${messageOf(error)}. Tente de novo ou mude para Exemplos.`);
       return;
     }
+    clearCurrentRoute();
     setEntries([]);
     setGate("ready");
     try {
@@ -159,7 +177,7 @@ export function useSimulation(): SimulationConsole {
         commitMode("fixture");
         applyCapabilities([]);
         setGate("ready");
-        setNotice(`API unreachable at ${liveBaseUrl()}. Staying in fixture mode.`);
+        setNotice(`Não foi possível acessar a API em ${liveBaseUrl()}. O modo Exemplos continua ativo.`);
         return;
       }
       await runReset();
@@ -172,6 +190,7 @@ export function useSimulation(): SimulationConsole {
       setNotice(undefined);
       if (next === "fixture") {
         runner.clear();
+        clearCurrentRoute();
         setEntries([]);
         commitMode("fixture");
         applyCapabilities([]);
@@ -186,7 +205,7 @@ export function useSimulation(): SimulationConsole {
         commitMode("live");
         applyCapabilities(reported);
       } catch {
-        setNotice(`API unreachable at ${liveBaseUrl()}. Staying in fixture mode.`);
+        setNotice(`Não foi possível acessar a API em ${liveBaseUrl()}. O modo Exemplos continua ativo.`);
         return;
       }
       await runReset();
@@ -253,6 +272,7 @@ export function useSimulation(): SimulationConsole {
     scenarios,
     runner: runnerState,
     entries,
+    clearRequests: () => setEntries([]),
     selectMode,
     selectScenario,
     next,

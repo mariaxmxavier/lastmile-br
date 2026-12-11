@@ -1765,7 +1765,7 @@ export const exampleCases: ExampleCase[] = [
     }
   },
   {
-    "id": "assistant.askRouteAssistantQuestion.200.clienteNaoAtende",
+    "id": "assistant.askRouteAssistantQuestion.200.gateColor",
     "service": "assistant",
     "schema": {
       "$ref": "#/components/schemas/RouteAssistantResponse"
@@ -1773,11 +1773,11 @@ export const exampleCases: ExampleCase[] = [
     "value": {
       "conversationId": "conv_7f3a9c21",
       "status": "answered",
-      "message": "Toque em Cheguei e aguarde 5 minutos antes de tentar contato de novo. Se o cliente continuar sem responder, siga o procedimento de entrega."
+      "message": "🚪 O portão é *azul*."
     }
   },
   {
-    "id": "assistant.askRouteAssistantQuestion.200.followUp",
+    "id": "assistant.askRouteAssistantQuestion.200.entryStreet",
     "service": "assistant",
     "schema": {
       "$ref": "#/components/schemas/RouteAssistantResponse"
@@ -1785,7 +1785,7 @@ export const exampleCases: ExampleCase[] = [
     "value": {
       "conversationId": "conv_7f3a9c21",
       "status": "answered",
-      "message": "Ótimo. Aguarde mais alguns minutos na porta. Se o cliente não aparecer até o fim da espera, fale com o suporte para registrar a ocorrência."
+      "message": "📍 A entrada fica pela *rua lateral*."
     }
   },
   {

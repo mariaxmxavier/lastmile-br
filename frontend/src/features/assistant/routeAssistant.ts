@@ -1,4 +1,4 @@
-import { api, type Result } from "../../api/client";
+import { api, getClientMode, type Result } from "../../api/client";
 
 export type RouteBriefing = Result<"startRouteAssistantBriefing">;
 export type RouteQuestionRequest = Parameters<typeof api.askRouteAssistantQuestion>[1];
@@ -10,7 +10,7 @@ const FIXTURE_BRIEFING = "A entrada fica pelo portão azul, ao lado da guarita. 
 let fixtureBriefingStarted = false;
 
 function fixtureMode(): boolean {
-  return !process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+  return getClientMode() === "fixture";
 }
 
 /** Starts or reopens the route briefing through HTTP, with an explicit fixture fallback. */

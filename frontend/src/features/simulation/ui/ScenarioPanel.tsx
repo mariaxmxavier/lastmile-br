@@ -19,11 +19,11 @@ interface ScenarioPanelProps {
 /** Caption for the step Next will run, or the step that is running, or the outcome. */
 function captionFor(views: readonly ScenarioView[], runner: RunnerState): string {
   const selected = views.find((view) => view.selected);
-  if (!selected || runner.scenarioId === null) return "Pick a scenario for guided steps, or use the app freely.";
+  if (!selected || runner.scenarioId === null) return "Escolha um cenário guiado ou use o app livremente.";
   const steps = selected.scenario.steps;
-  if (runner.status === "complete") return "Scenario complete. Use the app freely or pick another scenario.";
+  if (runner.status === "complete") return "Cenário concluído. Use o app livremente ou escolha outro cenário.";
   const step = steps[runner.stepIndex];
-  return step ? step.caption : "Scenario complete.";
+  return step ? step.caption : "Cenário concluído.";
 }
 
 export function ScenarioPanel({ scenarios, runner, gate, onSelect, onNext, onClear, onReset }: ScenarioPanelProps) {
@@ -38,38 +38,38 @@ export function ScenarioPanel({ scenarios, runner, gate, onSelect, onNext, onCle
   return (
     <section aria-labelledby={headingId} className={styles.panel}>
       <h2 id={headingId} className={styles.heading}>
-        Scenarios
+        Cenários
       </h2>
 
       <div className={styles.guide}>
         <p className={styles.progress} aria-live="polite">
-          {selected ? `Step ${Math.min(runner.stepIndex + 1, total)} of ${total}` : "No scenario selected"}
+          {selected ? `Passo ${Math.min(runner.stepIndex + 1, total)} de ${total}` : "Nenhum cenário selecionado"}
         </p>
         <p className={styles.caption} aria-live="polite">
-          {running ? "Running: " : ""}
+          {running ? "Em execução: " : ""}
           {captionFor(scenarios, runner)}
         </p>
         {runner.status === "failed" && runner.error ? (
           <p className={styles.failure} role="alert">
-            {`${runner.error}. Next retries this step.`}
+            {`${runner.error}. Toque em Avançar para tentar novamente.`}
           </p>
         ) : null}
         <div className={styles.actions}>
           <Button variant="primary" fullWidth disabled={!canNext} onClick={onNext}>
-            Next
+            Avançar
           </Button>
           <Button variant="outline" fullWidth disabled={resetting} onClick={onReset}>
-            Reset
+            Restaurar dados
           </Button>
         </div>
         {selected ? (
           <button type="button" className={styles.clear} disabled={resetting} onClick={onClear}>
-            Clear scenario
+            Limpar cenário
           </button>
         ) : null}
       </div>
 
-      <ul aria-label="Scenarios" className={styles.list}>
+      <ul aria-label="Cenários" className={styles.list}>
         {scenarios.map((view) => {
           const { scenario } = view;
           const disabled = !view.enabled || !ready;
@@ -84,7 +84,7 @@ export function ScenarioPanel({ scenarios, runner, gate, onSelect, onNext, onCle
               >
                 <span className={styles.itemTitle}>{scenario.title}</span>
                 <span className={styles.itemDescription}>{scenario.description}</span>
-                <span className={styles.itemMeta}>{`${scenario.steps.length} steps`}</span>
+                <span className={styles.itemMeta}>{`${scenario.steps.length} passos`}</span>
                 {view.reason ? <span className={styles.reason}>{view.reason}</span> : null}
               </button>
             </li>

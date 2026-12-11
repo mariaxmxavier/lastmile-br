@@ -316,6 +316,12 @@ def test_ranking_city_ignores_accents_and_case(tmp_path: Path) -> None:
     assert view.me.position == 12
 
 
+def test_ranking_city_ignores_the_state_suffix(tmp_path: Path) -> None:
+    view = _service(tmp_path).get_ranking(133, "São Paulo - SP", "2026-12")
+    assert view.me.position == 12
+    assert view.top
+
+
 def test_ranking_rejects_blank_city_and_bad_month(tmp_path: Path) -> None:
     service = _service(tmp_path)
     with pytest.raises(InvalidCity):

@@ -55,7 +55,11 @@ export function AvailableRoutes() {
       router.push("/rota");
     } catch (error) {
       setAcceptingId(null);
-      if (error instanceof ApiError && error.status === 409) {
+      if (error instanceof ApiError && error.status === 409 && error.code === "ROUTE_IN_PROGRESS") {
+        router.push("/rota");
+        return;
+      }
+      if (error instanceof ApiError && error.status === 409 && error.code === "ROUTE_TAKEN") {
         setNotice({ title: ROUTE_TAKEN_MESSAGE, detail: "Atualizamos a lista com as rotas que ainda estão livres." });
         await load();
         return;

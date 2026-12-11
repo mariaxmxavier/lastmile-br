@@ -62,7 +62,7 @@ function setup(options: { mode?: ConsoleMode; capabilities?: string[]; api?: Ret
 describe("availability", () => {
   it("disables the recovery scenario in fixture mode with the live-only reason", () => {
     const result = availability(scenario("write-recovery"), "fixture", ["faultInjection"]);
-    expect(result).toEqual({ enabled: false, reason: "live only" });
+    expect(result).toEqual({ enabled: false, reason: "Disponível apenas ao vivo" });
   });
 
   it("disables the recovery scenario in live mode when the API lacks faultInjection", () => {

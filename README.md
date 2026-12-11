@@ -67,6 +67,13 @@ python main.py --api-port 8100 --app-port 3100  # choose loopback ports
 Quick tunnels require `cloudflared` on PATH or in its standard Windows MSI
 installation directory. The launcher prints the public HTTPS
 URL after it responds, and the frontend routes demo API calls through the same URL.
+Reset from the public app reseeds the shared demo data for everyone using that run.
+
+O assistente de rota consulta os dados simulados da entrega em andamento.
+Pergunte, por exemplo, “Qual é a cor do portão?” ou “Por onde fica a entrada?”.
+A seleção de fatos funciona sem baixar um modelo. Com PyTorch, Transformers e o
+Qwen3-0.6B já instalados no ambiente do backend, defina
+`LASTMILE_ASSISTANT_QWEN=1` para ativar a seleção pelo modelo local.
 Cloudflare provisioning 429s are retried twice, after 5 and 15 seconds. If the
 tunnel remains unavailable, the launcher keeps the local demo running.
 

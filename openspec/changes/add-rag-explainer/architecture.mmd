@@ -1,0 +1,9 @@
+flowchart LR
+    SW[View switch] --> EXP[Explainer view]
+    EXP -->|question| TR[Trace builder]
+    TR -->|trace| CH[Chapter builder]
+    CH --> PL[Remotion Player]
+    CH --> TTS[Speech narration]
+    PL --> BAR[Chapter bar]
+    EXP -->|live only| API[API client]
+    API --> RA[Route assistant]

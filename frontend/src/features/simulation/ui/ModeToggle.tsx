@@ -14,18 +14,18 @@ interface ModeFacts {
 
 export const MODE_FACTS: Record<ConsoleMode, ModeFacts> = {
   fixture: {
-    label: "Fixture",
+    label: "Exemplos",
     complexity: "low",
-    summary: "Named contract examples, no backend.",
-    pros: ["Runs anywhere with no setup", "Same content on every run"],
-    cons: ["Responses are contract examples, not real state", "No reset and no write recovery"],
+    summary: "Exemplos do contrato da API.",
+    pros: ["Funciona sem configuração", "Os dados são iguais a cada execução"],
+    cons: ["As respostas são exemplos fixos", "Sem restauração de dados ou recuperação de gravação"],
   },
   live: {
-    label: "Live",
+    label: "Ao vivo",
     complexity: "medium",
-    summary: "Real HTTP requests to the mock API.",
-    pros: ["Exercises validation, state changes and X-Request-ID", "Shows what the API really returns"],
-    cons: ["Needs the mock API running", "Data drifts unless it is reset"],
+    summary: "Requisições HTTP à API simulada.",
+    pros: ["Testa validações, alterações de estado e o identificador da requisição", "Mostra as respostas da API"],
+    cons: ["Precisa da API simulada em execução", "Os dados mudam durante o uso"],
   },
 };
 
@@ -48,7 +48,7 @@ export function ModeToggle({ mode, busy, notice, onSelect }: ModeToggleProps) {
   return (
     <div className={styles.root} onKeyDown={closeOnEscape}>
       <div className={styles.row}>
-        <div className={styles.toggle} role="group" aria-label="Data mode">
+        <div className={styles.toggle} role="group" aria-label="Modo dos dados">
           {(["fixture", "live"] as const).map((option) => (
             <button
               key={option}
@@ -69,7 +69,7 @@ export function ModeToggle({ mode, busy, notice, onSelect }: ModeToggleProps) {
           aria-controls={explainerId}
           onClick={() => setOpen((current) => !current)}
         >
-          About the modes
+          Sobre os modos
         </button>
       </div>
 
@@ -80,21 +80,21 @@ export function ModeToggle({ mode, busy, notice, onSelect }: ModeToggleProps) {
       ) : null}
 
       {open ? (
-        <section id={explainerId} aria-label="About the modes" className={styles.explainer}>
+        <section id={explainerId} aria-label="Sobre os modos" className={styles.explainer}>
           {(["fixture", "live"] as const).map((option) => {
             const facts = MODE_FACTS[option];
             return (
               <div key={option} className={styles.mode}>
                 <p className={styles.modeName}>{facts.label}</p>
                 <p className={styles.summary}>{facts.summary}</p>
-                <p className={styles.complexity}>{`Complexity: ${facts.complexity}`}</p>
-                <h3 className={styles.subhead}>Pros</h3>
+                <p className={styles.complexity}>{`Complexidade: ${facts.complexity === "low" ? "baixa" : "média"}`}</p>
+                <h3 className={styles.subhead}>Vantagens</h3>
                 <ul className={styles.points}>
                   {facts.pros.map((pro) => (
                     <li key={pro}>{pro}</li>
                   ))}
                 </ul>
-                <h3 className={styles.subhead}>Cons</h3>
+                <h3 className={styles.subhead}>Limitações</h3>
                 <ul className={styles.points}>
                   {facts.cons.map((con) => (
                     <li key={con}>{con}</li>
@@ -104,8 +104,8 @@ export function ModeToggle({ mode, busy, notice, onSelect }: ModeToggleProps) {
             );
           })}
           <p className={styles.why}>
-            Why both: fixture shows each contract example renders with no backend; live shows the same flows work
-            against the real API.
+            O modo Exemplos usa respostas fixas. O modo Ao vivo executa os mesmos fluxos
+            com a API simulada.
           </p>
         </section>
       ) : null}

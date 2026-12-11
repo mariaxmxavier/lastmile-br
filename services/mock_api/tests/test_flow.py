@@ -319,6 +319,59 @@ def test_route_briefing_replays_and_stores_sanitized_question(
     assert "11987654321" not in str(record)
 
 
+@pytest.mark.parametrize(
+    ("route_id", "color", "entrance"),
+    [
+        ("rt-2026-1210-0043", "verde", "alameda principal"),
+        ("rt-2026-1210-0044", "cinza", "rua principal"),
+    ],
+)
+def test_assistant_uses_evidence_from_the_newly_accepted_route(
+    client: TestClient, route_id: str, color: str, entrance: str
+) -> None:
+    """Retrieve facts for the accepted route and reject access after delivery.
+
+    Args:
+        client: Test client of an isolated mock API.
+        route_id: Available route to accept after finishing the seeded one.
+        color: Synthetic gate color recorded for that route.
+        entrance: Synthetic entrance recorded for that route.
+    """
+    assistant = f"/assistant/v1.0/routes/{route_id}"
+    assert client.post(f"{assistant}/briefing", headers=AUTH).status_code == 404
+    _clear_current_route(client)
+    accepted = client.post(f"{ROUTES}/{route_id}/accept", headers=AUTH)
+    assert accepted.status_code == 200, accepted.text
+
+    briefing = client.post(f"{assistant}/briefing", headers=AUTH)
+    assert briefing.status_code == 200, briefing.text
+    payload = {"conversationId": briefing.json()["conversationId"]}
+    answer = client.post(
+        f"{assistant}/questions",
+        json={**payload, "question": "Qual é a cor do portão?"},
+        headers=AUTH,
+    )
+    assert answer.status_code == 200, answer.text
+    assert answer.json()["status"] == "answered"
+    assert f"*{color}*" in answer.json()["message"]
+    directions = client.post(
+        f"{assistant}/questions",
+        json={**payload, "question": "como chegar la?"},
+        headers=AUTH,
+    )
+    assert directions.status_code == 200, directions.text
+    assert directions.json()["status"] == "answered"
+    assert directions.json()["message"] == f"📍 A entrada fica pela *{entrance}*."
+    unknown = client.post(
+        f"{assistant}/questions",
+        json={**payload, "question": "Como chegar na farmácia?"},
+        headers=AUTH,
+    )
+    assert unknown.json()["status"] == "unknown"
+    _clear_current_route(client)
+    assert client.post(f"{assistant}/briefing", headers=AUTH).status_code == 404
+
+
 def test_unknown_conversation_returns_404(client: TestClient) -> None:
     """A follow-up with an unknown conversation id returns CONVERSATION_NOT_FOUND.
 

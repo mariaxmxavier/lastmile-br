@@ -20,38 +20,129 @@
     "frontend/src/features/simulation/ui/ConsoleShell.module.css",
     "frontend/src/features/simulation/ui/ScenarioPanel.module.css",
     "frontend/src/features/simulation/ui/ModeToggle.module.css",
-    "frontend/src/features/simulation/ui/DataflowPanel.module.css"
+    "frontend/src/features/simulation/ui/DataflowPanel.module.css",
+    "frontend/src/features/rag-explainer/ui/canvas.ts",
+    "frontend/src/features/rag-explainer/ui/Scenes.tsx",
+    "frontend/src/features/rag-explainer/ui/RagComposition.tsx",
+    "frontend/src/features/rag-explainer/ui/ExplainerView.module.css"
   ],
   "registers": {
-    "app": ["Início", "Rotas", "Rota em andamento", "Ganhos", "Assistente", "Perfil (body)"],
-    "campaign": ["Missões", "Perfil Fidelidade card", "Ganhos reward tags", "Início mission summary", "Início ranking medal"],
-    "console": ["Simulation console: scenario list, mode toggle, request dataflow (presenter tool, Operate mode, outside the courier registers)"]
+    "app": [
+      "Início",
+      "Rotas",
+      "Rota em andamento",
+      "Ganhos",
+      "Assistente",
+      "Perfil (body)"
+    ],
+    "campaign": [
+      "Missões",
+      "Perfil Fidelidade card",
+      "Ganhos reward tags",
+      "Início mission summary",
+      "Início ranking medal"
+    ],
+    "console": [
+      "Simulation console: scenario list, mode toggle, request dataflow (presenter tool, Operate mode, outside the courier registers)"
+    ],
+    "explainer": [
+      "RAG view in the console stage: black canvas, white text, red-500 single accent (Experience mode inside the canvas, Operate mode for the controls around it). Console stage only; the courier app stays light."
+    ]
   },
   "tokens": {
     "color": {
-      "red-500": { "value": "#ea1d2c", "role": "action, brand, default progress fill; fills, icons and 20px-bold-plus text only" },
-      "red-600-text": { "value": "#d41927", "role": "red text below 20px bold (5.3:1 on white); console errors and links" },
-      "red-700": { "value": "#c81724", "role": "hover/pressed filled red actions" },
-      "red-50": { "value": "#fdecee", "role": "red wash: outline hover, own ranking row, reward tags, stop halo, emblem grounds, text selection" },
-      "red-neon": { "value": "#e3072a", "role": "completed, claimable mission fill only (white text 4.85:1)" },
-      "red-neon-glow": { "value": "#ff1f45", "role": "border, ring and glow around red-neon only; never text or text ground" },
-      "red-neon-press": { "value": "#c4001f", "role": "declared pressed neon state; unused in build" },
-      "alert-500": { "value": "#f84040", "role": "status banner, unsent-message marker; console notices and failed request outcomes (ink text on it)" },
-      "money-500": { "value": "#18a868", "role": "money values 20px bold and up, zone pill, money fill" },
-      "money-700": { "value": "#0f7a4a", "role": "small money text (5.4:1 on white); console success outcome text" },
-      "money-50": { "value": "#e6f6ee", "role": "money pill background; console success outcome fill" },
-      "ink-900": { "value": "#101010", "role": "text, display type, ink pill, Fidelidade field, active mission progress; console active mode and method pills" },
-      "ink-600": { "value": "#5c5c5c", "role": "secondary text, inactive nav, ranking gap, claimed progress; console captions and pending outcome" },
-      "line-200": { "value": "#e8e8e8", "role": "hairlines, track, dashed mission path, locked emblem; console dividers and borders" },
-      "surface-0": { "value": "#ffffff", "role": "cards, sheets, hero, reveal, nav; console side columns" },
-      "surface-50": { "value": "#f8f8f8", "role": "screen field, claimed mission, selected badge, chips, jump links; console ground and selected row" },
-      "mint-300": { "value": "#90c898", "role": "Diamante tier on ink, Fidelidade tag dot" },
-      "orange-500": { "value": "#e87028", "role": "Missão tag dot, Ouro ring mix" },
-      "mustard-400": { "value": "#f0a838", "role": "Ouro tier on ink, Ranking tag dot, emblem accent; console client-error (amber) outcome fill" },
-      "cream-100": { "value": "#f8e8d0", "role": "reserved; retired by the iFood palette pass" },
-      "forest-900": { "value": "#003028", "role": "reserved; only a dead selector references it" },
-      "mustard-700": { "value": "#945a06", "role": "reserved; unused" },
-      "pink-300": { "value": "#e880b0", "role": "reserved; only a dead selector references it" }
+      "red-500": {
+        "value": "#ea1d2c",
+        "role": "action, brand, default progress fill; fills, icons and 20px-bold-plus text only"
+      },
+      "red-600-text": {
+        "value": "#d41927",
+        "role": "red text below 20px bold (5.3:1 on white); console errors and links"
+      },
+      "red-700": {
+        "value": "#c81724",
+        "role": "hover/pressed filled red actions"
+      },
+      "red-50": {
+        "value": "#fdecee",
+        "role": "red wash: outline hover, own ranking row, reward tags, stop halo, emblem grounds, text selection"
+      },
+      "red-neon": {
+        "value": "#e3072a",
+        "role": "completed, claimable mission fill only (white text 4.85:1)"
+      },
+      "red-neon-glow": {
+        "value": "#ff1f45",
+        "role": "border, ring and glow around red-neon only; never text or text ground"
+      },
+      "red-neon-press": {
+        "value": "#c4001f",
+        "role": "declared pressed neon state; unused in build"
+      },
+      "alert-500": {
+        "value": "#f84040",
+        "role": "status banner, unsent-message marker; console notices and failed request outcomes (ink text on it)"
+      },
+      "money-500": {
+        "value": "#18a868",
+        "role": "money values 20px bold and up, zone pill, money fill"
+      },
+      "money-700": {
+        "value": "#0f7a4a",
+        "role": "small money text (5.4:1 on white); console success outcome text"
+      },
+      "money-50": {
+        "value": "#e6f6ee",
+        "role": "money pill background; console success outcome fill"
+      },
+      "ink-900": {
+        "value": "#101010",
+        "role": "text, display type, ink pill, Fidelidade field, active mission progress; console active mode and method pills"
+      },
+      "ink-600": {
+        "value": "#5c5c5c",
+        "role": "secondary text, inactive nav, ranking gap, claimed progress; console captions and pending outcome"
+      },
+      "line-200": {
+        "value": "#e8e8e8",
+        "role": "hairlines, track, dashed mission path, locked emblem; console dividers and borders"
+      },
+      "surface-0": {
+        "value": "#ffffff",
+        "role": "cards, sheets, hero, reveal, nav; console side columns"
+      },
+      "surface-50": {
+        "value": "#f8f8f8",
+        "role": "screen field, claimed mission, selected badge, chips, jump links; console ground and selected row"
+      },
+      "mint-300": {
+        "value": "#90c898",
+        "role": "Diamante tier on ink, Fidelidade tag dot"
+      },
+      "orange-500": {
+        "value": "#e87028",
+        "role": "Missão tag dot, Ouro ring mix"
+      },
+      "mustard-400": {
+        "value": "#f0a838",
+        "role": "Ouro tier on ink, Ranking tag dot, emblem accent; console client-error (amber) outcome fill"
+      },
+      "cream-100": {
+        "value": "#f8e8d0",
+        "role": "reserved; retired by the iFood palette pass"
+      },
+      "forest-900": {
+        "value": "#003028",
+        "role": "reserved; only a dead selector references it"
+      },
+      "mustard-700": {
+        "value": "#945a06",
+        "role": "reserved; unused"
+      },
+      "pink-300": {
+        "value": "#e880b0",
+        "role": "reserved; only a dead selector references it"
+      }
     },
     "font": {
       "ui": "-apple-system, \"Segoe UI\", Roboto, system-ui, sans-serif",
@@ -59,65 +150,273 @@
       "mono": "ui-monospace, \"Cascadia Mono\", Consolas, \"Liberation Mono\", monospace (console data only: timestamps, paths, methods, status, headers, JSON)"
     },
     "type": {
-      "display": { "family": "display", "size": "clamp(40px, 13cqw, 54px)", "weight": [200, 800], "lineHeight": 0.9, "tracking": "-0.01em", "case": "upper" },
-      "headline": { "family": "display", "size": "36px", "weight": 800, "lineHeight": 0.95, "case": "upper" },
-      "title": { "family": "ui", "size": "20px", "weight": 600, "lineHeight": "28px" },
-      "value": { "family": "ui", "size": "24px", "weight": 700, "lineHeight": "28px", "numeric": "tabular" },
-      "body": { "family": "ui", "size": "16px", "weight": 400, "lineHeight": "24px" },
-      "body-secondary": { "family": "ui", "size": "14px", "weight": 400, "lineHeight": "20px" },
-      "label": { "family": "ui", "size": "13px", "weight": 600, "lineHeight": "16px", "tracking": "0.04em", "case": "upper" },
-      "mono": { "family": "mono", "size": "13px", "weight": 400, "lineHeight": "18px", "numeric": "tabular", "use": "console data only" }
+      "display": {
+        "family": "display",
+        "size": "clamp(40px, 13cqw, 54px)",
+        "weight": [
+          200,
+          800
+        ],
+        "lineHeight": 0.9,
+        "tracking": "-0.01em",
+        "case": "upper"
+      },
+      "headline": {
+        "family": "display",
+        "size": "36px",
+        "weight": 800,
+        "lineHeight": 0.95,
+        "case": "upper"
+      },
+      "title": {
+        "family": "ui",
+        "size": "20px",
+        "weight": 600,
+        "lineHeight": "28px"
+      },
+      "value": {
+        "family": "ui",
+        "size": "24px",
+        "weight": 700,
+        "lineHeight": "28px",
+        "numeric": "tabular"
+      },
+      "body": {
+        "family": "ui",
+        "size": "16px",
+        "weight": 400,
+        "lineHeight": "24px"
+      },
+      "body-secondary": {
+        "family": "ui",
+        "size": "14px",
+        "weight": 400,
+        "lineHeight": "20px"
+      },
+      "label": {
+        "family": "ui",
+        "size": "13px",
+        "weight": 600,
+        "lineHeight": "16px",
+        "tracking": "0.04em",
+        "case": "upper"
+      },
+      "mono": {
+        "family": "mono",
+        "size": "13px",
+        "weight": 400,
+        "lineHeight": "18px",
+        "numeric": "tabular",
+        "use": "console data only"
+      }
     },
-    "radius": { "button": "12px", "card": "16px", "sheet": "24px", "pill": "999px" },
-    "space": { "1": "4px", "2": "8px", "3": "12px", "4": "16px", "5": "20px", "6": "24px", "8": "32px", "12": "48px" },
-    "layout": { "frameMax": "430px", "targetMin": "48px", "buttonHeight": "52px", "consoleColumns": "minmax(240px, 1fr) minmax(0, 434px) minmax(280px, 1.3fr)" },
+    "radius": {
+      "button": "12px",
+      "card": "16px",
+      "sheet": "24px",
+      "pill": "999px"
+    },
+    "space": {
+      "1": "4px",
+      "2": "8px",
+      "3": "12px",
+      "4": "16px",
+      "5": "20px",
+      "6": "24px",
+      "8": "32px",
+      "12": "48px"
+    },
+    "layout": {
+      "frameMax": "430px",
+      "targetMin": "48px",
+      "buttonHeight": "52px",
+      "consoleColumns": "minmax(240px, 1fr) minmax(0, 434px) minmax(280px, 1.3fr)",
+      "consoleColumnsRag": "minmax(240px, 1fr) minmax(0, 880px) minmax(280px, 1.3fr)"
+    },
     "elevation": {
       "float": "0 2px 8px rgb(0 0 0 / 0.12)",
       "neonGlow": "0 12px 28px -10px color-mix(in srgb, var(--red-neon-glow) 75%, transparent), 0 4px 10px -4px color-mix(in srgb, var(--red-neon) 60%, transparent)",
       "stopHalo": "0 0 0 3px var(--red-50)"
     },
-    "motion": { "fast": "200ms", "progress": "600ms", "ignite": "640ms", "revealMax": "900ms", "easeOut": "cubic-bezier(0.16, 1, 0.3, 1)", "reducedMotion": "0ms" }
+    "motion": {
+      "fast": "200ms",
+      "progress": "600ms",
+      "ignite": "640ms",
+      "revealMax": "900ms",
+      "easeOut": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "reducedMotion": "0ms"
+    },
+    "explainer": {
+      "canvas": {
+        "size": "1280x720 at 30fps",
+        "background": "#000000",
+        "text": "#ffffff",
+        "textSecondary": "rgba(255,255,255,0.62)",
+        "stroke": "rgba(255,255,255,0.24)",
+        "accent": "red-500",
+        "accentUse": "fills, strokes and large type only (4.4:1 on black)",
+        "minText": "20px at 1280 wide"
+      },
+      "type": {
+        "chapterTitle": {
+          "family": "display",
+          "weight": 800,
+          "size": "76px",
+          "case": "upper"
+        },
+        "data": "mono",
+        "prose": "ui"
+      },
+      "motion": "spring and interpolate only; settled frames under prefers-reduced-motion"
+    }
   },
   "rules": [
-    { "name": "Reward-Only Campaign", "text": "Display type and red-neon appear only where the courier is rewarded, never on Rotas or Rota em andamento. The console holds to this too: no display type, no red-neon." },
-    { "name": "Green Is Money", "text": "Green marks money and nothing else; red never marks a money value." },
-    { "name": "One Neon", "text": "red-neon marks a completed, claimable mission and nothing else; active progress is ink, claimed is graphite." },
-    { "name": "Legible Shade", "text": "red-500, money-500 and mustard-400 on white are fills, icons and 20px-bold-plus values; smaller text uses red-600-text or money-700. Console outcome labels put colour in the fill and keep ink text on mustard-400 and alert-500." },
-    { "name": "Thin and Heavy", "text": "Campaign display titles pair a 200 word with an 800 word; no display type in the App register." },
-    { "name": "Tabular Money", "text": "Money, counts, points and positions use tabular numerals." },
-    { "name": "Flat Card", "text": "Cards are flat with a 1px hairline; the neon glow on a completed mission is the only card shadow. The console mode popover floats and takes the Float shadow." },
-    { "name": "Silhouette Lock", "text": "Locked badges draw the same emblem as a gray silhouette; never a padlock or blank." },
-    { "name": "Name Below the Top", "text": "Below #10 the board shows Top 10, a '…' gap row (sr: 'posições omitidas'), then the courier's own named row at its true position; the own row is red-50 with an ink VOCÊ tag." },
-    { "name": "Mono For Data", "text": "Monospace is reserved for console data (timestamps, paths, methods, status, headers, JSON), never as a costume for technical copy." }
+    {
+      "name": "Reward-Only Campaign",
+      "text": "Display type and red-neon appear only where the courier is rewarded, never on Rotas or Rota em andamento. The console holds to this too: no display type, no red-neon."
+    },
+    {
+      "name": "Green Is Money",
+      "text": "Green marks money and nothing else; red never marks a money value."
+    },
+    {
+      "name": "One Neon",
+      "text": "red-neon marks a completed, claimable mission and nothing else; active progress is ink, claimed is graphite."
+    },
+    {
+      "name": "Legible Shade",
+      "text": "red-500, money-500 and mustard-400 on white are fills, icons and 20px-bold-plus values; smaller text uses red-600-text or money-700. Console outcome labels put colour in the fill and keep ink text on mustard-400 and alert-500."
+    },
+    {
+      "name": "Thin and Heavy",
+      "text": "Campaign display titles pair a 200 word with an 800 word; no display type in the App register."
+    },
+    {
+      "name": "Tabular Money",
+      "text": "Money, counts, points and positions use tabular numerals."
+    },
+    {
+      "name": "Flat Card",
+      "text": "Cards are flat with a 1px hairline; the neon glow on a completed mission is the only card shadow. The console mode popover floats and takes the Float shadow."
+    },
+    {
+      "name": "Silhouette Lock",
+      "text": "Locked badges draw the same emblem as a gray silhouette; never a padlock or blank."
+    },
+    {
+      "name": "Name Below the Top",
+      "text": "Below #10 the board shows Top 10, a '…' gap row (sr: 'posições omitidas'), then the courier's own named row at its true position; the own row is red-50 with an ink VOCÊ tag."
+    },
+    {
+      "name": "Mono For Data",
+      "text": "Monospace is reserved for console data (timestamps, paths, methods, status, headers, JSON), never as a costume for technical copy."
+    },
+    {
+      "name": "Explainer Register",
+      "text": "The RAG view in the console stage is the one black surface: black canvas, white text, red-500 as the single accent, no green, mono for data, Barlow Condensed for chapter titles inside the canvas only. It never leaks into the courier app or the other console columns."
+    }
   ],
   "components": {
-    "mission-card-completed": { "background": "red-neon", "border": "red-neon-glow", "text": "surface-0", "elevation": "neonGlow", "claim": "white outline button, full width", "moneyChip": "money-700 on surface-0" },
-    "ranking-gap": { "height": "28px", "text": "ink-600", "glyph": "…", "font": "display 800 22px" },
-    "prize-feature": { "image": "/illustrations/moto.webp (from moto.png)", "subject": "Yamaha MT-03", "aspectRatio": "4/3", "fit": "whole bike, wheels included", "caption": "Moto 0 km, headline ink", "note": "Foto ilustrativa, ink-600" },
-    "loyalty-card": { "background": "ink-900", "text": "surface-0", "tierWord": { "OURO": "mustard-400", "DIAMANTE": "mint-300" } },
-    "campaign-hero": { "background": "surface-0", "borderBottom": "line-200", "trail": "red-500 dashed", "sun": "red-50" },
-    "console-mode-toggle": { "shape": "segmented pill on surface-50 with line-200 border", "activeOption": "ink-900 fill, surface-0 label", "explainer": "surface-0 popover, line-200 border, Float shadow, label 'About the modes'" },
-    "console-scenario-row": { "background": "surface-0", "border": "line-200 1px, ink-900 when selected", "selectedFill": "surface-50", "disabled": "surface-50 fill, ink-600 text, reason in ink-900 600 13px", "minHeight": "48px" },
+    "mission-card-completed": {
+      "background": "red-neon",
+      "border": "red-neon-glow",
+      "text": "surface-0",
+      "elevation": "neonGlow",
+      "claim": "white outline button, full width",
+      "moneyChip": "money-700 on surface-0"
+    },
+    "ranking-gap": {
+      "height": "28px",
+      "text": "ink-600",
+      "glyph": "…",
+      "font": "display 800 22px"
+    },
+    "prize-feature": {
+      "image": "/illustrations/moto.webp (from moto.png)",
+      "subject": "Yamaha MT-03",
+      "aspectRatio": "4/3",
+      "fit": "whole bike, wheels included",
+      "caption": "Moto 0 km, headline ink",
+      "note": "Foto ilustrativa, ink-600"
+    },
+    "loyalty-card": {
+      "background": "ink-900",
+      "text": "surface-0",
+      "tierWord": {
+        "OURO": "mustard-400",
+        "DIAMANTE": "mint-300"
+      }
+    },
+    "campaign-hero": {
+      "background": "surface-0",
+      "borderBottom": "line-200",
+      "trail": "red-500 dashed",
+      "sun": "red-50"
+    },
+    "console-mode-toggle": {
+      "shape": "segmented pill on surface-50 with line-200 border",
+      "activeOption": "ink-900 fill, surface-0 label",
+      "explainer": "surface-0 popover, line-200 border, Float shadow, label 'About the modes'"
+    },
+    "console-scenario-row": {
+      "background": "surface-0",
+      "border": "line-200 1px, ink-900 when selected",
+      "selectedFill": "surface-50",
+      "disabled": "surface-50 fill, ink-600 text, reason in ink-900 600 13px",
+      "minHeight": "48px"
+    },
     "console-outcome-pill": {
-      "success": { "fill": "money-50", "text": "money-700" },
-      "client_error": { "fill": "mustard-400", "text": "ink-900", "label": "Client error · {code}" },
-      "server_error": { "fill": "alert-500", "text": "ink-900" },
-      "network_error": { "fill": "alert-500", "text": "ink-900" },
-      "pending": { "fill": "surface-0", "border": "line-200", "text": "ink-600" },
+      "success": {
+        "fill": "money-50",
+        "text": "money-700"
+      },
+      "client_error": {
+        "fill": "mustard-400",
+        "text": "ink-900",
+        "label": "Client error · {code}"
+      },
+      "server_error": {
+        "fill": "alert-500",
+        "text": "ink-900"
+      },
+      "network_error": {
+        "fill": "alert-500",
+        "text": "ink-900"
+      },
+      "pending": {
+        "fill": "surface-0",
+        "border": "line-200",
+        "text": "ink-600"
+      },
       "shape": "pill, 4px 12px, 14px 600"
     },
-    "console-request-entry": { "summary": "two-line row: time, flow, source tag; method, path, status, duration, outcome pill", "details": "request headers (Authorization redacted), request and response JSON at two spaces, X-Request-ID when reported" },
-    "console-ready-gate": { "status": "graphite 600 14px line in place of the phone while reseeding", "error": "legible red-600-text alert line when reset fails" }
+    "console-request-entry": {
+      "summary": "two-line row: time, flow, source tag; method, path, status, duration, outcome pill",
+      "details": "request headers (Authorization redacted), request and response JSON at two spaces, X-Request-ID when reported"
+    },
+    "console-ready-gate": {
+      "status": "graphite 600 14px line in place of the phone while reseeding",
+      "error": "legible red-600-text alert line when reset fails"
+    },
+    "explainer-view": {
+      "switch": "App | RAG segmented pill at the top of the stage, ink-900 active",
+      "screen": "black card holding canvas, subtitle, chapter bar and playback controls",
+      "chapterBar": "six buttons, red-500 per-chapter progress, skipped struck through with 'pulado', click seeks",
+      "controls": "Pausar, Repetir, narration (disabled and labelled 'Narração indisponível' without a pt voice); no scrubber",
+      "liveCheck": "'Conferir na API' secondary button, Ao vivo mode only"
+    }
   },
   "dont": [
     "Display type or red-neon on a delivery-flow step",
     "Red for money",
-    "Dark mode, CSS gradients, glassmorphism, generic icon tiles",
+    "Dark mode (except the Explainer register in the console stage), CSS gradients, glassmorphism, generic icon tiles",
     "Mock numbers presented as real (label 'simulado')",
     "Card shadows (except the neon glow and the console mode popover)",
     "Kicker or eyebrow labels above titles",
     "Monospace outside console data",
-    "Hiding a console column at narrow widths"
+    "Hiding a console column at narrow widths",
+    "Red-500 for small text on the explainer canvas, or green anywhere in it",
+    "A video scrubber on the explainer"
   ],
   "notCanonized": [
     "Hard-coded greys outside tokens (Home.module.css #d4d4d4, #eceee9, #cfcfcf; routes.module.css #c4c4c4): pre-existing drift",

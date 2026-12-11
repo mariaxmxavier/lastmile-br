@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api } from "../../api/client";
+import { api, getClientMode } from "../../api/client";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { formatBRL } from "../../ui/formatMoney";
@@ -16,7 +16,7 @@ import styles from "./routes.module.css";
 type LoadState = { kind: "loading" } | { kind: "none" } | { kind: "error" } | { kind: "ready"; route: CurrentRoute };
 
 function connectedMode(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_API_BASE_URL?.trim());
+  return getClientMode() === "live";
 }
 
 export function RouteInProgress() {

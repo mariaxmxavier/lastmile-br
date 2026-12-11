@@ -111,8 +111,8 @@ describe("live route handling", () => {
 
   it("assistant question steps use the named examples so each reply differs in fixture mode", () => {
     const steps = scenarioNamed("assistant-delivery").steps;
-    expect(steps[2].overrides).toEqual({ askRouteAssistantQuestion: "clienteNaoAtende" });
-    expect(steps[3].overrides).toEqual({ askRouteAssistantQuestion: "followUp" });
+    expect(steps[2].overrides).toEqual({ askRouteAssistantQuestion: "gateColor" });
+    expect(steps[3].overrides).toEqual({ askRouteAssistantQuestion: "entryStreet" });
   });
 });
 

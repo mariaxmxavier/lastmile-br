@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { RequestEvent, RequestOutcome } from "../../../api/requestEvents";
+import { Button } from "../../../ui/Button";
 import styles from "./DataflowPanel.module.css";
 
 type Tone = RequestOutcome | "pending";
@@ -12,20 +13,20 @@ interface Outcome {
 }
 
 function outcomeOf(event: RequestEvent): Outcome {
-  if (event.phase === "started") return { tone: "pending", label: "Pending" };
+  if (event.phase === "started") return { tone: "pending", label: "Pendente" };
   switch (event.outcome) {
     case "success":
-      return { tone: "success", label: "Success" };
+      return { tone: "success", label: "Sucesso" };
     case "client_error": {
       const code = codeOf(event.responseBody);
-      return { tone: "client_error", label: code ? `Client error · ${code}` : "Client error" };
+      return { tone: "client_error", label: code ? `Erro do cliente · ${code}` : "Erro do cliente" };
     }
     case "server_error":
-      return { tone: "server_error", label: "Server error" };
+      return { tone: "server_error", label: "Erro do servidor" };
     case "network_error":
-      return { tone: "network_error", label: "Network error" };
+      return { tone: "network_error", label: "Erro de rede" };
     default:
-      return { tone: "pending", label: "Pending" };
+      return { tone: "pending", label: "Pendente" };
   }
 }
 
@@ -36,7 +37,13 @@ function codeOf(body: unknown): string | undefined {
 }
 
 function serviceLabel(service: string): string {
-  return service.charAt(0).toUpperCase() + service.slice(1);
+  const names: Record<string, string> = {
+    assistant: "Assistente",
+    delivery: "Entregas",
+    gamification: "Missões",
+    users: "Perfil",
+  };
+  return names[service] ?? service;
 }
 
 function pad(value: number, width = 2): string {
@@ -56,7 +63,7 @@ function durationOf(event: RequestEvent): string {
 }
 
 function jsonOf(value: unknown): string {
-  return JSON.stringify(value, null, 2) ?? "undefined";
+  return JSON.stringify(value, null, 2) ?? "indefinido";
 }
 
 function EntryDetails({ event }: { event: RequestEvent }) {
@@ -64,10 +71,10 @@ function EntryDetails({ event }: { event: RequestEvent }) {
   return (
     <div className={styles.details}>
       <dl className={styles.facts}>
-        <dt>Mode</dt>
-        <dd>{event.mode}</dd>
-        <dt>Source</dt>
-        <dd>{event.source === "step" ? "Guided step" : "Screen"}</dd>
+        <dt>Modo</dt>
+        <dd>{event.mode === "live" ? "Ao vivo" : "Exemplos"}</dd>
+        <dt>Origem</dt>
+        <dd>{event.source === "step" ? "Passo guiado" : "Tela"}</dd>
         {event.requestId ? (
           <>
             <dt>X-Request-ID</dt>
@@ -76,21 +83,21 @@ function EntryDetails({ event }: { event: RequestEvent }) {
         ) : null}
       </dl>
 
-      <h4 className={styles.subhead}>Request headers</h4>
+      <h4 className={styles.subhead}>Cabeçalhos da requisição</h4>
       <pre className={styles.code}>{headers}</pre>
 
-      <h4 className={styles.subhead}>Request body</h4>
+      <h4 className={styles.subhead}>Corpo da requisição</h4>
       {event.requestBody === undefined ? (
-        <p className={styles.none}>No body</p>
+        <p className={styles.none}>Sem corpo</p>
       ) : (
         <pre className={styles.code}>{jsonOf(event.requestBody)}</pre>
       )}
 
-      <h4 className={styles.subhead}>Response body</h4>
+      <h4 className={styles.subhead}>Corpo da resposta</h4>
       {event.phase === "started" ? (
-        <p className={styles.none}>Waiting for the response</p>
+        <p className={styles.none}>Aguardando resposta</p>
       ) : event.responseBody === undefined ? (
-        <p className={styles.none}>No body</p>
+        <p className={styles.none}>Sem corpo</p>
       ) : (
         <pre className={styles.code}>{jsonOf(event.responseBody)}</pre>
       )}
@@ -112,8 +119,8 @@ function EntryRow({ event }: { event: RequestEvent }) {
       >
         <span className={styles.line}>
           <span className={styles.time}>{clockOf(event.startedAt)}</span>
-          <span className={styles.flow}>{`UI --> ${serviceLabel(event.service)}`}</span>
-          <span className={styles.source}>{event.source === "step" ? "step" : "screen"}</span>
+          <span className={styles.flow}>{`App → ${serviceLabel(event.service)}`}</span>
+          <span className={styles.source}>{event.source === "step" ? "passo" : "tela"}</span>
         </span>
         <span className={styles.line}>
           <span className={styles.method}>{event.method}</span>
@@ -132,31 +139,41 @@ function EntryRow({ event }: { event: RequestEvent }) {
   );
 }
 
-export function DataflowPanel({ entries }: { entries: readonly RequestEvent[] }) {
+export function DataflowPanel({
+  entries,
+  onClear,
+}: {
+  entries: readonly RequestEvent[];
+  onClear: () => void;
+}) {
   const headingId = useId();
   const listRef = useRef<HTMLOListElement>(null);
+  const latestId = entries[entries.length - 1]?.id;
 
   // New entries land at the bottom, like a log. The side column is the scroll container, so the
   // newest entry is scrolled into view rather than the list's own scrollTop.
   useEffect(() => {
     const last = listRef.current?.lastElementChild as HTMLElement | null | undefined;
     last?.scrollIntoView?.({ block: "nearest" });
-  }, [entries.length]);
+  }, [latestId]);
 
   return (
     <section aria-labelledby={headingId} className={styles.panel}>
-      <h2 id={headingId} className={styles.heading}>
-        Requests
-      </h2>
+      <div className={styles.header}>
+        <h2 id={headingId} className={styles.heading}>Requisições</h2>
+        <Button variant="outline" onClick={onClear} disabled={entries.length === 0}>
+          Limpar requisições
+        </Button>
+      </div>
       <p className={styles.count}>
         {entries.length === 0
-          ? "No requests yet."
-          : `${entries.length} ${entries.length === 1 ? "request" : "requests"}, in the order they started.`}
+          ? "Nenhuma requisição ainda."
+          : `${entries.length} ${entries.length === 1 ? "requisição" : "requisições"}, na ordem em que começaram.`}
       </p>
       {entries.length === 0 ? (
-        <p className={styles.empty}>Pick a scenario and press Next, or open a screen, to see its API calls here.</p>
+        <p className={styles.empty}>Avance em um cenário ou abra uma tela para ver as chamadas à API.</p>
       ) : null}
-      <ol aria-label="Requests" className={styles.list} ref={listRef}>
+      <ol aria-label="Requisições" className={styles.list} ref={listRef}>
         {entries.map((event) => (
           <EntryRow key={event.id} event={event} />
         ))}

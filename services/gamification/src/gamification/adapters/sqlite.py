@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sqlite3
 import unicodedata
 from pathlib import Path
@@ -26,7 +27,7 @@ _MISSION_COLUMNS = (
 
 
 def _fold(text: str) -> str:
-    """Normalize a name for matching: no accents, case-folded, trimmed.
+    """Normalize a city for matching: no accents, case, or state suffix.
 
     Args:
         text: Name to normalize.
@@ -34,7 +35,8 @@ def _fold(text: str) -> str:
     Returns:
         The normalized name.
     """
-    decomposed = unicodedata.normalize("NFKD", text)
+    city = re.sub(r"\s+-\s+[A-Za-z]{2}\s*$", "", text)
+    decomposed = unicodedata.normalize("NFKD", city)
     return (
         "".join(c for c in decomposed if not unicodedata.combining(c))
         .casefold()

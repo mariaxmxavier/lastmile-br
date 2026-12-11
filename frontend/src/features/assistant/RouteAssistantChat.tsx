@@ -1,12 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { ApiError } from "../../api/client";
 import styles from "./AssistantChat.module.css";
 import { askRouteQuestion, startRouteBriefing, type RouteAnswer, type RouteBriefing } from "./routeAssistant";
 
 const MAX_LENGTH = 2000;
 
-type BriefingState = { kind: "loading" } | { kind: "error" } | { kind: "ready"; briefing: RouteBriefing };
+type BriefingState =
+  | { kind: "loading" }
+  | { kind: "unavailable" }
+  | { kind: "error" }
+  | { kind: "ready"; briefing: RouteBriefing };
 type QuestionTurn = {
   key: string;
   text: string;
@@ -26,13 +31,19 @@ export function RouteAssistantChat({ routeId }: { routeId: string }) {
   const loadBriefing = useCallback(async () => {
     const generation = ++briefingGeneration.current;
     setBriefingState({ kind: "loading" });
+    setPending(false);
     try {
       const briefing = await startRouteBriefing(routeId);
       if (generation !== briefingGeneration.current) return;
       setBriefingState({ kind: "ready", briefing });
       setTurns([]);
-    } catch {
-      if (generation === briefingGeneration.current) setBriefingState({ kind: "error" });
+    } catch (error) {
+      if (generation !== briefingGeneration.current) return;
+      setBriefingState({
+        kind: error instanceof ApiError && error.code === "ROUTE_NOT_AVAILABLE"
+          ? "unavailable"
+          : "error",
+      });
     }
   }, [routeId]);
 
@@ -45,6 +56,11 @@ export function RouteAssistantChat({ routeId }: { routeId: string }) {
 
   async function deliver(key: string, text: string) {
     if (briefingState.kind !== "ready" || pending) return;
+    const generation = briefingGeneration.current;
+    const send = (conversationId: string) => askRouteQuestion(routeId, {
+      conversationId,
+      question: text,
+    });
     setPending(true);
     setTurns((current) => {
       const exists = current.some((turn) => turn.key === key);
@@ -53,15 +69,27 @@ export function RouteAssistantChat({ routeId }: { routeId: string }) {
         : [...current, { key, text, status: "sending" }];
     });
     try {
-      const answer = await askRouteQuestion(routeId, {
-        conversationId: briefingState.briefing.conversationId,
-        question: text,
-      });
+      let answer: RouteAnswer;
+      try {
+        answer = await send(briefingState.briefing.conversationId);
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.code !== "BRIEFING_REQUIRED") throw error;
+        if (generation !== briefingGeneration.current) return;
+        const briefing = await startRouteBriefing(routeId);
+        if (generation !== briefingGeneration.current) return;
+        setBriefingState({ kind: "ready", briefing });
+        answer = await send(briefing.conversationId);
+      }
+      if (generation !== briefingGeneration.current) return;
       setTurns((current) => current.map((turn) => (turn.key === key ? { ...turn, status: "sent", answer } : turn)));
-    } catch {
+    } catch (error) {
+      if (generation !== briefingGeneration.current) return;
+      if (error instanceof ApiError && error.code === "ROUTE_NOT_AVAILABLE") {
+        setBriefingState({ kind: "unavailable" });
+      }
       setTurns((current) => current.map((turn) => (turn.key === key ? { ...turn, status: "failed" } : turn)));
     } finally {
-      setPending(false);
+      if (generation === briefingGeneration.current) setPending(false);
     }
   }
 
@@ -94,6 +122,13 @@ export function RouteAssistantChat({ routeId }: { routeId: string }) {
               <p className={styles.typing} aria-label="Carregando orientação"><span className={styles.dot} /><span className={styles.dot} /><span className={styles.dot} /></p>
             </li>
           ) : null}
+          {briefingState.kind === "unavailable" ? (
+            <li className={styles.row} data-author="assistant">
+              <p className={styles.bubble} data-author="assistant" role="alert">
+                A orientação está disponível durante a rota. Volte à rota em andamento para abrir a conversa.
+              </p>
+            </li>
+          ) : null}
           {briefingState.kind === "error" ? (
             <li className={styles.row} data-author="assistant">
               <p className={styles.bubble} data-author="assistant" role="alert">Não deu para carregar a orientação da rota.</p>
@@ -121,7 +156,7 @@ export function RouteAssistantChat({ routeId }: { routeId: string }) {
               {turn.status === "failed" ? (
                 <div className={styles.unsent} role="alert">
                   <span className={styles.unsentLabel}>Não enviada</span>
-                  <button type="button" className={styles.retry} disabled={pending} onClick={() => retry(turn.key)}>
+                  <button type="button" className={styles.retry} disabled={pending || briefingState.kind !== "ready"} onClick={() => retry(turn.key)}>
                     Tentar de novo
                   </button>
                 </div>

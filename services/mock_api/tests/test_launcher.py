@@ -19,6 +19,29 @@ ROOT = Path(__file__).resolve().parents[3]
 OUTPUT_DIR = ROOT / "src" / "output"
 
 
+def test_app_receives_allocated_tunnel_host(monkeypatch):
+    """Pass the actual public hostname and backend origin to Next.js.
+
+    Args:
+        monkeypatch: Fixture replacing the frontend subprocess.
+    """
+    spawn = Mock()
+    monkeypatch.setattr(launcher, "npm", lambda: "npm")
+    monkeypatch.setattr(launcher.subprocess, "Popen", spawn)
+
+    launcher.start_app(
+        3100,
+        "http://127.0.0.1:8100",
+        proxy_api=True,
+        public_url="https://lastmile-test.trycloudflare.com",
+    )
+
+    env = spawn.call_args.kwargs["env"]
+    assert env["LASTMILE_TUNNEL_HOST"] == "lastmile-test.trycloudflare.com"
+    assert env["NEXT_PUBLIC_API_BASE_URL"] == "/api"
+    assert env["LASTMILE_DEMO_API_ORIGIN"] == "http://127.0.0.1:8100"
+
+
 @pytest.mark.parametrize("recovers", [True, False])
 def test_quick_tunnel_retries_provisioning_429(monkeypatch, recovers):
     """Keep only the successful tunnel process and bound provisioning retries.
@@ -36,11 +59,9 @@ def test_quick_tunnel_retries_provisioning_429(monkeypatch, recovers):
     spawn = Mock(side_effect=attempts)
     delay = Mock()
     stop = Mock()
-    ready = Mock(return_value=True)
     monkeypatch.setattr(launcher.subprocess, "Popen", spawn)
     monkeypatch.setattr(launcher.time, "sleep", delay)
     monkeypatch.setattr(launcher, "stop", stop)
-    monkeypatch.setattr(launcher, "wait_for", ready)
 
     processes = []
     assert launcher._start_quick_tunnel("cloudflared", 3100, processes) == (
@@ -51,10 +72,6 @@ def test_quick_tunnel_retries_provisioning_429(monkeypatch, recovers):
         [attempt] for attempt in (attempts[:2] if recovers else attempts)
     ]
     assert processes == (attempts[2:] if recovers else [])
-    if recovers:
-        ready.assert_called_once_with(url, timeout=60, process=attempts[2])
-    else:
-        ready.assert_not_called()
 
 
 def test_api_port_conflict_is_reported_without_stopping_listener(
